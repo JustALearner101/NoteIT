@@ -5,7 +5,8 @@ import type {
   AIMessageTelemetry,
   AIThreadRecord,
   AIUiArtifact,
-  AIUiMode
+  AIUiMode,
+  WebSourceCitation
 } from '@shared/types/domain'
 import { getDb } from '../db/client'
 
@@ -31,6 +32,7 @@ interface MessageRow {
   attachments_json: string
   tool_calls_json: string
   proposals_json: string
+  sources_json?: string
   telemetry_json: string
   created_at: number
 }
@@ -71,6 +73,7 @@ function rowToMessage(r: MessageRow): AIMessageRecord {
     attachments: safeParse<AIAttachment[]>(r.attachments_json, []),
     toolCalls: safeParse<{ toolName: string; argsSummary: string }[]>(r.tool_calls_json, []),
     proposals: safeParse<unknown[]>(r.proposals_json, []),
+    sources: safeParse<WebSourceCitation[]>(r.sources_json || '[]', []),
     telemetry: safeParse<AIMessageTelemetry>(r.telemetry_json, {}),
     createdAt: r.created_at
   }
@@ -171,6 +174,7 @@ export function saveAiMessage(input: {
   attachments?: AIAttachment[]
   toolCalls?: { toolName: string; argsSummary: string }[]
   proposals?: unknown[]
+  sources?: WebSourceCitation[]
   telemetry?: AIMessageTelemetry
 }): AIMessageRecord {
   const id = input.id?.trim() || `aimsg-${crypto.randomBytes(6).toString('hex')}`
@@ -180,8 +184,8 @@ export function saveAiMessage(input: {
     .prepare(
       `INSERT INTO ai_messages (
         id, thread_id, role, content, reasoning_text, ui_payload_json,
-        attachments_json, tool_calls_json, proposals_json, telemetry_json, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        attachments_json, tool_calls_json, proposals_json, sources_json, telemetry_json, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         content = excluded.content,
         reasoning_text = excluded.reasoning_text,
@@ -189,6 +193,7 @@ export function saveAiMessage(input: {
         attachments_json = excluded.attachments_json,
         tool_calls_json = excluded.tool_calls_json,
         proposals_json = excluded.proposals_json,
+        sources_json = excluded.sources_json,
         telemetry_json = excluded.telemetry_json`
     )
     .run(
@@ -201,6 +206,7 @@ export function saveAiMessage(input: {
       JSON.stringify(input.attachments || []),
       JSON.stringify(input.toolCalls || []),
       JSON.stringify(input.proposals || []),
+      JSON.stringify(input.sources || []),
       JSON.stringify(input.telemetry || {}),
       now
     )
@@ -217,6 +223,7 @@ export function saveAiMessage(input: {
     attachments: input.attachments || [],
     toolCalls: input.toolCalls || [],
     proposals: input.proposals || [],
+    sources: input.sources || [],
     telemetry: input.telemetry || {},
     createdAt: now
   }

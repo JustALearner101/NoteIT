@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { Badge, Button } from '@renderer/components/ui'
+import { WebSearchSettingsCard } from './WebSearchSettingsCard'
 import type {
   AIModelSlots,
   AIProviderKind,
@@ -1007,6 +1008,8 @@ export const AiProvidersTab: React.FC = () => {
           )}
         </div>
       </div>
+
+      <WebSearchSettingsCard />
     </div>
   )
 }

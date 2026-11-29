@@ -3,7 +3,8 @@ import type {
   AIAttachment,
   AIMessageTelemetry,
   AIUiArtifact,
-  AIUiMode
+  AIUiMode,
+  WebSourceCitation
 } from '@shared/types/domain'
 
 export interface ToolCallBadge {
@@ -20,9 +21,12 @@ export interface ChatMessage {
   attachments?: AIAttachment[]
   telemetry?: AIMessageTelemetry
   isStreaming?: boolean
+  isAborted?: boolean
+  securityNotice?: string
   providerLabel?: string
   toolCalls?: ToolCallBadge[]
   proposals?: AIApprovalProposal[]
+  sources?: WebSourceCitation[]
   mentionedPages?: { id: string; code: string; title: string }[]
   browserContext?: { url: string; title: string } | null
   blockContext?: { pageCode: string; blockType: string; preview: string } | null
@@ -35,6 +39,8 @@ export interface ChatSession {
   mode: string
   uiMode?: AIUiMode
   messages: ChatMessage[]
+  messagesLoaded?: boolean
+  isLoadingMessages?: boolean
   updatedAt: number
 }
 

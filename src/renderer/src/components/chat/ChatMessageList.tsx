@@ -1,10 +1,11 @@
-import React from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import {
   Activity,
   Brain,
   Check,
   ChevronDown,
   ChevronRight,
+  Copy,
   FileCode,
   FilePlus2,
   FileText,
@@ -14,6 +15,8 @@ import {
   Image as ImageIcon,
   Plug,
   Plus,
+  RotateCw,
+  ShieldAlert,
   Terminal
 } from 'lucide-react'
 import { Badge, Button } from '@renderer/components/ui'
@@ -23,6 +26,7 @@ import type { AIApprovalProposal } from '@shared/ipc-channels'
 import type { Page } from '@shared/types/domain'
 import type { BlockContextPayload, DiffInspectorTarget } from '@renderer/stores/useWorkspaceStore'
 import type { ChatMessage } from './chat-types'
+import { WebSourcesStrip } from './WebSourcesStrip'
 
 export interface ChatMessageListProps {
   messages: ChatMessage[]
@@ -31,6 +35,7 @@ export interface ChatMessageListProps {
   activePage?: Page
   blockContextForAI: BlockContextPayload | null
   expandedReasoningIds: Record<string, boolean>
+  isStreamingReply: boolean
   onToggleReasoning: (messageId: string) => void
   onSendMessage: (overridePrompt?: string) => void
   onSaveWidgetToPage: (title: string, markdown: string) => void
@@ -39,6 +44,11 @@ export interface ChatMessageListProps {
   onOpenCodeInDiffInspector: (target: DiffInspectorTarget) => void
   onApplyAssistantToPage: (msg: ChatMessage, mode: 'append' | 'insert-after' | 'replace') => void
   onCreateSpecFromMessage: (msg: ChatMessage) => void
+  onOpenSourceInBrowser: (url: string) => void
+  onOpenSourceExternal: (url: string) => void
+  onInsertSourcesToPage: (msg: ChatMessage) => void
+  onCopyMessage: (msg: ChatMessage) => void
+  onRegenerateMessage: (messageId: string) => void
 }
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(
@@ -49,6 +59,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(
     activePage,
     blockContextForAI,
     expandedReasoningIds,
+    isStreamingReply,
     onToggleReasoning,
     onSendMessage,
     onSaveWidgetToPage,
@@ -56,10 +67,38 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(
     onRejectProposal,
     onOpenCodeInDiffInspector,
     onApplyAssistantToPage,
-    onCreateSpecFromMessage
+    onCreateSpecFromMessage,
+    onOpenSourceInBrowser,
+    onOpenSourceExternal,
+    onInsertSourcesToPage,
+    onCopyMessage,
+    onRegenerateMessage
   }) => {
+    const scrollRef = useRef<HTMLDivElement>(null)
+    const isNearBottomRef = useRef(true)
+
+    const handleScroll = useCallback((): void => {
+      const el = scrollRef.current
+      if (!el) return
+      isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64
+    }, [])
+
+    const lastMsg = messages[messages.length - 1]
+    const streamSignature = `${messages.length}:${lastMsg?.content.length ?? 0}:${lastMsg?.sources?.length ?? 0}`
+
+    // Smart scroll lock: follow the stream only while the reader is already at the bottom
+    useEffect(() => {
+      const el = scrollRef.current
+      if (!el || !isNearBottomRef.current) return
+      el.scrollTop = el.scrollHeight
+    }, [streamSignature])
+
     return (
-      <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5">
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto px-6 py-6 space-y-5"
+      >
         <div className="max-w-2xl mx-auto space-y-5">
           {messages.map((msg) => (
             <div
@@ -168,6 +207,16 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(
                 </div>
               )}
 
+              {msg.securityNotice && (
+                <div
+                  role="status"
+                  className="mb-2.5 flex items-start gap-2 rounded-lg bg-surface-chrome border border-border-hairline px-2.5 py-2 text-[11px] text-ink-secondary"
+                >
+                  <ShieldAlert size={12} className="text-accent-amber shrink-0 mt-px" aria-hidden="true" />
+                  <span>{msg.securityNotice}</span>
+                </div>
+              )}
+
               {msg.role === 'assistant' ? (
                 <LearnMarkdown
                   content={msg.content || (msg.isStreaming ? 'Drafting response…' : '')}
@@ -176,6 +225,18 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(
                 <div className="text-xs text-ink-primary whitespace-pre-line leading-relaxed selectable-text">
                   {msg.content}
                 </div>
+              )}
+
+              {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
+                <WebSourcesStrip
+                  sources={msg.sources}
+                  activePageCode={!msg.isStreaming ? activePage?.code : undefined}
+                  onOpenInAppBrowser={onOpenSourceInBrowser}
+                  onOpenExternal={onOpenSourceExternal}
+                  onInsertSourcesToPage={
+                    !msg.isStreaming && activePage ? () => onInsertSourcesToPage(msg) : undefined
+                  }
+                />
               )}
 
               {msg.uiArtifact && (
@@ -426,9 +487,31 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(
                   </div>
                   {msg.providerLabel && (
                     <span className="font-mono text-[10px] text-ink-muted">
+                      {msg.isAborted ? 'Stopped · ' : ''}
                       {msg.providerLabel}
                     </span>
                   )}
+                  <div className="flex items-center gap-1 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => onCopyMessage(msg)}
+                      aria-label="Copy response as Markdown"
+                      title="Copy response"
+                      className="min-h-6 min-w-6 rounded bg-surface-chrome hover:bg-surface-hover border border-border-hairline text-ink-muted hover:text-ink-primary flex items-center justify-center transition-colors"
+                    >
+                      <Copy size={11} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isStreamingReply}
+                      onClick={() => onRegenerateMessage(msg.id)}
+                      aria-label="Regenerate response"
+                      title="Regenerate response"
+                      className="min-h-6 min-w-6 rounded bg-surface-chrome hover:bg-surface-hover border border-border-hairline text-ink-muted hover:text-ink-primary flex items-center justify-center transition-colors"
+                    >
+                      <RotateCw size={11} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

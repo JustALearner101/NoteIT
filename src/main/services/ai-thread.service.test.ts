@@ -74,4 +74,31 @@ describe('ai-thread.service (SQLite AI Studio Persistence)', () => {
     deleteAiThread(thread.id)
     expect(listAiThreads()).toHaveLength(0)
   })
+
+  it('round-trips web citations and aborted telemetry via sources_json', () => {
+    const thread = createAiThread({ title: 'Research' })
+    saveAiMessage({
+      threadId: thread.id,
+      role: 'assistant',
+      content: 'Partial answer',
+      sources: [
+        {
+          url: 'https://react.dev/learn',
+          canonicalUrl: 'https://react.dev/learn',
+          title: 'Learn React',
+          domain: 'react.dev',
+          snippet: 'Intro',
+          status: 'read'
+        }
+      ],
+      telemetry: { aborted: true }
+    })
+    const loaded = getAiThreadWithMessages(thread.id)
+    expect(loaded!.messages[0].sources).toHaveLength(1)
+    expect(loaded!.messages[0].sources[0].status).toBe('read')
+    expect(loaded!.messages[0].telemetry.aborted).toBe(true)
+
+    saveAiMessage({ threadId: thread.id, role: 'user', content: 'no sources' })
+    expect(getAiThreadWithMessages(thread.id)!.messages[1].sources).toEqual([])
+  })
 })

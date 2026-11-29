@@ -92,6 +92,7 @@ interface WorkspaceStore {
   browserContextForAI: BrowserContextPayload | null
   blockContextForAI: BlockContextPayload | null
   pendingLearnSeed: LearnSeedSource | null
+  pendingBrowserUrl: { url: string; nonce: number } | null
   aiStudioSubMode: AIStudioSubMode
   theme: 'dark' | 'light'
   preferences: WorkbenchPreferences
@@ -130,6 +131,8 @@ interface WorkspaceStore {
   sendBlockToAI: (payload: BlockContextPayload) => void
   startLearnFromSource: (seed: LearnSeedSource) => void
   clearPendingLearnSeed: () => void
+  openUrlInBrowser: (url: string) => void
+  clearPendingBrowserUrl: () => void
   setAiStudioSubMode: (mode: AIStudioSubMode) => void
   toggleTheme: () => void
   setActiveTheme: (themeId: string) => void
@@ -355,6 +358,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   browserContextForAI: null,
   blockContextForAI: null,
   pendingLearnSeed: null,
+  pendingBrowserUrl: null,
   aiStudioSubMode: 'chat',
   theme: initialThemeDef.colorScheme,
   preferences: initialPrefs,
@@ -786,6 +790,26 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     }),
 
   clearPendingLearnSeed: () => set({ pendingLearnSeed: null }),
+
+  openUrlInBrowser: (url) =>
+    set((state) => {
+      const clean = url.trim()
+      if (!clean) return state
+      if (state.activeMainView === 'workbench') {
+        return {
+          pendingBrowserUrl: { url: clean, nonce: Date.now() },
+          isBrowserSplitOpen: true,
+          rightSplitMode: 'browser',
+          splitPageId: null
+        }
+      }
+      return {
+        pendingBrowserUrl: { url: clean, nonce: Date.now() },
+        activeMainView: 'browser'
+      }
+    }),
+
+  clearPendingBrowserUrl: () => set({ pendingBrowserUrl: null }),
 
   setAiStudioSubMode: (mode) => set({ aiStudioSubMode: mode }),
 

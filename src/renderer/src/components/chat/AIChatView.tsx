@@ -10,7 +10,13 @@ import {
 } from '@renderer/components/ui'
 import { applyBlocksInsertion, parseMarkdownToBlocks } from '@shared/markdown-to-blocks'
 import type { AIApprovalProposal, AIChatStreamEvent } from '@shared/ipc-channels'
-import type { AIAttachment, AIProviderProfile, AIUiMode, Page } from '@shared/types/domain'
+import type {
+  AIAttachment,
+  AIProviderProfile,
+  AIUiMode,
+  Page,
+  WebSourceCitation
+} from '@shared/types/domain'
 import {
   CHAT_MODES,
   STARTER_PROMPTS,
@@ -43,6 +49,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
     blockContextForAI,
     setBlockContextForAI,
     setActiveMainView,
+    openUrlInBrowser,
     showToast
   } = useWorkspaceStore(
     useShallow((s) => ({
@@ -62,6 +69,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
       blockContextForAI: s.blockContextForAI,
       setBlockContextForAI: s.setBlockContextForAI,
       setActiveMainView: s.setActiveMainView,
+      openUrlInBrowser: s.openUrlInBrowser,
       showToast: s.showToast
     }))
   )
@@ -91,6 +99,25 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
   const [expandedReasoningIds, setExpandedReasoningIds] = useState<Record<string, boolean>>({})
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const mapRecordsToMessages = (
+    records: Awaited<ReturnType<typeof window.noteitAPI.getAiThread>>
+  ): ChatMessage[] =>
+    (records?.messages || []).map((m) => ({
+      id: m.id,
+      role: m.role,
+      content: m.content,
+      reasoningText: m.reasoningText || undefined,
+      uiArtifact: m.uiArtifact,
+      attachments: m.attachments,
+      toolCalls: m.toolCalls,
+      proposals: (m.proposals || []) as AIApprovalProposal[],
+      sources: m.sources,
+      telemetry: m.telemetry,
+      isAborted: m.telemetry?.aborted,
+      providerLabel: m.telemetry?.providerLabel,
+      createdAt: m.createdAt
+    }))
+
   useEffect(() => {
     void (async () => {
       try {
@@ -100,43 +127,129 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
         ])
         setCustomProfiles(profs)
         if (persistedThreads.length > 0) {
-          const loadedSessions: ChatSession[] = await Promise.all(
-            persistedThreads.slice(0, 15).map(async (t) => {
-              const full = await window.noteitAPI.getAiThread(t.id)
-              return {
-                id: t.id,
-                title: t.title,
-                mode: t.chatMode || 'Free chat',
-                uiMode: t.uiMode,
-                updatedAt: t.updatedAt,
-                messages: (full?.messages || []).map((m) => ({
-                  id: m.id,
-                  role: m.role,
-                  content: m.content,
-                  reasoningText: m.reasoningText || undefined,
-                  uiArtifact: m.uiArtifact,
-                  attachments: m.attachments,
-                  toolCalls: m.toolCalls,
-                  proposals: (m.proposals || []) as AIApprovalProposal[],
-                  telemetry: m.telemetry,
-                  providerLabel: m.telemetry?.providerLabel,
-                  createdAt: m.createdAt
-                }))
-              }
-            })
-          )
-          setSessions(loadedSessions)
-          setActiveSessionId(loadedSessions[0].id)
-          if (loadedSessions[0].uiMode) setUiMode(loadedSessions[0].uiMode)
+          // Lazy hydration: metadata for every thread, full messages only for the active one
+          const metaSessions: ChatSession[] = persistedThreads.slice(0, 15).map((t) => ({
+            id: t.id,
+            title: t.title,
+            mode: t.chatMode || 'Free chat',
+            uiMode: t.uiMode,
+            updatedAt: t.updatedAt,
+            messages: [],
+            messagesLoaded: false
+          }))
+          const first = await window.noteitAPI.getAiThread(metaSessions[0].id)
+          metaSessions[0] = {
+            ...metaSessions[0],
+            messages: mapRecordsToMessages(first),
+            messagesLoaded: true
+          }
+          setSessions(metaSessions)
+          setActiveSessionId(metaSessions[0].id)
+          if (metaSessions[0].uiMode) setUiMode(metaSessions[0].uiMode)
         }
       } catch {
         // ignore in test env
       }
     })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const handleSelectSession = useCallback(
+    (sessionId: string): void => {
+      setActiveSessionId(sessionId)
+      const target = sessions.find((s) => s.id === sessionId)
+      if (!target || target.messagesLoaded !== false || target.isLoadingMessages) return
+      setSessions((prev) =>
+        prev.map((s) => (s.id === sessionId ? { ...s, isLoadingMessages: true } : s))
+      )
+      void (async () => {
+        try {
+          const full = await window.noteitAPI.getAiThread(sessionId)
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === sessionId
+                ? {
+                    ...s,
+                    messages: mapRecordsToMessages(full),
+                    messagesLoaded: true,
+                    isLoadingMessages: false
+                  }
+                : s
+            )
+          )
+        } catch {
+          setSessions((prev) =>
+            prev.map((s) => (s.id === sessionId ? { ...s, isLoadingMessages: false } : s))
+          )
+        }
+      })()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sessions]
+  )
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const activeRequestMap = useRef<Record<string, { sessionId: string; assistantMsgId: string }>>({})
+  const activeRequestIdRef = useRef<string | null>(null)
+  const pendingDeltasRef = useRef<
+    Record<string, { text: string; reasoning: string }>
+  >({})
+  const rafHandleRef = useRef<number | null>(null)
+
+  /** Applies buffered stream deltas to React state at most once per paint frame. */
+  const flushPendingDeltas = useCallback((): void => {
+    if (rafHandleRef.current !== null) {
+      cancelAnimationFrame(rafHandleRef.current)
+      rafHandleRef.current = null
+    }
+    const buffered = pendingDeltasRef.current
+    pendingDeltasRef.current = {}
+    const entries = Object.entries(buffered).filter(([, v]) => v.text || v.reasoning)
+    if (entries.length === 0) return
+    setSessions((prev) =>
+      prev.map((s) => {
+        let touched = false
+        let nextMessages = s.messages
+        for (const [reqId, delta] of entries) {
+          const target = activeRequestMap.current[reqId]
+          if (!target || target.sessionId !== s.id) continue
+          touched = true
+          nextMessages = nextMessages.map((m) =>
+            m.id === target.assistantMsgId
+              ? {
+                  ...m,
+                  content: m.content + delta.text,
+                  reasoningText: (m.reasoningText || '') + delta.reasoning
+                }
+              : m
+          )
+        }
+        return touched ? { ...s, messages: nextMessages } : s
+      })
+    )
+  }, [])
+
+  const queueDelta = useCallback(
+    (requestId: string, kind: 'text' | 'reasoning', delta: string): void => {
+      const slot = pendingDeltasRef.current[requestId] ?? { text: '', reasoning: '' }
+      slot[kind] += delta
+      pendingDeltasRef.current[requestId] = slot
+      if (rafHandleRef.current === null) {
+        rafHandleRef.current = requestAnimationFrame(() => {
+          rafHandleRef.current = null
+          flushPendingDeltas()
+        })
+      }
+    },
+    [flushPendingDeltas]
+  )
+
+  useEffect(
+    () => () => {
+      if (rafHandleRef.current !== null) cancelAnimationFrame(rafHandleRef.current)
+    },
+    []
+  )
 
   const activeSession = useMemo(
     () => sessions.find((s) => s.id === activeSessionId) || sessions[0],
@@ -170,35 +283,83 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
       if (!target) return
 
       if (event.type === 'text-delta') {
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === target.sessionId
-              ? {
-                  ...s,
-                  messages: s.messages.map((m) =>
-                    m.id === target.assistantMsgId
-                      ? { ...m, content: m.content + event.textDelta }
-                      : m
-                  )
-                }
-              : s
-          )
-        )
+        queueDelta(event.requestId, 'text', event.textDelta)
       } else if (event.type === 'reasoning-delta') {
+        queueDelta(event.requestId, 'reasoning', event.reasoningDelta)
+      } else if (event.type === 'web-sources') {
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === target.sessionId
+              ? {
+                  ...s,
+                  messages: s.messages.map((m) => {
+                    if (m.id !== target.assistantMsgId) return m
+                    const merged = new Map<string, WebSourceCitation>()
+                    for (const src of m.sources || []) merged.set(src.canonicalUrl || src.url, src)
+                    for (const src of event.sources) {
+                      const key = src.canonicalUrl || src.url
+                      const prior = merged.get(key)
+                      // Upgrade searched -> read, never downgrade
+                      merged.set(key, prior?.status === 'read' ? { ...src, status: 'read' } : src)
+                    }
+                    return { ...m, sources: Array.from(merged.values()) }
+                  })
+                }
+              : s
+          )
+        )
+      } else if (event.type === 'security-notice') {
         setSessions((prev) =>
           prev.map((s) =>
             s.id === target.sessionId
               ? {
                   ...s,
                   messages: s.messages.map((m) =>
-                    m.id === target.assistantMsgId
-                      ? { ...m, reasoningText: (m.reasoningText || '') + event.reasoningDelta }
-                      : m
+                    m.id === target.assistantMsgId ? { ...m, securityNotice: event.message } : m
                   )
                 }
               : s
           )
         )
+      } else if (event.type === 'aborted') {
+        flushPendingDeltas()
+        setIsStreamingReply(false)
+        activeRequestIdRef.current = null
+        setSessions((prev) =>
+          prev.map((s) => {
+            if (s.id !== target.sessionId) return s
+            const nextMsgs = s.messages.map((m) => {
+              if (m.id !== target.assistantMsgId) return m
+              const finalized: ChatMessage = {
+                ...m,
+                isStreaming: false,
+                isAborted: true,
+                providerLabel: event.providerLabel
+              }
+              if (window.noteitAPI?.saveAiMessage && !s.id.startsWith('session-')) {
+                void window.noteitAPI.saveAiMessage({
+                  id: finalized.id,
+                  threadId: s.id,
+                  role: 'assistant',
+                  content: finalized.content,
+                  reasoningText: finalized.reasoningText,
+                  uiArtifact: finalized.uiArtifact,
+                  toolCalls: finalized.toolCalls,
+                  proposals: finalized.proposals,
+                  sources: finalized.sources,
+                  telemetry: {
+                    ...finalized.telemetry,
+                    providerLabel: event.providerLabel,
+                    aborted: true
+                  }
+                })
+              }
+              return finalized
+            })
+            return { ...s, messages: nextMsgs }
+          })
+        )
+        delete activeRequestMap.current[event.requestId]
       } else if (event.type === 'ui-artifact') {
         setSessions((prev) =>
           prev.map((s) =>
@@ -277,7 +438,9 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
           )
         }
       } else if (event.type === 'done') {
+        flushPendingDeltas()
         setIsStreamingReply(false)
+        activeRequestIdRef.current = null
         setSessions((prev) =>
           prev.map((s) => {
             if (s.id !== target.sessionId) return s
@@ -298,6 +461,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
                   uiArtifact: finalized.uiArtifact,
                   toolCalls: finalized.toolCalls,
                   proposals: finalized.proposals,
+                  sources: finalized.sources,
                   telemetry: {
                     ...finalized.telemetry,
                     providerLabel: event.providerLabel
@@ -309,8 +473,11 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
             return { ...s, messages: nextMsgs }
           })
         )
+        delete activeRequestMap.current[event.requestId]
       } else if (event.type === 'error') {
+        flushPendingDeltas()
         setIsStreamingReply(false)
+        activeRequestIdRef.current = null
         setSessions((prev) =>
           prev.map((s) =>
             s.id === target.sessionId
@@ -331,7 +498,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
         )
       }
     })
-  }, [loadWorkspace, showToast])
+  }, [loadWorkspace, showToast, queueDelta, flushPendingDeltas])
 
   const handleNewSession = useCallback(async (): Promise<void> => {
     let newId = `session-${Date.now()}`
@@ -362,6 +529,9 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
 
   const handleDeleteSession = useCallback(
     (sessionId: string): void => {
+      if (!sessionId.startsWith('session-')) {
+        void window.noteitAPI?.deleteAiThread?.(sessionId)
+      }
       setSessions((prev) => {
         const remaining = prev.filter((s) => s.id !== sessionId)
         if (sessionId === activeSessionId && remaining[0]) {
@@ -528,6 +698,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
         sessionId: targetSessionId,
         assistantMsgId
       }
+      activeRequestIdRef.current = requestId
 
       setSessions((prev) =>
         prev.map((s) =>
@@ -753,6 +924,130 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
     [activePage, blockContextForAI, showToast, updatePage]
   )
 
+  const handleStopStreaming = useCallback((): void => {
+    const reqId = activeRequestIdRef.current
+    if (!reqId) {
+      setIsStreamingReply(false)
+      return
+    }
+    void window.noteitAPI?.cancelAIChatStream?.(reqId)
+  }, [])
+
+  const handleCopyMessage = useCallback(
+    (msg: ChatMessage): void => {
+      void navigator.clipboard
+        ?.writeText(msg.content)
+        .then(() => showToast('Response copied'))
+        .catch(() => showToast('Could not copy response', 'error'))
+    },
+    [showToast]
+  )
+
+  const handleInsertSourcesToPage = useCallback(
+    async (msg: ChatMessage): Promise<void> => {
+      if (!activePage || !msg.sources?.length) return
+      const list = msg.sources.map((s, i) => `${i + 1}. [${s.title || s.domain}](${s.url})`).join('\n')
+      await updatePage({
+        id: activePage.id,
+        blocks: [
+          ...activePage.blocks,
+          {
+            id: `blk-sources-${Date.now()}`,
+            type: 'callout' as const,
+            calloutTitle: 'Web research sources',
+            calloutColor: 'cobalt' as const,
+            content: list.slice(0, 6000)
+          }
+        ]
+      })
+      showToast(`Added ${msg.sources.length} sources to ${activePage.code}`)
+    },
+    [activePage, updatePage, showToast]
+  )
+
+  const handleOpenSourceExternal = useCallback(
+    (url: string): void => {
+      void window.noteitAPI?.openExternalUrl?.(url).then((res) => {
+        if (res && !res.ok) showToast(res.error || 'Could not open link', 'error')
+      })
+    },
+    [showToast]
+  )
+
+  const handleRegenerateMessage = useCallback(
+    async (assistantMessageId: string): Promise<void> => {
+      if (isStreamingReply) return
+      const idx = activeSession.messages.findIndex((m) => m.id === assistantMessageId)
+      if (idx <= 0) return
+      const priorUser = activeSession.messages[idx - 1]
+      if (priorUser.role !== 'user') return
+
+      const requestId = `req-${Date.now()}`
+      const newAssistantId = `msg-a-${Date.now() + 1}`
+      const sessionId = activeSession.id
+      const history = activeSession.messages
+        .slice(0, idx)
+        .map((m) => ({ role: m.role, content: m.content }))
+
+      activeRequestMap.current[requestId] = { sessionId, assistantMsgId: newAssistantId }
+      activeRequestIdRef.current = requestId
+
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionId
+            ? {
+                ...s,
+                messages: [
+                  ...s.messages.slice(0, idx),
+                  {
+                    id: newAssistantId,
+                    role: 'assistant' as const,
+                    content: '',
+                    reasoningText: '',
+                    uiArtifact: null,
+                    isStreaming: true,
+                    toolCalls: [],
+                    proposals: [],
+                    sources: [],
+                    createdAt: Date.now()
+                  }
+                ],
+                updatedAt: Date.now()
+              }
+            : s
+        )
+      )
+      setIsStreamingReply(true)
+
+      await window.noteitAPI.startAIChatStream({
+        requestId,
+        threadId: sessionId,
+        provider: preferences.aiProvider,
+        profileId: preferences.aiProfileId,
+        modelId: preferences.aiModel,
+        approvalMode: preferences.aiApprovalMode,
+        chatMode,
+        uiMode,
+        messages: history,
+        attachments: priorUser.attachments,
+        mentionedPageIds,
+        activePageId: activePage?.id,
+        browserContext: browserContextForAI,
+        blockContext: null
+      })
+    },
+    [
+      isStreamingReply,
+      activeSession,
+      preferences,
+      chatMode,
+      uiMode,
+      mentionedPageIds,
+      activePage?.id,
+      browserContextForAI
+    ]
+  )
+
   const composerElement = (
     <ChatComposer
       isSplitMode={isSplitMode}
@@ -786,6 +1081,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
       onUpdatePreferences={updatePreferences}
       onOpenProviderSettings={() => setActiveMainView('settings', 'ai-providers')}
       onSendMessage={() => void handleSendMessage()}
+      onStopStreaming={handleStopStreaming}
     />
   )
 
@@ -799,7 +1095,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
         activeSessionId={activeSession.id}
         activePage={activePage}
         onNewSession={() => void handleNewSession()}
-        onSelectSession={setActiveSessionId}
+        onSelectSession={handleSelectSession}
         onDeleteSession={handleDeleteSession}
         onToggleMentionPage={handleToggleMentionPage}
       />
@@ -864,6 +1160,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
             activePage={activePage}
             blockContextForAI={blockContextForAI}
             expandedReasoningIds={expandedReasoningIds}
+            isStreamingReply={isStreamingReply}
             onToggleReasoning={handleToggleReasoning}
             onSendMessage={(p) => void handleSendMessage(p)}
             onSaveWidgetToPage={(t, md) => void handleSaveWidgetToPage(t, md)}
@@ -872,6 +1169,11 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
             onOpenCodeInDiffInspector={openCodeInDiffInspector}
             onApplyAssistantToPage={(msg, mode) => void handleApplyAssistantToPage(msg, mode)}
             onCreateSpecFromMessage={(msg) => void handleCreateSpecFromMessage(msg)}
+            onOpenSourceInBrowser={openUrlInBrowser}
+            onOpenSourceExternal={handleOpenSourceExternal}
+            onInsertSourcesToPage={(msg) => void handleInsertSourcesToPage(msg)}
+            onCopyMessage={handleCopyMessage}
+            onRegenerateMessage={(id) => void handleRegenerateMessage(id)}
           />
 
           <div className="p-4 border-t border-border-hairline bg-surface-chrome/60 flex justify-center">

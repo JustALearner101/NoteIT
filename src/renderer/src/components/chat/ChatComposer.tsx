@@ -11,6 +11,7 @@ import {
   Layers,
   Paperclip,
   Plus,
+  Square,
   X
 } from 'lucide-react'
 import {
@@ -70,6 +71,7 @@ export interface ChatComposerProps {
   onUpdatePreferences: (patch: Partial<WorkbenchPreferences>) => void
   onOpenProviderSettings: () => void
   onSendMessage: () => void
+  onStopStreaming: () => void
 }
 
 export const ChatComposer: React.FC<ChatComposerProps> = ({
@@ -103,7 +105,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onToggleMentionPage,
   onUpdatePreferences,
   onOpenProviderSettings,
-  onSendMessage
+  onSendMessage,
+  onStopStreaming
 }) => {
   return (
     <div
@@ -235,6 +238,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return
             e.preventDefault()
             onSendMessage()
           }
@@ -483,21 +487,33 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <button
-            type="button"
-            onClick={onSendMessage}
-            disabled={!promptText.trim() || isStreamingReply}
-            title="Send message (Enter)"
-            aria-label="Send message"
-            className={cn(
-              'w-7 h-7 rounded-[8px] flex items-center justify-center transition-[background-color,color,opacity,transform]',
-              promptText.trim() && !isStreamingReply
-                ? 'btn-primary-sheen'
-                : 'bg-surface-hover text-ink-muted cursor-not-allowed'
-            )}
-          >
-            <ArrowUp size={14} aria-hidden="true" />
-          </button>
+          {isStreamingReply ? (
+            <button
+              type="button"
+              onClick={onStopStreaming}
+              title="Stop generating"
+              aria-label="Stop generating"
+              className="w-7 h-7 rounded-[8px] flex items-center justify-center bg-surface-hover hover:bg-surface-active text-ink-primary border border-border-strong transition-[background-color,color,border-color]"
+            >
+              <Square size={11} className="fill-current" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onSendMessage}
+              disabled={!promptText.trim()}
+              title="Send message (Enter)"
+              aria-label="Send message"
+              className={cn(
+                'w-7 h-7 rounded-[8px] flex items-center justify-center transition-[background-color,color,opacity,transform]',
+                promptText.trim()
+                  ? 'btn-primary-sheen'
+                  : 'bg-surface-hover text-ink-muted cursor-not-allowed'
+              )}
+            >
+              <ArrowUp size={14} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </div>

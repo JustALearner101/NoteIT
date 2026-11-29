@@ -297,10 +297,21 @@ export async function executeCliBridgeStream(params: {
       stdio: ['pipe', 'pipe', 'pipe']
     })
 
-    if (signal) {
-      signal.addEventListener('abort', () => {
+    const providerLabel = `CLI Bridge · ${profile.name}${selectedModel ? ` (${selectedModel})` : ''}`
+    const onAbort = (): void => {
+      try {
         child.kill('SIGTERM')
-      })
+      } catch {
+        // ignore if already exited
+      }
+    }
+
+    if (signal) {
+      if (signal.aborted) {
+        onAbort()
+      } else {
+        signal.addEventListener('abort', onAbort, { once: true })
+      }
     }
 
     if (stdinPayload !== null) {
@@ -316,61 +327,79 @@ export async function executeCliBridgeStream(params: {
     let emittedAnyDelta = false
     let reportedError: string | null = null
 
-    const rl = readline.createInterface({ input: child.stdout })
-    for await (const line of rl) {
-      const parsed = parseCliStreamLine(kind, line)
-      if (!parsed) continue
-      if (parsed.textDelta) {
-        // Avoid duplicating full assistant message when partial stream_events already streamed
-        if (kind === 'cli-claude' && emittedAnyDelta && line.includes('"type":"assistant"')) {
-          continue
+    try {
+      const rl = readline.createInterface({ input: child.stdout })
+      for await (const line of rl) {
+        if (signal?.aborted) break
+        const parsed = parseCliStreamLine(kind, line)
+        if (!parsed) continue
+        if (parsed.textDelta) {
+          // Avoid duplicating full assistant message when partial stream_events already streamed
+          if (kind === 'cli-claude' && emittedAnyDelta && line.includes('"type":"assistant"')) {
+            continue
+          }
+          emittedAnyDelta = true
+          emit({
+            requestId: req.requestId,
+            type: 'text-delta',
+            textDelta: parsed.textDelta
+          })
         }
-        emittedAnyDelta = true
+        if (parsed.toolCall) {
+          emit({
+            requestId: req.requestId,
+            type: 'tool-call',
+            toolName: parsed.toolCall.toolName,
+            argsSummary: parsed.toolCall.argsSummary
+          })
+        }
+        if (parsed.error) {
+          reportedError = parsed.error
+        }
+      }
+
+      const exitCode = await new Promise<number | null>((resolve, reject) => {
+        child.once('error', reject)
+        child.once('close', (code) => resolve(code))
+      })
+
+      if (signal?.aborted) {
+        emit({ requestId: req.requestId, type: 'aborted', providerLabel })
+        return
+      }
+
+      if (reportedError) {
+        emit({ requestId: req.requestId, type: 'error', error: reportedError })
+        return
+      }
+
+      if (exitCode !== 0 && !emittedAnyDelta) {
         emit({
           requestId: req.requestId,
-          type: 'text-delta',
-          textDelta: parsed.textDelta
+          type: 'error',
+          error: `CLI "${command}" exited with code ${exitCode}. ${stderrTail.trim() || 'Check CLI installation & login status.'}`
         })
+        return
       }
-      if (parsed.toolCall) {
-        emit({
-          requestId: req.requestId,
-          type: 'tool-call',
-          toolName: parsed.toolCall.toolName,
-          argsSummary: parsed.toolCall.argsSummary
-        })
-      }
-      if (parsed.error) {
-        reportedError = parsed.error
-      }
-    }
 
-    const exitCode = await new Promise<number | null>((resolve, reject) => {
-      child.once('error', reject)
-      child.once('close', (code) => resolve(code))
-    })
-
-    if (reportedError) {
-      emit({ requestId: req.requestId, type: 'error', error: reportedError })
-      return
-    }
-
-    if (exitCode !== 0 && !emittedAnyDelta) {
       emit({
         requestId: req.requestId,
-        type: 'error',
-        error: `CLI "${command}" exited with code ${exitCode}. ${stderrTail.trim() || 'Check CLI installation & login status.'}`
+        type: 'done',
+        usedLiveSdk: true,
+        providerLabel
+      })
+    } finally {
+      signal?.removeEventListener('abort', onAbort)
+    }
+  } catch (err) {
+    if (signal?.aborted) {
+      emit({
+        requestId: req.requestId,
+        type: 'aborted',
+        providerLabel: `CLI Bridge · ${profile.name}${selectedModel ? ` (${selectedModel})` : ''}`
       })
       return
     }
-
-    emit({
-      requestId: req.requestId,
-      type: 'done',
-      usedLiveSdk: true,
-      providerLabel: `CLI Bridge · ${profile.name}${selectedModel ? ` (${selectedModel})` : ''}`
-    })
-  } catch (err) {
     emit({
       requestId: req.requestId,
       type: 'error',

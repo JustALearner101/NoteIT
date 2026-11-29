@@ -574,3 +574,44 @@ html[data-motion="off"] .btn-primary-sheen {
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
 }
+
+/* Native <details> disclosure animation (Chromium 134 ::details-content + interpolate-size) */
+.disclosure-panel > summary {
+  list-style: none;
+}
+
+.disclosure-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure-panel > summary .disclosure-chevron {
+  transition: rotate var(--motion-fast) var(--ease-out-expo);
+}
+
+.disclosure-panel[open] > summary .disclosure-chevron {
+  rotate: 90deg;
+}
+
+.disclosure-panel::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.disclosure-panel:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .disclosure-panel::details-content {
+    transition:
+      block-size var(--motion-fast) var(--ease-out-expo),
+      content-visibility var(--motion-fast) allow-discrete,
+      display var(--motion-fast) allow-discrete;
+  }
+}
+
+html[data-motion="off"] .disclosure-panel > summary .disclosure-chevron,
+html[data-motion="off"] .disclosure-panel::details-content {
+  transition: none !important;
+}

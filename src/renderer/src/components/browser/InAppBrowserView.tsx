@@ -20,6 +20,7 @@ import {
   ZoomIn,
   ZoomOut
 } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { Badge, Button } from '@renderer/components/ui'
 import type { BrowserBookmark } from '@shared/types/domain'
@@ -89,8 +90,26 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
     startLearnFromSource,
     isBrowserSplitOpen,
     toggleBrowserSplitPane,
+    pendingBrowserUrl,
+    clearPendingBrowserUrl,
     showToast
-  } = useWorkspaceStore()
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      pages: s.pages,
+      activePageId: s.activePageId,
+      activeNotebookId: s.activeNotebookId,
+      preferences: s.preferences,
+      updatePage: s.updatePage,
+      setBrowserContextForAI: s.setBrowserContextForAI,
+      setActiveMainView: s.setActiveMainView,
+      startLearnFromSource: s.startLearnFromSource,
+      isBrowserSplitOpen: s.isBrowserSplitOpen,
+      toggleBrowserSplitPane: s.toggleBrowserSplitPane,
+      pendingBrowserUrl: s.pendingBrowserUrl,
+      clearPendingBrowserUrl: s.clearPendingBrowserUrl,
+      showToast: s.showToast
+    }))
+  )
 
   const [tabs, setTabs] = useState<BrowserTab[]>(DEFAULT_TABS)
   const [activeTabId, setActiveTabId] = useState('btab-1')
@@ -186,6 +205,35 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
       setAddressInput(url)
     })
   }, [])
+
+  // Open URLs triggered from AI Chat citation chips without duplicating existing tabs
+  useEffect(() => {
+    if (!pendingBrowserUrl?.url) return
+    const targetUrl = pendingBrowserUrl.url
+    setTabs((prev) => {
+      const existing = prev.find((t) => t.url === targetUrl)
+      if (existing) {
+        setActiveTabId(existing.id)
+        setAddressInput(existing.url)
+        return prev
+      }
+      const newId = `btab-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`
+      setActiveTabId(newId)
+      setAddressInput(targetUrl)
+      return [
+        ...prev,
+        {
+          id: newId,
+          title: targetUrl,
+          initialUrl: targetUrl,
+          url: targetUrl,
+          isLoading: true,
+          loadError: null
+        }
+      ]
+    })
+    clearPendingBrowserUrl()
+  }, [pendingBrowserUrl?.nonce, pendingBrowserUrl?.url, clearPendingBrowserUrl])
 
   // Keyboard shortcuts: Ctrl+F (Find-in-Page), Ctrl+=/Ctrl+-/Ctrl+0 (Zoom)
   useEffect(() => {

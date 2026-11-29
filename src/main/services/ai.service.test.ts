@@ -5,7 +5,12 @@ import { execFileSync } from 'node:child_process'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { closeDb, initDatabase, seedInitialWorkspace } from '../db/client'
 import { getWorkspaceSnapshot, updateNotebookRepo } from './workspace.service'
-import { executeAIChatStream, executeApprovedProposal } from './ai.service'
+import {
+  cancelAIChatStream,
+  executeAIChatStream,
+  executeApprovedProposal,
+  handleProposalEmission
+} from './ai.service'
 import type { AIChatStreamEvent } from '@shared/ipc-channels'
 
 let tempDir: string
@@ -133,5 +138,52 @@ describe('ai.service (Strict Live-Only + ADE Proposal Execution)', () => {
       }
     })
     expect(outsideRes.ok).toBe(false)
+  })
+
+  describe('Lethal-Trifecta web taint guard', () => {
+    const baseReq = {
+      requestId: 'req-taint',
+      provider: 'gemini' as const,
+      modelId: 'x',
+      approvalMode: 'auto-edit' as const,
+      chatMode: 'Free chat',
+      messages: [{ role: 'user' as const, content: 'hi' }],
+      mentionedPageIds: []
+    }
+    const proposal = {
+      proposalId: 'prop-taint',
+      kind: 'spec-blocks' as const,
+      targetPageId: 'missing-page',
+      targetPageCode: 'X',
+      targetPageTitle: 'X',
+      summary: 'add',
+      blocks: [{ type: 'paragraph' as const, content: 'x' }],
+      status: 'pending' as const
+    }
+
+    it('downgrades auto-edit to approval and emits a single security notice after web ingestion', async () => {
+      const events: AIChatStreamEvent[] = []
+      const taint = { hasIngestedUntrustedWeb: true, notifiedTaintDowngrade: false }
+      const first = await handleProposalEmission(baseReq, proposal, (e) => events.push(e), taint)
+      await handleProposalEmission(baseReq, proposal, (e) => events.push(e), taint)
+      expect(first.status).toBe('awaiting-user-approval-web-taint')
+      expect(events.filter((e) => e.type === 'security-notice')).toHaveLength(1)
+      expect(events.filter((e) => e.type === 'approval-request')).toHaveLength(2)
+      expect(events.some((e) => e.type === 'auto-applied')).toBe(false)
+    })
+
+    it('still honors plan-only before anything else', async () => {
+      const res = await handleProposalEmission(
+        { ...baseReq, approvalMode: 'plan-only' },
+        proposal,
+        () => {},
+        { hasIngestedUntrustedWeb: true, notifiedTaintDowngrade: false }
+      )
+      expect(res.status).toBe('blocked-by-plan-only-mode')
+    })
+  })
+
+  it('cancelAIChatStream returns false when no stream is active', () => {
+    expect(cancelAIChatStream('does-not-exist')).toBe(false)
   })
 })
