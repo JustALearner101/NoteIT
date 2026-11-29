@@ -48,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     id: 'ai-providers',
     label: 'AI providers',
-    keywords: 'ai api key openai gemini anthropic claude ollama model approval chat web search tavily brave searxng duckduckgo',
+    keywords: 'ai api key openai gemini anthropic claude ollama model approval chat web search tavily brave searxng duckduckgo embedding semantic vector nomic',
     icon: <SlidersHorizontal size={14} aria-hidden="true" />
   },
   {

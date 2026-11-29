@@ -42,6 +42,21 @@ import {
 } from '../db/repository/page.repository'
 import { listBacklinks } from '../db/repository/link.repository'
 import { insertAlias } from '../db/repository/alias.repository'
+
+type PageMutationHook = (event: { kind: 'upsert' | 'delete'; pageId: string }) => void
+let pageMutationObserver: PageMutationHook | null = null
+
+export function registerPageMutationObserver(observer: PageMutationHook | null): void {
+  pageMutationObserver = observer
+}
+
+function notifyPageMutation(kind: 'upsert' | 'delete', pageId: string): void {
+  try {
+    pageMutationObserver?.({ kind, pageId })
+  } catch {
+    // Non-fatal: background indexers must never block SQLite writes
+  }
+}
 import {
   countVersionsByPage,
   deleteVersionById,
@@ -505,6 +520,7 @@ export function createPage(input: CreatePageInput): Page {
     })
 
     rebuildAllPageLinks(getDb())
+    notifyPageMutation('upsert', page.id)
     return page
   })
 }
@@ -553,6 +569,7 @@ export function updatePage(input: UpdatePageInput): Page {
     } else {
       rebuildPageLinksForPage(getDb(), updated.id)
     }
+    notifyPageMutation('upsert', updated.id)
     return updated
   })
 }
@@ -614,6 +631,7 @@ export function deletePage(pageId: string): { ok: boolean } {
   return withTransaction(() => {
     deletePageById(pageId)
     rebuildAllPageLinks(getDb())
+    notifyPageMutation('delete', pageId)
     return { ok: true }
   })
 }

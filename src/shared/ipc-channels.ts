@@ -24,6 +24,9 @@ import type {
   DetectedCliPreset,
   DispatchMissionInput,
   DispatchMissionResult,
+  EmbeddingConfig,
+  EmbeddingConfigInput,
+  EmbeddingIndexStatus,
   KgSnapshot,
   LearnPhase,
   LearnSession,
@@ -579,6 +582,14 @@ export interface NoteItAPI {
     telemetry?: AIMessageTelemetry
   }): Promise<AIMessageRecord>
   semanticSearchWorkspace(query: string, limit?: number): Promise<SemanticSearchHit[]>
+  getEmbeddingConfig(): Promise<EmbeddingConfig>
+  saveEmbeddingConfig(input: EmbeddingConfigInput): Promise<EmbeddingConfig>
+  getEmbeddingStatus(): Promise<EmbeddingIndexStatus>
+  rebuildEmbeddingIndex(): Promise<{
+    indexedChunks: number
+    indexedPages: number
+    modelId: string
+  }>
 
   // Voice Companion (Hermes-Lite + AIRI-Style Voice)
   listCompanionProfiles(): Promise<CompanionProfile[]>

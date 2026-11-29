@@ -678,6 +678,44 @@ export interface SemanticSearchHit {
   score: number
   source: 'hybrid' | 'vector' | 'fts5'
   snippet: string
+  matchedHeading?: string
+  matchedBlockId?: string
+  sectionName?: string
+  sectionColor?: MarkerColor
+  icon?: string
+}
+
+export type EmbeddingProviderKind =
+  | 'auto'
+  | 'openai'
+  | 'gemini'
+  | 'ollama'
+  | 'openai-compat'
+  | 'local'
+
+export interface EmbeddingConfig {
+  provider: EmbeddingProviderKind
+  baseUrl: string
+  model: string
+  hasOpenAiKey: boolean
+  hasGeminiKey: boolean
+  hasCustomKey: boolean
+}
+
+export interface EmbeddingConfigInput {
+  provider?: EmbeddingProviderKind
+  baseUrl?: string
+  model?: string
+  customApiKey?: string
+  clearCustomKey?: boolean
+}
+
+export interface EmbeddingIndexStatus {
+  indexedChunks: number
+  indexedPages: number
+  totalPages: number
+  activeModelId: string
+  isIndexing: boolean
 }
 
 // Voice Companion (Hermes-Lite + AIRI-Style Voice)

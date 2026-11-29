@@ -47,6 +47,7 @@ import {
   renamePageSnapshot,
   reorderPages,
   openOrCreateDailyNote,
+  registerPageMutationObserver,
   restorePageSnapshot,
   searchWorkspace,
   updateNotebookRepo,
@@ -155,7 +156,17 @@ import {
   saveAiMessage,
   updateAiThread
 } from './services/ai-thread.service'
-import { hybridSemanticSearch } from './services/embedding.service'
+import {
+  cancelIdleEmbeddingSync,
+  evictPageFromEmbeddingCache,
+  getEmbeddingConfig,
+  getEmbeddingStatus,
+  hybridSemanticSearch,
+  rebuildEmbeddingIndex,
+  saveEmbeddingConfig,
+  scheduleIdleEmbeddingSync,
+  schedulePageReindex
+} from './services/embedding.service'
 import { deleteSecret, getEncryptionStatus, hasSecret, setSecret } from './services/secret.service'
 import { readUiState, writeUiState } from './services/ui-state.service'
 import type { AIApprovalProposal, AIChatStreamRequest } from '@shared/ipc-channels'
@@ -774,6 +785,12 @@ function registerIpcHandlers(): void {
   ipcMain.handle('voice:transcribe', (_e, input) => transcribeVoiceAudio(input))
   ipcMain.handle('voice:synthesize', (_e, input) => synthesizeVoiceAudio(input))
 
+  // Hybrid Semantic Search & Int8 Embeddings
+  ipcMain.handle('embeddings:getConfig', () => getEmbeddingConfig())
+  ipcMain.handle('embeddings:saveConfig', (_e, input) => saveEmbeddingConfig(input))
+  ipcMain.handle('embeddings:getStatus', () => getEmbeddingStatus())
+  ipcMain.handle('embeddings:rebuild', () => rebuildEmbeddingIndex())
+
   // ADE Pilar 1: Repo Binding & Explorer
   ipcMain.handle('workspace:updateNotebookRepo', (_e, input) => updateNotebookRepo(input))
   ipcMain.handle('workspace:updateSectionRepo', (_e, input) => updateSectionRepo(input))
@@ -1066,6 +1083,11 @@ app.whenReady().then(() => {
   createWindow()
   registerGlobalShortcuts()
   scheduleIdleAssetGc(15_000, writeLog)
+  registerPageMutationObserver(({ kind, pageId }) => {
+    if (kind === 'delete') evictPageFromEmbeddingCache(pageId)
+    else schedulePageReindex(pageId)
+  })
+  scheduleIdleEmbeddingSync(10_000)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -1074,6 +1096,7 @@ app.whenReady().then(() => {
 
 app.on('before-quit', () => {
   cancelAllAIChatStreams()
+  cancelIdleEmbeddingSync()
   cancelIdleAssetGc()
   stopBackupScheduler()
   closeAllSpecWatchers()

@@ -50,9 +50,16 @@ interface PaletteAction {
   run: () => void | Promise<void>
 }
 
+interface PaletteSearchResult extends SearchResultItem {
+  score?: number
+  searchSource?: 'hybrid' | 'vector' | 'fts5'
+  matchedHeading?: string
+  matchedBlockId?: string
+}
+
 type NavigableItem =
   | { kind: 'action'; id: string; action: PaletteAction }
-  | { kind: 'page'; id: string; result: SearchResultItem }
+  | { kind: 'page'; id: string; result: PaletteSearchResult }
 
 export const CommandPalette: React.FC = () => {
   const {
@@ -64,6 +71,7 @@ export const CommandPalette: React.FC = () => {
     activeNotebookId,
     activePageId,
     openPageInTab,
+    requestScrollToBlock,
     createPage,
     loadWorkspace,
     toggleSplitPane,
@@ -79,13 +87,16 @@ export const CommandPalette: React.FC = () => {
   const toggleTerminalDrawer = useTerminalStore((s) => s.toggleDrawer)
 
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchResultItem[]>([])
-  const [activeIndex, setActiveIndex] = useState(-1)
+  const [results, setResults] = useState<PaletteSearchResult[]>([])
+  const [activeItemId, setActiveItemId] = useState<string | null>(null)
+  const [isSemanticSearching, setIsSemanticSearching] = useState(false)
 
   const listboxId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const suppressRestoreFocusRef = useRef(false)
   const optionRefs = useRef<Record<string, HTMLElement | null>>({})
+  const userNavigatedRef = useRef(false)
+  const requestSeqRef = useRef(0)
 
   const trimmedQuery = query.trimStart()
   const isCommandMode = trimmedQuery.startsWith('>')
@@ -95,14 +106,113 @@ export const CommandPalette: React.FC = () => {
     if (!isCommandPaletteOpen) return
     if (isCommandMode) {
       setResults([])
+      setIsSemanticSearching(false)
       return
     }
+    const seq = ++requestSeqRef.current
+    userNavigatedRef.current = false
     let active = true
-    window.noteitAPI.searchWorkspace(query).then((res) => {
-      if (active) setResults(res)
+
+    // Stage 1: Instant FTS5 keyword search (<10ms)
+    window.noteitAPI.searchWorkspace(query).then((ftsRes) => {
+      if (!active || requestSeqRef.current !== seq) return
+      setResults(ftsRes)
     })
+
+    // Stage 2: Debounced Hybrid Semantic RRF merge (query >= 3 chars)
+    const cleanText = query.trim()
+    if (cleanText.length < 3 || !window.noteitAPI?.semanticSearchWorkspace) {
+      setIsSemanticSearching(false)
+      return () => {
+        active = false
+      }
+    }
+
+    setIsSemanticSearching(true)
+    const timer = setTimeout(() => {
+      void window.noteitAPI
+        .semanticSearchWorkspace(cleanText, 8)
+        .then((semHits) => {
+          if (!active || requestSeqRef.current !== seq) return
+          setResults((prev) => {
+            const semById = new Map(semHits.map((h) => [h.pageId, h]))
+            const prevById = new Map(prev.map((r) => [r.pageId, r]))
+
+            // If user already moved selection with arrows, never reorder Stage 1 items above cursor
+            if (userNavigatedRef.current) {
+              const enriched = prev.map((r) => {
+                const sh = semById.get(r.pageId)
+                return sh
+                  ? {
+                      ...r,
+                      searchSource: sh.source,
+                      matchedHeading: sh.matchedHeading,
+                      matchedBlockId: sh.matchedBlockId
+                    }
+                  : r
+              })
+              const appended: PaletteSearchResult[] = semHits
+                .filter((sh) => !prevById.has(sh.pageId))
+                .map((sh) => ({
+                  pageId: sh.pageId,
+                  pageCode: sh.pageCode,
+                  title: sh.title,
+                  mode: 'block' as const,
+                  sectionId: '',
+                  notebookName: '',
+                  sectionName: sh.sectionName || '',
+                  sectionColor: sh.sectionColor || 'cobalt',
+                  icon: sh.icon || '📄',
+                  tags: [],
+                  updatedAt: 0,
+                  snippet: sh.snippet,
+                  score: sh.score,
+                  searchSource: sh.source,
+                  matchedHeading: sh.matchedHeading,
+                  matchedBlockId: sh.matchedBlockId
+                }))
+              return [...enriched, ...appended]
+            }
+
+            // Otherwise, merge in RRF order cleanly
+            const merged: PaletteSearchResult[] = []
+            const seen = new Set<string>()
+            for (const sh of semHits) {
+              seen.add(sh.pageId)
+              const existing = prevById.get(sh.pageId)
+              merged.push({
+                pageId: sh.pageId,
+                pageCode: sh.pageCode,
+                title: sh.title,
+                mode: existing?.mode || 'block',
+                sectionId: existing?.sectionId || '',
+                notebookName: existing?.notebookName || '',
+                sectionName: existing?.sectionName || sh.sectionName || '',
+                sectionColor: existing?.sectionColor || sh.sectionColor || 'cobalt',
+                icon: existing?.icon || sh.icon || '📄',
+                tags: existing?.tags || [],
+                updatedAt: existing?.updatedAt || 0,
+                snippet: sh.snippet || existing?.snippet || '',
+                score: sh.score,
+                searchSource: sh.source,
+                matchedHeading: sh.matchedHeading,
+                matchedBlockId: sh.matchedBlockId
+              })
+            }
+            for (const r of prev) {
+              if (!seen.has(r.pageId)) merged.push(r)
+            }
+            return merged
+          })
+        })
+        .finally(() => {
+          if (active && requestSeqRef.current === seq) setIsSemanticSearching(false)
+        })
+    }, 220)
+
     return () => {
       active = false
+      clearTimeout(timer)
     }
   }, [query, isCommandMode, isCommandPaletteOpen])
 
@@ -386,15 +496,27 @@ export const CommandPalette: React.FC = () => {
     return items
   }, [filteredActions, isCommandMode, results])
 
+  // Identity-pinned selection: preserve activeItemId across async Stage 2 merges
   useEffect(() => {
     if (!isCommandPaletteOpen) {
       setQuery('')
-      setActiveIndex(-1)
+      setActiveItemId(null)
+      userNavigatedRef.current = false
       return
     }
-    setActiveIndex(navigableItems.length > 0 ? 0 : -1)
-  }, [isCommandPaletteOpen, query, navigableItems.length])
+    if (navigableItems.length === 0) {
+      setActiveItemId(null)
+      return
+    }
+    setActiveItemId((prev) =>
+      prev && navigableItems.some((item) => item.id === prev) ? prev : navigableItems[0].id
+    )
+  }, [isCommandPaletteOpen, navigableItems])
 
+  const activeIndex = useMemo(
+    () => (activeItemId ? navigableItems.findIndex((item) => item.id === activeItemId) : -1),
+    [activeItemId, navigableItems]
+  )
   const activeItem = activeIndex >= 0 ? navigableItems[activeIndex] : undefined
 
   useEffect(() => {
@@ -416,6 +538,9 @@ export const CommandPalette: React.FC = () => {
     closePalette(false)
     setActiveMainView('workbench')
     openPageInTab(item.result.pageId, altKey)
+    if (item.result.matchedBlockId) {
+      requestScrollToBlock(item.result.pageId, item.result.matchedBlockId)
+    }
   }
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -423,17 +548,24 @@ export const CommandPalette: React.FC = () => {
 
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setActiveIndex((prev) => (prev + 1) % navigableItems.length)
+      userNavigatedRef.current = true
+      const next = activeIndex < 0 ? 0 : (activeIndex + 1) % navigableItems.length
+      setActiveItemId(navigableItems[next].id)
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setActiveIndex((prev) => (prev <= 0 ? navigableItems.length - 1 : prev - 1))
+      userNavigatedRef.current = true
+      const next = activeIndex <= 0 ? navigableItems.length - 1 : activeIndex - 1
+      setActiveItemId(navigableItems[next].id)
     } else if (e.key === 'Home') {
       e.preventDefault()
-      setActiveIndex(0)
+      userNavigatedRef.current = true
+      setActiveItemId(navigableItems[0].id)
     } else if (e.key === 'End') {
       e.preventDefault()
-      setActiveIndex(navigableItems.length - 1)
+      userNavigatedRef.current = true
+      setActiveItemId(navigableItems[navigableItems.length - 1].id)
     } else if (e.key === 'Enter' && activeItem) {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return
       e.preventDefault()
       executeItem(activeItem, e.altKey)
     }
@@ -544,7 +676,7 @@ export const CommandPalette: React.FC = () => {
                       type="button"
                       role="option"
                       aria-selected={isSelected}
-                      onMouseEnter={() => setActiveIndex(flatIdx)}
+                      onMouseEnter={() => setActiveItemId(itemId)}
                       onClick={() =>
                         executeItem({ kind: 'action', id: itemId, action })
                       }
@@ -573,7 +705,14 @@ export const CommandPalette: React.FC = () => {
           {!isCommandMode && (
             <div className="p-2 space-y-0.5">
               <div className="px-2.5 py-1.5 text-[11px] font-medium text-ink-muted flex items-center justify-between">
-                <span className="tabular-nums">Search results ({results.length})</span>
+                <span className="tabular-nums flex items-center gap-2">
+                  <span>Search results ({results.length})</span>
+                  {isSemanticSearching && (
+                    <span className="font-mono text-[10px] text-accent-cobalt">
+                      Searching semantically…
+                    </span>
+                  )}
+                </span>
                 <span className="text-[10.5px]">Enter / Click to open · Alt+Enter for split</span>
               </div>
 
@@ -598,7 +737,7 @@ export const CommandPalette: React.FC = () => {
                       }}
                       role="option"
                       aria-selected={isSelected}
-                      onMouseEnter={() => setActiveIndex(flatIdx)}
+                      onMouseEnter={() => setActiveItemId(itemId)}
                       onClick={(e) =>
                         executeItem({ kind: 'page', id: itemId, result: item }, e.altKey)
                       }
@@ -622,6 +761,16 @@ export const CommandPalette: React.FC = () => {
                           >
                             {item.pageCode}
                           </Badge>
+                          {item.searchSource && item.searchSource !== 'fts5' && (
+                            <Badge tone="neutral" size="sm" className="font-mono text-[9.5px]">
+                              {item.searchSource === 'hybrid' ? 'Hybrid' : 'Semantic'}
+                            </Badge>
+                          )}
+                          {item.matchedHeading && (
+                            <span className="font-mono text-[10.5px] text-ink-muted truncate max-w-[160px]">
+                              § {item.matchedHeading}
+                            </span>
+                          )}
                         </div>
                         <p className="mt-1 text-[11.5px] text-ink-secondary line-clamp-1">
                           {item.snippet}

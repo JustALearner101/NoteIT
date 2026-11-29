@@ -163,6 +163,10 @@ const noteitAPI: NoteItAPI = {
   saveAiMessage: (input) => ipcRenderer.invoke('ai:messages:save', input),
   semanticSearchWorkspace: (query: string, limit?: number) =>
     ipcRenderer.invoke('workspace:semanticSearch', { query, limit }),
+  getEmbeddingConfig: () => ipcRenderer.invoke('embeddings:getConfig'),
+  saveEmbeddingConfig: (input) => ipcRenderer.invoke('embeddings:saveConfig', input),
+  getEmbeddingStatus: () => ipcRenderer.invoke('embeddings:getStatus'),
+  rebuildEmbeddingIndex: () => ipcRenderer.invoke('embeddings:rebuild'),
 
   // ADE Pilar 1: Embedded PTY Terminal Multiplexer
   detectCliPresets: () => ipcRenderer.invoke('terminal:detectClis'),

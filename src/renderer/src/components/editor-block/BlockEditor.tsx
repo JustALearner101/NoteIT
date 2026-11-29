@@ -80,6 +80,8 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page }) => {
     updatePage,
     openPageInTab,
     openCodeInDiffInspector,
+    pendingScrollBlock,
+    clearPendingScrollBlock,
     showToast
   } = useWorkspaceStore(
     useShallow((s) => ({
@@ -90,12 +92,35 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page }) => {
       updatePage: s.updatePage,
       openPageInTab: s.openPageInTab,
       openCodeInDiffInspector: s.openCodeInDiffInspector,
+      pendingScrollBlock: s.pendingScrollBlock,
+      clearPendingScrollBlock: s.clearPendingScrollBlock,
       showToast: s.showToast
     }))
   )
 
   const pageRef = useRef(page)
   pageRef.current = page
+
+  useEffect(() => {
+    if (!pendingScrollBlock || pendingScrollBlock.pageId !== page.id) return
+    const targetId = pendingScrollBlock.blockId
+    let highlightTimer: ReturnType<typeof setTimeout> | null = null
+    const raf = window.requestAnimationFrame(() => {
+      const el = document.querySelector(`[data-block-id="${CSS.escape(targetId)}"]`) as HTMLElement | null
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.classList.add('ring-2', 'ring-accent-cobalt', 'rounded-[8px]')
+        highlightTimer = setTimeout(() => {
+          el.classList.remove('ring-2', 'ring-accent-cobalt', 'rounded-[8px]')
+        }, 1400)
+      }
+      clearPendingScrollBlock()
+    })
+    return () => {
+      window.cancelAnimationFrame(raf)
+      if (highlightTimer) clearTimeout(highlightTimer)
+    }
+  }, [pendingScrollBlock, page.id, clearPendingScrollBlock])
 
   const activeSection = sections.find((s) => s.id === page.sectionId)
   const activeNotebook =

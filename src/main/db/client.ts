@@ -400,6 +400,24 @@ export function initDatabase(workspaceDir: string): DatabaseSync {
 
     CREATE INDEX IF NOT EXISTS idx_companion_memories_profile
       ON companion_memories (profile_id, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS page_embedding_chunks (
+      id TEXT PRIMARY KEY,
+      page_id TEXT NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
+      chunk_index INTEGER NOT NULL,
+      block_id TEXT NOT NULL DEFAULT '',
+      heading TEXT NOT NULL DEFAULT '',
+      snippet TEXT NOT NULL DEFAULT '',
+      content_hash TEXT NOT NULL,
+      model_id TEXT NOT NULL,
+      dims INTEGER NOT NULL,
+      scale REAL NOT NULL DEFAULT 1.0,
+      vector_blob BLOB NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_page_embedding_chunks_page
+      ON page_embedding_chunks (page_id, chunk_index);
   `)
 
   // Additive idempotent migration: persist structured web citations per AI message

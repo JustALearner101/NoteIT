@@ -93,6 +93,7 @@ interface WorkspaceStore {
   blockContextForAI: BlockContextPayload | null
   pendingLearnSeed: LearnSeedSource | null
   pendingBrowserUrl: { url: string; nonce: number } | null
+  pendingScrollBlock: { pageId: string; blockId: string; nonce: number } | null
   aiStudioSubMode: AIStudioSubMode
   theme: 'dark' | 'light'
   preferences: WorkbenchPreferences
@@ -133,6 +134,8 @@ interface WorkspaceStore {
   clearPendingLearnSeed: () => void
   openUrlInBrowser: (url: string) => void
   clearPendingBrowserUrl: () => void
+  requestScrollToBlock: (pageId: string, blockId: string) => void
+  clearPendingScrollBlock: () => void
   setAiStudioSubMode: (mode: AIStudioSubMode) => void
   toggleTheme: () => void
   setActiveTheme: (themeId: string) => void
@@ -359,6 +362,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   blockContextForAI: null,
   pendingLearnSeed: null,
   pendingBrowserUrl: null,
+  pendingScrollBlock: null,
   aiStudioSubMode: 'chat',
   theme: initialThemeDef.colorScheme,
   preferences: initialPrefs,
@@ -810,6 +814,13 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     }),
 
   clearPendingBrowserUrl: () => set({ pendingBrowserUrl: null }),
+
+  requestScrollToBlock: (pageId, blockId) =>
+    set({
+      pendingScrollBlock: { pageId, blockId, nonce: Date.now() }
+    }),
+
+  clearPendingScrollBlock: () => set({ pendingScrollBlock: null }),
 
   setAiStudioSubMode: (mode) => set({ aiStudioSubMode: mode }),
 

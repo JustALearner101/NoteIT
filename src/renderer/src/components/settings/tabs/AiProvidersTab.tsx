@@ -18,6 +18,7 @@ import {
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { Badge, Button } from '@renderer/components/ui'
 import { WebSearchSettingsCard } from './WebSearchSettingsCard'
+import { EmbeddingSettingsCard } from './EmbeddingSettingsCard'
 import type {
   AIModelSlots,
   AIProviderKind,
@@ -1010,6 +1011,7 @@ export const AiProvidersTab: React.FC = () => {
       </div>
 
       <WebSearchSettingsCard />
+      <EmbeddingSettingsCard />
     </div>
   )
 }
