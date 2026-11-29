@@ -17,7 +17,7 @@ export const PopoverContent = React.forwardRef<
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 rounded-[10px] bg-surface-elevated border border-border-hairline shadow-popover p-1.5 text-ink-primary font-sans animate-popover-enter focus:outline-none',
+          'z-50 rounded-[10px] bg-surface-elevated border border-border-hairline shadow-popover p-1.5 text-ink-primary font-sans animate-popover-enter overscroll-contain focus:outline-none',
           className
         )}
         {...props}

@@ -194,7 +194,7 @@ export const GraphvizStudio: React.FC<GraphvizStudioProps> = ({
             ) : (
               <span className="text-xs text-ink-muted">
                 {errorMsg
-                  ? 'Diagram cannot be rendered — fix the DOT syntax in the editor.'
+                  ? 'Diagram cannot be rendered: fix the DOT syntax in the editor.'
                   : 'Type DOT code to render the diagram live.'}
               </span>
             )}

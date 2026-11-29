@@ -4,11 +4,11 @@ import { Loader2 } from 'lucide-react'
 import { cn } from './cn'
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-sans font-medium transition-all duration-150 select-none disabled:opacity-45 disabled:pointer-events-none shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt focus-visible:ring-offset-1 focus-visible:ring-offset-canvas-primary',
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-sans font-medium transition-[background-color,border-color,color,opacity,box-shadow,transform] duration-150 select-none disabled:opacity-45 disabled:cursor-not-allowed shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt focus-visible:ring-offset-1 focus-visible:ring-offset-canvas-primary',
   {
     variants: {
       variant: {
-        primary: 'btn-primary-sheen text-white rounded-[7px]',
+        primary: 'btn-primary-sheen rounded-[7px]',
         secondary:
           'bg-surface-elevated hover:bg-surface-hover text-ink-primary border border-border-hairline hover:border-border-strong rounded-[7px]',
         outline:

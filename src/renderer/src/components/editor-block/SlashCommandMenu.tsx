@@ -7,17 +7,18 @@ import {
   Columns3,
   Database,
   GanttChart,
+  GitBranch,
   Heading1,
   Heading2,
   Heading3,
   Image as ImageIcon,
   Info,
+  MessageSquare,
   Minus,
   Network,
   Paperclip,
   Search,
   Sigma,
-  Sparkles,
   Table as TableIcon,
   Type
 } from 'lucide-react'
@@ -40,47 +41,47 @@ interface SlashCommandMenuProps {
 function renderSlashIcon(option: SlashCommandOption): React.ReactNode {
   switch (option.id) {
     case 'ask-ai':
-      return <Sparkles size={13} className="text-[var(--marker-violet)]" aria-hidden="true" />
+      return <MessageSquare size={13} className="text-accent-cobalt" aria-hidden="true" />
     case 'paragraph':
-      return <Type size={13} className="text-ink-secondary" aria-hidden="true" />
+      return <Type size={13} className="text-ink-muted" aria-hidden="true" />
     case 'h1':
-      return <Heading1 size={13} className="text-accent-cobalt" aria-hidden="true" />
+      return <Heading1 size={13} className="text-ink-muted" aria-hidden="true" />
     case 'h2':
-      return <Heading2 size={13} className="text-accent-cobalt" aria-hidden="true" />
+      return <Heading2 size={13} className="text-ink-muted" aria-hidden="true" />
     case 'h3':
-      return <Heading3 size={13} className="text-accent-cobalt" aria-hidden="true" />
+      return <Heading3 size={13} className="text-ink-muted" aria-hidden="true" />
     case 'checklist':
-      return <CheckSquare size={13} className="text-[#10B981]" aria-hidden="true" />
+      return <CheckSquare size={13} className="text-ink-muted" aria-hidden="true" />
     case 'callout':
-      return <Info size={13} className="text-accent-amber" aria-hidden="true" />
+      return <Info size={13} className="text-ink-muted" aria-hidden="true" />
     case 'toggle':
-      return <ChevronRight size={13} className="text-accent-cobalt" aria-hidden="true" />
+      return <ChevronRight size={13} className="text-ink-muted" aria-hidden="true" />
     case 'code':
-      return <Code2 size={13} className="text-[#8B5CF6]" aria-hidden="true" />
+      return <Code2 size={13} className="text-ink-muted" aria-hidden="true" />
     case 'math':
-      return <Sigma size={13} className="text-[var(--marker-violet)]" aria-hidden="true" />
+      return <Sigma size={13} className="text-ink-muted" aria-hidden="true" />
     case 'table':
-      return <TableIcon size={13} className="text-accent-cobalt" aria-hidden="true" />
+      return <TableIcon size={13} className="text-ink-muted" aria-hidden="true" />
     case 'divider':
-      return <Minus size={13} className="text-ink-secondary" aria-hidden="true" />
+      return <Minus size={13} className="text-ink-muted" aria-hidden="true" />
     case 'columns-2':
-      return <Columns2 size={13} className="text-marker-teal" aria-hidden="true" />
+      return <Columns2 size={13} className="text-ink-muted" aria-hidden="true" />
     case 'columns-3':
-      return <Columns3 size={13} className="text-marker-teal" aria-hidden="true" />
+      return <Columns3 size={13} className="text-ink-muted" aria-hidden="true" />
     case 'dbml':
-      return <Database size={13} className="text-accent-cobalt" aria-hidden="true" />
+      return <Database size={13} className="text-ink-muted" aria-hidden="true" />
     case 'mermaid':
-      return <Sparkles size={13} className="text-[#10B981]" aria-hidden="true" />
+      return <GitBranch size={13} className="text-ink-muted" aria-hidden="true" />
     case 'graphviz':
-      return <Network size={13} className="text-[#8B5CF6]" aria-hidden="true" />
+      return <Network size={13} className="text-ink-muted" aria-hidden="true" />
     case 'database':
-      return <GanttChart size={13} className="text-accent-amber" aria-hidden="true" />
+      return <GanttChart size={13} className="text-ink-muted" aria-hidden="true" />
     case 'image':
-      return <ImageIcon size={13} className="text-[#10B981]" aria-hidden="true" />
+      return <ImageIcon size={13} className="text-ink-muted" aria-hidden="true" />
     case 'file':
-      return <Paperclip size={13} className="text-accent-amber" aria-hidden="true" />
+      return <Paperclip size={13} className="text-ink-muted" aria-hidden="true" />
     default:
-      return <Type size={13} className="text-ink-secondary" aria-hidden="true" />
+      return <Type size={13} className="text-ink-muted" aria-hidden="true" />
   }
 }
 

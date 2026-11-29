@@ -63,8 +63,8 @@ export const QuickCapture: React.FC = () => {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-surface-elevated text-ink-primary border border-border-hairline [-webkit-app-region:drag]">
-      <div className="px-4 pt-3 flex items-center gap-2 text-[11px] font-medium text-ink-muted">
-        <span className="w-2 h-2 rounded-full bg-accent-cobalt" />
+      <div className="px-4 pt-3 flex items-center gap-2 text-[11px] font-medium text-ink-muted select-none">
+        <span aria-hidden="true" className="w-2 h-2 rounded-full bg-accent-cobalt" />
         <span>Quick capture · Inbox</span>
       </div>
 
@@ -76,8 +76,8 @@ export const QuickCapture: React.FC = () => {
         onKeyDown={handleKeyDown}
         autoFocus
         spellCheck={false}
-        placeholder="Capture a raw thought here..."
-        className="flex-1 mx-4 mt-2 mb-1 bg-transparent resize-none text-sm leading-relaxed text-ink-primary placeholder:text-ink-muted focus:outline-none [-webkit-app-region:no-drag]"
+        placeholder="Capture a quick note…"
+        className="flex-1 mx-4 mt-2 mb-1 p-1 rounded-[6px] bg-transparent resize-none text-sm leading-relaxed text-ink-primary placeholder:text-ink-muted [-webkit-app-region:no-drag]"
       />
 
       <div className="px-4 pb-3 flex items-center justify-between gap-3 text-[11px] text-ink-muted">

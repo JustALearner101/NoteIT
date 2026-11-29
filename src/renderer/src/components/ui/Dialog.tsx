@@ -175,9 +175,9 @@ export const DialogContent = React.forwardRef<
 
   const layoutClass =
     variant === 'drawer-right'
-      ? 'fixed inset-y-0 right-0 z-50 w-full max-w-[540px] h-full bg-canvas-primary border-l border-border-hairline shadow-popover flex flex-col text-ink-primary font-sans animate-drawer-enter-right focus:outline-none'
+      ? 'fixed inset-y-0 right-0 z-50 w-full max-w-[540px] h-full bg-canvas-primary border-l border-border-hairline shadow-popover flex flex-col text-ink-primary font-sans animate-drawer-enter-right overscroll-contain focus:outline-none'
       : cn(
-          'fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-surface-elevated border border-border-hairline shadow-popover text-ink-primary font-sans animate-dialog-enter focus:outline-none',
+          'fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-surface-elevated border border-border-hairline shadow-popover text-ink-primary font-sans animate-dialog-enter overscroll-contain focus:outline-none',
           DIALOG_WIDTH_MAP[size]
         )
 

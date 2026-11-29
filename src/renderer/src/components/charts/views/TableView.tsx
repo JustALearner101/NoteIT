@@ -264,7 +264,7 @@ export const TableView: React.FC<DatabaseViewProps> = ({
                             onClick={() => handleDeleteTask(item.id)}
                             title="Delete task"
                             aria-label={`Delete ${item.title}`}
-                            className="p-1 rounded-[6px] opacity-0 group-hover:opacity-100 hover:bg-[var(--pill-red-bg)] text-ink-muted hover:text-[var(--pill-red-text)] transition-all"
+                            className="p-1 rounded-[6px] reveal-actions hover:bg-[var(--pill-red-bg)] text-ink-muted hover:text-[var(--pill-red-text)] transition-[opacity,background-color,color]"
                           >
                             <Trash2 size={12.5} />
                           </button>

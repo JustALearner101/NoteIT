@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Check, Download, Eye, Plus, Sparkles, Trash2, Upload } from 'lucide-react'
+import { Check, Download, Eye, Palette, Plus, Trash2, Upload } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import {
   applyThemeToDocument,
@@ -147,7 +147,7 @@ export const AppearanceThemesTab: React.FC = () => {
               <li
                 key={t.id}
                 className={cn(
-                  'rounded-[12px] border transition-all flex flex-col',
+                  'rounded-[12px] border transition-[border-color,background-color,box-shadow] flex flex-col',
                   isSelected
                     ? 'border-[var(--node-selected-border)] shadow-node-selected bg-[var(--node-selected-bg)]'
                     : 'border-border-hairline bg-surface-elevated hover:border-border-strong'
@@ -247,11 +247,11 @@ export const AppearanceThemesTab: React.FC = () => {
               id="custom-theme-heading"
               className="font-display text-sm font-semibold text-ink-primary flex items-center gap-2"
             >
-              <Sparkles size={15} className="text-accent-cobalt" aria-hidden="true" />
+              <Palette size={15} className="text-accent-cobalt" aria-hidden="true" />
               <span>Custom theme studio</span>
             </h2>
             <p className="text-xs text-ink-secondary mt-0.5">
-              Tune every color token, toggle the aurora glow, and save it as a personal preset.
+              Tune each color token, toggle subtle ambient lighting, and save it as a personal preset.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -278,24 +278,16 @@ export const AppearanceThemesTab: React.FC = () => {
               onChange={(e) => setImportJsonText(e.target.value)}
               rows={4}
               aria-label="Theme JSON to import"
-              placeholder='Paste theme JSON here (e.g. {"name": "Cyber", "colors": {...}})...'
-              className="w-full p-2 rounded bg-surface-elevated border border-border-hairline font-mono text-xs text-ink-primary focus:outline-none focus:border-accent-cobalt"
+              placeholder='Paste theme JSON here (e.g. {"name": "Studio", "colors": {…}})…'
+              className="w-full p-2 rounded bg-surface-elevated border border-border-hairline font-mono text-xs text-ink-primary focus:border-accent-cobalt"
             />
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsImportingJson(false)}
-                className="px-2.5 py-1 rounded text-xs text-ink-secondary hover:text-ink-primary"
-              >
+              <Button variant="ghost" size="xs" onClick={() => setIsImportingJson(false)}>
                 Cancel
-              </button>
-              <button
-                type="button"
-                onClick={importJson}
-                className="px-3 py-1 rounded bg-accent-cobalt text-white text-xs font-medium"
-              >
+              </Button>
+              <Button variant="primary" size="xs" onClick={importJson}>
                 Apply JSON
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -370,7 +362,7 @@ export const AppearanceThemesTab: React.FC = () => {
                   aria-label={`${label} hex value`}
                   value={customColors[key]}
                   onChange={(e) => setCustomColors((prev) => ({ ...prev, [key]: e.target.value }))}
-                  className="w-full bg-transparent font-mono text-[10px] text-ink-secondary focus:outline-none"
+                  className="w-full bg-transparent font-mono text-[10px] text-ink-secondary rounded-[3px]"
                 />
               </div>
             </div>

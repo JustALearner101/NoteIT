@@ -14,14 +14,14 @@ import {
   LayoutGrid,
   MessageSquare,
   Moon,
+  PanelRight,
   Radio,
   Search,
+  Send,
   Settings,
-  Sparkles,
   Sun,
   Terminal,
-  X,
-  Zap
+  X
 } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { useTerminalStore } from '@renderer/stores/useTerminalStore'
@@ -33,6 +33,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  EntityIcon,
   Kbd,
   cn
 } from '@renderer/components/ui'
@@ -162,28 +163,28 @@ export const CommandPalette: React.FC = () => {
         id: 'create-blank',
         label: 'New Block Document',
         keywords: 'create new page doc block specification',
-        icon: <FilePlus size={13} className="text-accent-cobalt shrink-0" />,
+        icon: <FilePlus size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => handleQuickCreate('blank')
       },
       {
         id: 'create-dbml',
         label: 'New DBML Schema',
         keywords: 'create database schema dbml table sql',
-        icon: <Database size={13} className="text-accent-amber shrink-0" />,
+        icon: <Database size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => handleQuickCreate('dbml')
       },
       {
         id: 'create-roadmap',
         label: 'New Gantt Roadmap',
         keywords: 'create gantt chart roadmap timeline project',
-        icon: <GanttChart size={13} className="text-accent-teal shrink-0" />,
+        icon: <GanttChart size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => handleQuickCreate('roadmap')
       },
       {
         id: 'create-canvas',
         label: 'New Spatial Canvas',
         keywords: 'create spatial canvas diagram board',
-        icon: <LayoutGrid size={13} className="text-accent-violet shrink-0" />,
+        icon: <LayoutGrid size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => handleQuickCreate('canvas')
       },
       {
@@ -191,7 +192,7 @@ export const CommandPalette: React.FC = () => {
         label: "Open Today's Daily Note",
         keywords: 'daily note today journal log',
         shortcut: SHORTCUT_BY_ID['open-daily-note'].keys,
-        icon: <CalendarDays size={13} className="text-accent-teal shrink-0" />,
+        icon: <CalendarDays size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: handleOpenDailyNote
       },
       {
@@ -200,7 +201,7 @@ export const CommandPalette: React.FC = () => {
         keywords: 'dispatch agent mission briefing cli worktree ade',
         shortcut: SHORTCUT_BY_ID['dispatch-spec'].keys,
         transfersFocus: true,
-        icon: <Zap size={13} className="text-accent-cobalt shrink-0" />,
+        icon: <Send size={13} className="text-accent-cobalt shrink-0" aria-hidden="true" />,
         run: () => {
           setActiveMainView('workbench')
           openMissionBriefing()
@@ -212,7 +213,7 @@ export const CommandPalette: React.FC = () => {
         keywords: 'agent board mission control sessions worktree',
         shortcut: SHORTCUT_BY_ID['toggle-mission-control'].keys,
         transfersFocus: true,
-        icon: <Radio size={13} className="text-accent-teal shrink-0" />,
+        icon: <Radio size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => setActiveMainView('agent-board')
       },
       {
@@ -221,14 +222,14 @@ export const CommandPalette: React.FC = () => {
         keywords: 'terminal drawer shell cli ade pty',
         shortcut: SHORTCUT_BY_ID['toggle-terminal'].keys,
         transfersFocus: true,
-        icon: <Terminal size={13} className="text-accent-cobalt shrink-0" />,
+        icon: <Terminal size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => toggleTerminalDrawer()
       },
       {
         id: 'toggle-split',
         label: 'Toggle Split-Pane',
         keywords: 'split pane dual view side by side',
-        icon: <Columns2 size={13} className="text-accent-cobalt shrink-0" />,
+        icon: <Columns2 size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => toggleSplitPane()
       },
       {
@@ -237,9 +238,9 @@ export const CommandPalette: React.FC = () => {
         keywords: 'theme dark light appearance archival obsidian',
         icon:
           theme === 'dark' ? (
-            <Sun size={13} className="text-accent-amber shrink-0" />
+            <Sun size={13} className="text-ink-muted shrink-0" aria-hidden="true" />
           ) : (
-            <Moon size={13} className="text-accent-cobalt shrink-0" />
+            <Moon size={13} className="text-ink-muted shrink-0" aria-hidden="true" />
           ),
         run: () => toggleTheme()
       },
@@ -247,49 +248,49 @@ export const CommandPalette: React.FC = () => {
         id: 'export-page',
         label: 'Export Page (.md)',
         keywords: 'export markdown file page',
-        icon: <FileDown size={13} className="text-accent-amber shrink-0" />,
+        icon: <FileDown size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: handleExportPage
       },
       {
         id: 'export-workspace',
         label: 'Export Workspace (.md)',
         keywords: 'export markdown all pages workspace backup',
-        icon: <FolderDown size={13} className="text-accent-teal shrink-0" />,
+        icon: <FolderDown size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: handleExportWorkspace
       },
       {
         id: 'open-ai-chat',
-        label: 'Open AI Assistant',
+        label: 'Open AI Studio',
         keywords: 'ai chat assistant llm prompt',
         shortcut: SHORTCUT_BY_ID['toggle-ai-chat'].keys,
         transfersFocus: true,
-        icon: <MessageSquare size={13} className="text-accent-cobalt shrink-0" />,
+        icon: <MessageSquare size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => setActiveMainView('ai-chat')
       },
       {
         id: 'toggle-ai-split',
-        label: 'Toggle AI Studio Split Pane (Side-by-Side)',
+        label: 'Toggle AI Studio Split Pane',
         keywords: 'ai studio split pane copilot side by side chat learn',
         shortcut: SHORTCUT_BY_ID['toggle-ai-split'].keys,
         transfersFocus: true,
-        icon: <Sparkles size={13} className="text-[var(--marker-violet)] shrink-0" />,
+        icon: <PanelRight size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => toggleAiStudioSplitPane()
       },
       {
         id: 'open-browser',
-        label: 'Open In-App Browser',
+        label: 'Open Reference Web',
         keywords: 'web browser reference docs url',
         shortcut: SHORTCUT_BY_ID['toggle-browser'].keys,
         transfersFocus: true,
-        icon: <Globe size={13} className="text-accent-teal shrink-0" />,
+        icon: <Globe size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => setActiveMainView('browser')
       },
       {
         id: 'open-learn',
-        label: 'Open AI Studio · Active Learn & Knowledge Graph',
-        keywords: 'learn study tutor quiz practice knowledge graph learnharness ai studio',
+        label: 'Open Active Learn & Knowledge Graph',
+        keywords: 'learn study tutor quiz practice knowledge graph ai studio',
         transfersFocus: true,
-        icon: <GraduationCap size={13} className="text-[var(--marker-teal)] shrink-0" />,
+        icon: <GraduationCap size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => {
           setAiStudioSubMode('learn')
           setActiveMainView('ai-chat')
@@ -297,10 +298,10 @@ export const CommandPalette: React.FC = () => {
       },
       {
         id: 'open-ai-providers',
-        label: 'AI Providers, Custom Endpoints & CLI Bridges',
+        label: 'AI Providers & CLI Bridges',
         keywords: 'ai provider api key custom openai anthropic claude cli gemini codex',
         transfersFocus: true,
-        icon: <Settings size={13} className="text-accent-cobalt shrink-0" />,
+        icon: <Settings size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => setActiveMainView('settings', 'ai-providers')
       },
       {
@@ -309,7 +310,7 @@ export const CommandPalette: React.FC = () => {
         keywords: 'settings preferences theme studio config',
         shortcut: SHORTCUT_BY_ID['toggle-settings'].keys,
         transfersFocus: true,
-        icon: <Settings size={13} className="text-accent-amber shrink-0" />,
+        icon: <Settings size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => setActiveMainView('settings', 'appearance')
       },
       {
@@ -318,14 +319,14 @@ export const CommandPalette: React.FC = () => {
         keywords: 'keyboard shortcuts hotkeys cheatsheet keybindings help',
         shortcut: SHORTCUT_BY_ID['shortcut-cheatsheet'].keys,
         transfersFocus: true,
-        icon: <Keyboard size={13} className="text-accent-violet shrink-0" />,
+        icon: <Keyboard size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => setShortcutCheatsheetOpen(true)
       },
       {
         id: 'help-center',
         label: 'Help Center',
         keywords: 'help documentation guide manual',
-        icon: <HelpCircle size={13} className="text-accent-violet shrink-0" />,
+        icon: <HelpCircle size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => void openHelpCenter()
       }
     ]
@@ -477,7 +478,7 @@ export const CommandPalette: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search pages, DBML tables, tags, or type > for commands..."
+            placeholder="Search pages, DBML tables, tags, or type > for commands…"
             className="flex-1 bg-transparent text-[13.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none"
           />
           <Kbd>Esc</Kbd>
@@ -598,8 +599,8 @@ export const CommandPalette: React.FC = () => {
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-[3px] shrink-0 ${marker.dotBg}`} />
-                          <span className="text-xs">{item.icon}</span>
+                          <span aria-hidden="true" className={`w-2 h-2 rounded-[3px] shrink-0 ${marker.dotBg}`} />
+                          <EntityIcon icon={item.icon} kind="page" size={12.5} className="text-ink-muted" />
                           <span className="font-medium text-[13px] text-ink-primary truncate">
                             {item.title}
                           </span>

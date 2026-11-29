@@ -1,5 +1,5 @@
 import React from 'react'
-import { Code2, Terminal } from 'lucide-react'
+import { Terminal } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { useTerminalStore } from '@renderer/stores/useTerminalStore'
 import { cn } from '@renderer/components/ui'
@@ -20,16 +20,16 @@ export const TelemetryStatusBar: React.FC = () => {
   return (
     <footer
       aria-label="Workspace status bar"
-      className="h-[28px] bg-surface-chrome border-t border-border-hairline px-3 flex items-center justify-between text-[11px] text-ink-muted select-none shrink-0 tabular-nums"
+      className="h-[26px] bg-surface-chrome border-t border-border-hairline px-3 flex items-center justify-between text-[11px] text-ink-muted select-none shrink-0 tabular-nums"
     >
-      {/* Left: Terminal & Active Spec Indicator (mirrors Image 3 footer left: Run log / Code) */}
+      {/* Left: Single Terminal Toggle & Active Mode */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={toggleDrawer}
           aria-expanded={isOpen}
           aria-controls="ade-terminal-drawer"
-          title="Toggle ADE Terminal Drawer (Ctrl+`)"
+          title="Toggle terminal drawer (Ctrl+`)"
           className={cn(
             'h-5 px-2 rounded-[5px] flex items-center gap-1.5 transition-colors font-medium',
             isOpen
@@ -48,43 +48,39 @@ export const TelemetryStatusBar: React.FC = () => {
         </button>
 
         {activePage && (
-          <span className="hidden sm:flex items-center gap-1.5 text-ink-secondary truncate">
-            <Code2 size={11.5} className="text-ink-muted shrink-0" />
-            <span className="font-mono text-[10.5px] text-ink-primary">{activePage.code}</span>
-            <span className="text-ink-muted">·</span>
-            <span>{activePage.mode === 'canvas' ? 'Spatial canvas' : 'Block document'}</span>
+          <span className="hidden sm:inline text-ink-muted truncate">
+            {activePage.mode === 'canvas' ? 'Spatial canvas' : 'Document'}
           </span>
         )}
       </div>
 
-      {/* Center: Quiet Telemetry */}
+      {/* Center: Quiet Document / Canvas Metrics */}
       <div className="hidden md:flex items-center gap-2 text-ink-muted">
         {activePage?.mode === 'canvas' ? (
           <>
             <span>Grid 20px</span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span className="font-mono text-[10.5px]">
               X {Math.round(telemetry.cursorX)} · Y {Math.round(telemetry.cursorY)}
             </span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span className="font-mono text-[10.5px]">{Math.round(telemetry.zoomPercent)}%</span>
           </>
         ) : (
-          <>
-            <span>
-              {wordCount} words · {activePage?.blocks.length || 0} blocks
-            </span>
-            <span>·</span>
-            <span>FTS5 {stats.ftsIndexedPages} pages</span>
-          </>
+          <span>
+            {wordCount} words · {activePage?.blocks.length || 0} blocks
+          </span>
         )}
       </div>
 
-      {/* Right: Auto-Save & Local SQLite Live Status (mirrors Image 3 right green dot) */}
+      {/* Right: Quiet Local Persistence Indicator */}
       <div className="flex items-center gap-2 text-ink-secondary shrink-0">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent-emerald" />
-          <span>SQLite WAL {stats.sqliteWalActive ? 'online' : 'ready'}</span>
+          <span
+            aria-hidden="true"
+            className="w-1.5 h-1.5 rounded-full bg-accent-emerald"
+          />
+          <span>{stats.sqliteWalActive ? 'Saved locally' : 'Local storage ready'}</span>
         </span>
       </div>
     </footer>

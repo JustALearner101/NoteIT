@@ -11,3 +11,5 @@ Thumbs.db
 playwright-report/
 test-results/
 reference/
+.agents/skills/
+skills-lock.json

@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  Cpu,
   FilePlus2,
   GraduationCap,
   HelpCircle,
@@ -13,12 +14,18 @@ import {
   MessageSquare,
   Network,
   Plus,
-  Sparkles,
   Trash2,
   X
 } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
-import { Badge, Button, cn } from '@renderer/components/ui'
+import {
+  Badge,
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  cn
+} from '@renderer/components/ui'
 import type {
   LearnPhase,
   LearnSession,
@@ -284,7 +291,7 @@ export const LearnWorkbenchView: React.FC = () => {
 
   const activeProviderBadgeText =
     lastUsedLiveProvider === false
-      ? 'Offline Fallback · Configure Provider →'
+      ? 'Offline fallback · Configure provider'
       : lastProviderLabel || `${preferences.aiProvider} · ${preferences.aiModel || 'default'}`
 
   return (
@@ -292,86 +299,83 @@ export const LearnWorkbenchView: React.FC = () => {
       aria-label="Learn Workbench"
       className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-canvas-primary animate-view-enter"
     >
-      {/* Top Bar (with compact Session Switcher replacing the 3rd sidebar!) */}
-      <div className="h-[42px] px-4 bg-surface-chrome border-b border-border-hairline flex items-center justify-between gap-2 shrink-0 select-none">
+      {/* Compact Session & Provider Bar */}
+      <div className="h-[38px] px-4 bg-surface-chrome/70 border-b border-border-hairline flex items-center justify-between gap-2 shrink-0 select-none">
         <div className="flex items-center gap-2 min-w-0">
-          <GraduationCap size={15} className="text-[var(--marker-teal)] shrink-0" aria-hidden="true" />
-          <span className="text-xs font-semibold text-ink-primary shrink-0">Learn</span>
+          <Popover open={isSessionMenuOpen} onOpenChange={setIsSessionMenuOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label="Switch learning session"
+                className="h-7 px-2.5 rounded-[7px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline text-xs text-ink-primary flex items-center gap-1.5 max-w-[240px] transition-colors"
+              >
+                <GraduationCap size={13} className="text-ink-muted shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {activeSession ? activeSession.title : `Sessions (${sessions.length})`}
+                </span>
+                <ChevronDown size={12} className="text-ink-muted shrink-0" aria-hidden="true" />
+              </button>
+            </PopoverTrigger>
 
-          {/* Compact Session Switcher Dropdown */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setIsSessionMenuOpen((v) => !v)}
-              className="h-7 px-2.5 rounded-[7px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline text-xs text-ink-primary flex items-center gap-1.5 max-w-[210px] transition-colors"
-            >
-              <span className="truncate">
-                {activeSession ? activeSession.title : `Sessions (${sessions.length})`}
-              </span>
-              <ChevronDown size={12} className="text-ink-muted shrink-0" />
-            </button>
-
-            {isSessionMenuOpen && (
-              <div className="absolute left-0 top-9 z-40 w-72 rounded-xl bg-surface-elevated border border-border-hairline shadow-popover p-1.5 space-y-1 animate-popover-enter max-h-80 overflow-y-auto">
-                <div className="px-2 py-1 text-[10px] font-mono uppercase text-ink-muted flex items-center justify-between">
-                  <span>Lessons ({sessions.length})</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSessionMenuOpen(false)
-                      setActiveTab('session')
-                      setIsCreating(true)
-                    }}
-                    className="text-accent-cobalt hover:underline"
-                  >
-                    + New
-                  </button>
-                </div>
-                {sessions.length === 0 ? (
-                  <div className="px-2.5 py-2 text-xs text-ink-muted">No lessons yet.</div>
-                ) : (
-                  sessions.map((s) => {
-                    const isCur = s.id === activeSessionId
-                    return (
-                      <div
-                        key={s.id}
+            <PopoverContent align="start" sideOffset={6} className="w-72 max-h-80 overflow-y-auto space-y-1">
+              <div className="px-2 py-1 text-[10.5px] font-medium text-ink-muted flex items-center justify-between">
+                <span>Lessons ({sessions.length})</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSessionMenuOpen(false)
+                    setActiveTab('session')
+                    setIsCreating(true)
+                  }}
+                  className="text-accent-cobalt hover:underline font-medium"
+                >
+                  + New
+                </button>
+              </div>
+              {sessions.length === 0 ? (
+                <div className="px-2.5 py-2 text-xs text-ink-muted">No lessons yet.</div>
+              ) : (
+                sessions.map((s) => {
+                  const isCur = s.id === activeSessionId
+                  return (
+                    <div
+                      key={s.id}
+                      className={cn(
+                        'group rounded-[7px] flex items-center justify-between gap-1 transition-colors',
+                        isCur
+                          ? 'bg-surface-hover text-ink-primary font-medium'
+                          : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                      )}
+                    >
+                      <button
+                        type="button"
                         onClick={() => {
                           setIsCreating(false)
                           setActiveTab('session')
                           setActiveSessionId(s.id)
                           setIsSessionMenuOpen(false)
                         }}
-                        className={cn(
-                          'group px-2.5 py-1.5 rounded-[7px] cursor-pointer flex items-center justify-between gap-2 transition-colors',
-                          isCur
-                            ? 'bg-surface-hover text-ink-primary font-medium'
-                            : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
-                        )}
+                        className="flex-1 min-w-0 text-left px-2.5 py-1.5 rounded-l-[7px]"
                       >
-                        <div className="min-w-0">
-                          <div className="text-xs truncate">{s.title}</div>
-                          <div className="text-[10px] font-mono text-ink-muted">{s.phase}</div>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${s.title}`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            void handleDeleteSession(s.id)
-                          }}
-                          className="opacity-0 group-hover:opacity-80 hover:text-accent-rose p-1"
-                        >
-                          <Trash2 size={11} />
-                        </button>
-                      </div>
-                    )
-                  })
-                )}
-              </div>
-            )}
-          </div>
+                        <div className="text-xs truncate">{s.title}</div>
+                        <div className="text-[10px] font-mono text-ink-muted">{s.phase}</div>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${s.title}`}
+                        onClick={() => void handleDeleteSession(s.id)}
+                        className="reveal-actions hover:text-accent-rose p-1.5 mr-1 rounded-[5px]"
+                      >
+                        <Trash2 size={11} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )
+                })
+              )}
+            </PopoverContent>
+          </Popover>
 
-          <div className="h-3.5 w-[1px] bg-border-hairline mx-0.5 shrink-0" />
+          <div className="h-3.5 w-[1px] bg-border-hairline mx-0.5 shrink-0" aria-hidden="true" />
 
           <div className="flex items-center gap-1 shrink-0">
             <button
@@ -384,7 +388,7 @@ export const LearnWorkbenchView: React.FC = () => {
                   : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
               )}
             >
-              <BookOpen size={12} />
+              <BookOpen size={12} aria-hidden="true" />
               <span>Session</span>
             </button>
             <button
@@ -397,8 +401,8 @@ export const LearnWorkbenchView: React.FC = () => {
                   : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
               )}
             >
-              <Network size={12} />
-              <span>Knowledge Graph</span>
+              <Network size={12} aria-hidden="true" />
+              <span>Graph</span>
             </button>
           </div>
         </div>
@@ -417,9 +421,9 @@ export const LearnWorkbenchView: React.FC = () => {
             )}
           >
             {lastUsedLiveProvider === false ? (
-              <AlertCircle size={11} className="shrink-0" />
+              <AlertCircle size={11} className="shrink-0" aria-hidden="true" />
             ) : (
-              <Sparkles size={11} className="text-accent-cobalt shrink-0" />
+              <Cpu size={11} className="text-ink-muted shrink-0" aria-hidden="true" />
             )}
             <span className="truncate">{activeProviderBadgeText}</span>
           </button>
@@ -479,10 +483,14 @@ export const LearnWorkbenchView: React.FC = () => {
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block font-mono text-[10px] uppercase text-ink-muted mb-1">
+                    <label
+                      htmlFor="learn-session-title"
+                      className="block font-mono text-[10px] uppercase text-ink-muted mb-1"
+                    >
                       Topic / Session Title
                     </label>
                     <input
+                      id="learn-session-title"
                       type="text"
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
@@ -491,10 +499,14 @@ export const LearnWorkbenchView: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block font-mono text-[10px] uppercase text-ink-muted mb-1">
+                    <label
+                      htmlFor="learn-session-goal"
+                      className="block font-mono text-[10px] uppercase text-ink-muted mb-1"
+                    >
                       What do you want to understand deeply? *
                     </label>
                     <textarea
+                      id="learn-session-goal"
                       required
                       rows={3}
                       value={newGoal}
@@ -505,10 +517,14 @@ export const LearnWorkbenchView: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-mono text-[10px] uppercase text-ink-muted mb-1">
+                      <label
+                        htmlFor="learn-session-mode"
+                        className="block font-mono text-[10px] uppercase text-ink-muted mb-1"
+                      >
                         Session Mode
                       </label>
                       <select
+                        id="learn-session-mode"
                         value={newKind}
                         onChange={(e) => setNewKind(e.target.value as 'teach' | 'practice')}
                         className="w-full px-3 py-2 rounded-lg bg-surface-chrome border border-border-hairline text-xs text-ink-primary"
@@ -518,10 +534,14 @@ export const LearnWorkbenchView: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block font-mono text-[10px] uppercase text-ink-muted mb-1">
+                      <label
+                        htmlFor="learn-source-page"
+                        className="block font-mono text-[10px] uppercase text-ink-muted mb-1"
+                      >
                         Attach NoteIT Page (Optional)
                       </label>
                       <select
+                        id="learn-source-page"
                         value={newSourcePageId}
                         onChange={(e) => setNewSourcePageId(e.target.value)}
                         className="w-full px-3 py-2 rounded-lg bg-surface-chrome border border-border-hairline text-xs text-ink-primary"
@@ -549,7 +569,7 @@ export const LearnWorkbenchView: React.FC = () => {
                     </Button>
                   )}
                   <Button type="submit" variant="primary" size="sm" loading={isSubmitting}>
-                    <Sparkles size={12} />
+                    <ArrowRight size={12} aria-hidden="true" />
                     <span>Begin Measure Phase</span>
                   </Button>
                 </div>
@@ -666,7 +686,7 @@ export const LearnWorkbenchView: React.FC = () => {
                                     onClick={() =>
                                       void handleSubmitResponse(
                                         'teach',
-                                        'Plan looks great — let us begin Step N1.'
+                                        'Plan looks great, let us begin Step N1.'
                                       )
                                     }
                                   >

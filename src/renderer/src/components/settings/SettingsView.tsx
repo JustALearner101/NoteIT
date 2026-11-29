@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
+  Cpu,
   Database,
   Globe,
   Keyboard,
@@ -8,13 +9,12 @@ import {
   Plug,
   Search,
   Settings2,
-  Sparkles,
-  Cpu
+  SlidersHorizontal
 } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { MARKER_META } from '@renderer/lib/marker-colors'
 import { matchesShortcutEvent } from '@renderer/lib/shortcuts'
-import { Badge, Kbd, cn } from '@renderer/components/ui'
+import { EntityIcon, Kbd, cn } from '@renderer/components/ui'
 import { GeneralEditorTab } from './tabs/GeneralEditorTab'
 import { AppearanceThemesTab } from './tabs/AppearanceThemesTab'
 import { AiProvidersTab } from './tabs/AiProvidersTab'
@@ -28,7 +28,6 @@ import { NotebookSettingsTab } from './tabs/NotebookSettingsTab'
 interface NavItem {
   id: string
   label: string
-  badge?: 'Beta'
   keywords: string
   icon: React.ReactNode
 }
@@ -50,12 +49,11 @@ const NAV_ITEMS: NavItem[] = [
     id: 'ai-providers',
     label: 'AI providers',
     keywords: 'ai api key openai gemini anthropic claude ollama model approval chat',
-    icon: <Sparkles size={14} aria-hidden="true" />
+    icon: <SlidersHorizontal size={14} aria-hidden="true" />
   },
   {
     id: 'mcp-servers',
     label: 'MCP servers',
-    badge: 'Beta',
     keywords: 'mcp model context protocol servers tools stdio sse http',
     icon: <Plug size={14} aria-hidden="true" />
   },
@@ -68,7 +66,6 @@ const NAV_ITEMS: NavItem[] = [
   {
     id: 'browser',
     label: 'Browser',
-    badge: 'Beta',
     keywords: 'browser web in-app reference webview',
     icon: <Globe size={14} aria-hidden="true" />
   },
@@ -233,7 +230,6 @@ export const SettingsView: React.FC = () => {
                       </span>
                       <span className="truncate">{item.label}</span>
                     </span>
-                    {item.badge && <Badge tone="cobalt">{item.badge}</Badge>}
                   </button>
                 </li>
               )
@@ -266,9 +262,12 @@ export const SettingsView: React.FC = () => {
                         />
                         <span className="truncate">{nb.name}</span>
                       </span>
-                      <span className="text-[11px] opacity-75" aria-hidden="true">
-                        {nb.icon}
-                      </span>
+                      <EntityIcon
+                        icon={nb.icon}
+                        kind="notebook"
+                        size={12.5}
+                        className="text-ink-muted shrink-0"
+                      />
                     </button>
                   </li>
                 )

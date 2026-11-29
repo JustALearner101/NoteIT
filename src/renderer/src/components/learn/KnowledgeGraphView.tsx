@@ -10,7 +10,7 @@ import {
   applyNodeChanges
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { FileText, Network, Sparkles, Trash2 } from 'lucide-react'
+import { BookOpen, FileText, Network, Plus, Trash2 } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { Badge, Button } from '@renderer/components/ui'
 import type { KgProposition, KgSnapshot } from '@shared/types/domain'
@@ -186,7 +186,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ onOpenSe
             disabled={pages.length === 0}
             onClick={() => void handleExtractFromPage()}
           >
-            <Sparkles size={12} aria-hidden="true" />
+            <Plus size={12} aria-hidden="true" />
             <span>Extract from Page</span>
           </Button>
         </div>
@@ -259,7 +259,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ onOpenSe
                   className="w-full justify-start"
                   onClick={() => onOpenSession(selectedProp.sourceSessionId!)}
                 >
-                  <Sparkles size={12} />
+                  <BookOpen size={12} aria-hidden="true" />
                   <span>Open source Learn session</span>
                 </Button>
               )}

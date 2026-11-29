@@ -92,7 +92,7 @@ export const ProjectDatabaseBlock: React.FC<ProjectDatabaseBlockProps> = ({
       <div className="px-4 py-2.5 bg-surface-chrome/75 border-b border-border-hairline flex flex-wrap items-center justify-between gap-3 select-none">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-6 h-6 rounded-[6px] bg-surface-elevated border border-border-hairline flex items-center justify-center shrink-0">
-            <Table2 size={13} className="text-accent-cobalt" />
+            <Table2 size={13} className="text-ink-secondary" aria-hidden="true" />
           </div>
           <input
             type="text"
@@ -100,7 +100,7 @@ export const ProjectDatabaseBlock: React.FC<ProjectDatabaseBlockProps> = ({
             value={title}
             size={Math.max(18, title.length + 2)}
             onChange={(e) => onChange({ databaseTitle: e.target.value })}
-            className="bg-transparent font-display text-[14px] font-semibold tracking-[-0.01em] text-ink-primary focus:outline-none border-b border-transparent focus:border-accent-cobalt min-w-[140px] max-w-[360px]"
+            className="bg-transparent font-display text-[14px] font-semibold tracking-[-0.01em] text-ink-primary border-b border-transparent focus:border-accent-cobalt min-w-[140px] max-w-[360px] rounded-[3px]"
           />
           <span className="text-xs text-ink-muted tabular-nums whitespace-nowrap hidden sm:inline">
             {openCount} open · {totalHours}h total

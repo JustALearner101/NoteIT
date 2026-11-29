@@ -8,7 +8,6 @@ import {
   LayoutGrid,
   Maximize2,
   Minimize2,
-  Sparkles,
   ZoomIn,
   ZoomOut
 } from 'lucide-react'
@@ -200,7 +199,7 @@ export const DBMLStudio: React.FC<DBMLStudioProps> = ({
             onClick={handleAutoLayout}
             title="Auto-arrange table positions"
           >
-            <Sparkles size={11.5} className="text-accent-amber" aria-hidden="true" />
+            <LayoutGrid size={11.5} className="text-ink-muted" aria-hidden="true" />
             <span>Auto-layout</span>
           </Button>
 
@@ -473,7 +472,7 @@ export const DBMLStudio: React.FC<DBMLStudioProps> = ({
                     onMouseEnter={() => setHoveredTable(table.name)}
                     onMouseLeave={() => setHoveredTable(null)}
                     className={cn(
-                      'absolute top-0 left-0 rounded-[12px] border transition-all duration-150 cursor-move overflow-hidden',
+                      'absolute top-0 left-0 rounded-[12px] border transition-[background-color,border-color,opacity,box-shadow] duration-150 cursor-move overflow-hidden',
                       isHovered
                         ? 'bg-[var(--node-selected-bg)] border-[var(--node-selected-border)] shadow-node-selected z-10'
                         : 'bg-surface-elevated border-border-hairline shadow-card',

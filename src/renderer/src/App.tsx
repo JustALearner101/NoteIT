@@ -14,6 +14,7 @@ import { ShortcutCheatsheetModal } from '@renderer/components/command/ShortcutCh
 import { useTerminalStore } from '@renderer/stores/useTerminalStore'
 import { resolveUndoTarget } from '@renderer/lib/undo-target'
 import { SPLIT_RATIO_DEFAULT, nextTabId } from '@renderer/lib/tabs'
+import { Button } from '@renderer/components/ui'
 import type { Page } from '@shared/types/domain'
 
 const BlockEditor = React.lazy(() =>
@@ -67,7 +68,7 @@ const RepoDiffInspectorPane = React.lazy(() =>
   }))
 )
 
-const LazyViewFallback: React.FC<{ label?: string }> = ({ label = 'Loading view...' }) => (
+const LazyViewFallback: React.FC<{ label?: string }> = ({ label = 'Loading view…' }) => (
   <div
     role="status"
     aria-live="polite"
@@ -90,11 +91,11 @@ const WorkbenchPane: React.FC<{
     >
       <SpecHeader page={page} />
       {page.mode === 'canvas' ? (
-        <Suspense fallback={<LazyViewFallback label="Loading Spatial Canvas..." />}>
+        <Suspense fallback={<LazyViewFallback label="Loading Spatial Canvas…" />}>
           <SpatialCanvas key={`canvas-${page.id}-${isSplitPane}`} page={page} />
         </Suspense>
       ) : (
-        <Suspense fallback={<LazyViewFallback label="Loading Editor..." />}>
+        <Suspense fallback={<LazyViewFallback label="Loading Editor…" />}>
           <BlockEditor key={`block-${page.id}-${isSplitPane}`} page={page} />
         </Suspense>
       )}
@@ -380,7 +381,7 @@ export const App: React.FC = () => {
         aria-busy="true"
         className="h-screen w-screen bg-canvas-primary text-ink-primary flex items-center justify-center font-mono text-xs"
       >
-        Loading SQLite WAL workspace &amp; FTS5 index...
+        Opening workspace…
       </div>
     )
   }
@@ -433,12 +434,20 @@ export const App: React.FC = () => {
 
   return (
       <div className="h-screen w-screen flex flex-col bg-canvas-primary text-ink-primary overflow-hidden ambient-aurora-host">
+        {/* Skip Link for Keyboard Accessibility (WCAG 2.4.1 / antislop R-39) */}
+        <a
+          href="#main-workspace"
+          className="visually-hidden fixed top-2 left-2 z-50 px-3 py-1.5 rounded-[7px] btn-primary-sheen text-xs font-medium shadow-popover"
+        >
+          Skip to workspace
+        </a>
+
         {/* Custom Precision Titlebar */}
         <Titlebar />
 
         {/* Main Desktop Body: Full-View Settings OR (Index Rail Sidebar + Main View) */}
         {activeMainView === 'settings' ? (
-          <Suspense fallback={<LazyViewFallback label="Loading Settings..." />}>
+          <Suspense fallback={<LazyViewFallback label="Loading Settings…" />}>
             <SettingsView />
           </Suspense>
         ) : (
@@ -446,24 +455,26 @@ export const App: React.FC = () => {
             <IndexRailSidebar collapsed={isSidebarCollapsed} />
 
             {activeMainView === 'ai-chat' || activeMainView === 'learn' ? (
-              <Suspense fallback={<LazyViewFallback label="Loading AI Studio..." />}>
+              <Suspense fallback={<LazyViewFallback label="Loading AI Studio…" />}>
                 <AIStudioView />
               </Suspense>
             ) : activeMainView === 'browser' ? (
-              <Suspense fallback={<LazyViewFallback label="Loading Browser..." />}>
+              <Suspense fallback={<LazyViewFallback label="Loading Browser…" />}>
                 <InAppBrowserView />
               </Suspense>
             ) : activeMainView === 'agent-board' ? (
-              <Suspense fallback={<LazyViewFallback label="Loading Mission Control..." />}>
+              <Suspense fallback={<LazyViewFallback label="Loading Mission Control…" />}>
                 <AgentMissionControlView />
               </Suspense>
             ) : (
               <main
+                id="main-workspace"
+                tabIndex={-1}
                 aria-label="Workspace"
-                className="flex-1 flex flex-col min-w-0 h-full overflow-hidden animate-view-enter"
+                className="flex-1 flex flex-col min-w-0 h-full overflow-hidden animate-view-enter focus:outline-none"
               >
                 {/* Calm Multi-Tab Strip */}
-                <div className="h-[38px] bg-surface-chrome/90 border-b border-border-hairline flex items-center justify-between px-2.5 select-none shrink-0">
+                <div className="h-[36px] bg-surface-chrome/90 border-b border-border-hairline flex items-center justify-between px-2.5 select-none shrink-0">
                   <div className="flex items-center gap-1 min-w-0">
                     <div
                       ref={tabStripRef}
@@ -659,24 +670,25 @@ export const App: React.FC = () => {
                     </div>
                   ) : (
                     <div className="flex-1 flex items-center justify-center p-8 bg-canvas-primary">
-                      <div className="max-w-md w-full p-6 rounded-2xl bg-surface-elevated border border-border-hairline text-center space-y-4">
-                        <div className="font-display text-lg font-bold text-ink-primary">
-                          {notebooks.length === 0 ? 'Welcome to NoteIT' : 'No page open'}
-                        </div>
-                        <p className="text-xs text-ink-secondary leading-relaxed">
+                      <div className="max-w-md w-full p-6 rounded-[12px] bg-surface-elevated border border-border-hairline text-center space-y-4 shadow-card">
+                        <h1 className="font-display text-lg font-bold text-ink-primary">
+                          {notebooks.length === 0 ? 'Start a workspace' : 'No page open'}
+                        </h1>
+                        <p className="text-xs text-ink-secondary leading-relaxed pretty-text">
                           {notebooks.length === 0
-                            ? 'Your workspace is 100% clean and ready. Create your first notebook to start writing specifications, diagrams, or code plans.'
-                            : 'Select a page from the sidebar or create a new specification page to begin.'}
+                            ? 'Create a notebook to write technical specs, draw offline diagrams, or plan project milestones.'
+                            : 'Select a page from the sidebar or create a new specification page.'}
                         </p>
                         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                           {notebooks.length === 0 ? (
-                            <button
-                              type="button"
+                            <Button
+                              variant="primary"
+                              size="md"
                               onClick={() => {
                                 void (async () => {
                                   const nb = await window.noteitAPI.createNotebook({
-                                    name: 'My Workspace',
-                                    icon: '📐',
+                                    name: 'Engineering Workspace',
+                                    icon: 'svg:compass',
                                     color: 'cobalt'
                                   })
                                   const snap = await window.noteitAPI.getWorkspace()
@@ -690,40 +702,39 @@ export const App: React.FC = () => {
                                   await createPage({
                                     sectionId: defaultSec.id,
                                     title: 'Untitled Page',
-                                    icon: '📄',
+                                    icon: 'svg:doc',
                                     mode: 'block'
                                   })
                                 })()
                               }}
-                              className="px-4 py-2 rounded-lg bg-accent-cobalt text-white text-xs font-medium hover:opacity-90 transition-opacity"
                             >
-                              + Create First Notebook
-                            </button>
+                              Create First Notebook
+                            </Button>
                           ) : (
                             sections[0] && (
-                              <button
-                                type="button"
+                              <Button
+                                variant="primary"
+                                size="md"
                                 onClick={() =>
                                   void createPage({
                                     sectionId: sections[0].id,
                                     title: 'Untitled Page',
-                                    icon: '📄',
+                                    icon: 'svg:doc',
                                     mode: 'block'
                                   })
                                 }
-                                className="px-4 py-2 rounded-lg bg-accent-cobalt text-white text-xs font-medium hover:opacity-90 transition-opacity"
                               >
-                                + New Page
-                              </button>
+                                Create Page
+                              </Button>
                             )
                           )}
-                          <button
-                            type="button"
-                            onClick={() => setActiveMainView('settings')}
-                            className="px-4 py-2 rounded-lg bg-surface-chrome hover:bg-surface-hover border border-border-hairline text-xs font-medium text-ink-primary"
+                          <Button
+                            variant="secondary"
+                            size="md"
+                            onClick={() => setActiveMainView('settings', 'ai-providers')}
                           >
                             Configure AI Providers
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -786,7 +797,7 @@ export const App: React.FC = () => {
                         }`}
                       />
                       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-                        <Suspense fallback={<LazyViewFallback label="Loading Split Pane..." />}>
+                        <Suspense fallback={<LazyViewFallback label="Loading Split Pane…" />}>
                           {isBrowserSplitOpen ? (
                             <InAppBrowserView isSplitMode />
                           ) : rightSplitMode === 'ai-studio' ? (

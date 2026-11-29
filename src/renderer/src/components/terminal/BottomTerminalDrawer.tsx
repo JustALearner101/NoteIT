@@ -502,7 +502,7 @@ export const BottomTerminalDrawer: React.FC = () => {
               type="button"
               onClick={handleCaptureErrorToSpec}
               title="Append latest terminal error trace to active spec"
-              className="h-6 px-2.5 rounded-[6px] bg-[var(--pill-red-bg)] hover:brightness-110 text-[var(--pill-red-text)] border border-[var(--pill-red-border)] flex items-center gap-1.5 text-[11px] font-medium transition-all"
+              className="h-6 px-2.5 rounded-[6px] bg-[var(--pill-red-bg)] hover:brightness-110 text-[var(--pill-red-text)] border border-[var(--pill-red-border)] flex items-center gap-1.5 text-[11px] font-medium transition-colors"
             >
               <Radio size={11} aria-hidden="true" />
               <span>Capture error</span>

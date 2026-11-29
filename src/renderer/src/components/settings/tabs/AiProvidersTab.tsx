@@ -12,7 +12,6 @@ import {
   Server,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Terminal,
   Trash2
 } from 'lucide-react'
@@ -485,7 +484,7 @@ export const AiProvidersTab: React.FC = () => {
         {presets.length > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-ink-muted">
-              <Sparkles size={11} className="text-accent-violet" aria-hidden="true" />
+              <Layers size={11} className="text-ink-muted" aria-hidden="true" />
               <span>Quick-add third-party preset</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -582,7 +581,7 @@ export const AiProvidersTab: React.FC = () => {
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block font-mono text-[10px] uppercase text-ink-muted mb-1">
-                      API Key ({editingProfileId ? 'leave blank to keep existing encrypted key' : 'optional for local servers — stored encrypted'})
+                      API Key ({editingProfileId ? 'leave blank to keep existing encrypted key' : 'optional for local servers, stored encrypted'})
                     </label>
                     <input
                       type="password"

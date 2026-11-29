@@ -36,12 +36,12 @@ export const badgeVariants = cva(
 
 const DOT_TONES: Record<NonNullable<VariantProps<typeof badgeVariants>['tone']>, string> = {
   neutral: 'bg-ink-muted',
-  cobalt: 'bg-[#6E7BF2]',
-  amber: 'bg-[#E5A93C]',
-  teal: 'bg-[#2DD4BF]',
-  red: 'bg-[#F87171]',
-  violet: 'bg-[#A78BFA]',
-  slate: 'bg-[#787886]'
+  cobalt: 'bg-[var(--accent-cobalt)]',
+  amber: 'bg-[var(--marker-amber)]',
+  teal: 'bg-[var(--marker-teal)]',
+  red: 'bg-[var(--marker-red)]',
+  violet: 'bg-[var(--marker-violet)]',
+  slate: 'bg-[var(--marker-slate)]'
 }
 
 export interface BadgeProps
@@ -65,10 +65,11 @@ export const Badge: React.FC<BadgeProps> = ({
     <span className={cn(badgeVariants({ tone: safeTone, size }), className)} {...props}>
       {dot && (
         <span
+          aria-hidden="true"
           className={cn(
             'w-1.5 h-1.5 rounded-full shrink-0',
             DOT_TONES[safeTone],
-            pulseDot && 'animate-pulse'
+            pulseDot && 'animate-pulse motion-reduce:animate-none'
           )}
         />
       )}

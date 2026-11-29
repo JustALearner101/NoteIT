@@ -79,10 +79,10 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt',
+              'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt',
               size === 'xs' ? 'h-[22px] px-2 text-[11px]' : 'h-[26px] px-2.5 text-xs',
               active
-                ? 'bg-surface-hover text-ink-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.3)] border border-border-hairline'
+                ? 'bg-surface-hover text-ink-primary shadow-sm border border-border-hairline'
                 : 'text-ink-secondary hover:text-ink-primary border border-transparent'
             )}
           >

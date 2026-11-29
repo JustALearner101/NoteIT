@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Code2, Copy, FilePlus2, Maximize2, Minimize2, RotateCw, Sparkles } from 'lucide-react'
+import { Code2, Copy, FilePlus2, Layers, Maximize2, Minimize2, RotateCw } from 'lucide-react'
 import { Button } from '@renderer/components/ui'
 
 export interface SandboxedWidgetSpec {
@@ -107,7 +107,7 @@ ${safeJs}
     <div className="my-3 rounded-xl bg-surface-chrome border border-border-hairline overflow-hidden shadow-card">
       <div className="px-3 py-1.5 bg-surface-elevated/80 border-b border-border-subtle flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Sparkles size={12} className="text-[var(--marker-violet)] shrink-0" />
+          <Layers size={12} className="text-ink-muted shrink-0" aria-hidden="true" />
           <span className="text-xs font-medium text-ink-primary truncate">
             {spec.title || 'Interactive Sandboxed Widget'}
           </span>

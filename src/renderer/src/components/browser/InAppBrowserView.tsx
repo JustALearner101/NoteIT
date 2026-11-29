@@ -9,10 +9,10 @@ import {
   ExternalLink,
   Globe,
   GraduationCap,
+  MessageSquare,
   Plus,
   RotateCw,
   Search,
-  Sparkles,
   Star,
   Terminal,
   Trash2,
@@ -623,7 +623,7 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
             aria-label="Browser address or search query"
             value={addressInput}
             onChange={(e) => setAddressInput(e.target.value)}
-            placeholder="Type URL (https://..., localhost:3000) or search query..."
+            placeholder="Type URL (https://…, localhost:3000) or search query…"
             className="w-full h-7 pl-3 pr-8 rounded-[7px] bg-surface-elevated border border-border-hairline font-mono text-xs text-ink-primary placeholder:text-ink-muted focus:border-accent-cobalt"
           />
           <button
@@ -641,15 +641,15 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
           </button>
         </form>
 
-        {/* NoteIT Workbench Superpowers */}
+        {/* Workbench Browser Actions */}
         <div className="flex items-center gap-1.5">
           <Button
             variant="secondary"
             size="sm"
             onClick={() => void handleClipToActiveSpec()}
-            title="Smart-clip headings, paragraphs & code blocks into the active document"
+            title="Clip headings, paragraphs, and code blocks into the active document"
           >
-            <BookmarkPlus size={12} className="text-accent-amber" aria-hidden="true" />
+            <BookmarkPlus size={12} className="text-ink-muted" aria-hidden="true" />
             <span className="hidden sm:inline">Clip to {activePage?.code || 'Spec'}</span>
           </Button>
 
@@ -657,9 +657,9 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
             variant="secondary"
             size="sm"
             onClick={() => void handleLearnThisPage()}
-            title="Start an interactive LearnHarness session from this web page"
+            title="Start an Active Learn session from this web page"
           >
-            <GraduationCap size={12} className="text-accent-teal" aria-hidden="true" />
+            <GraduationCap size={12} className="text-ink-muted" aria-hidden="true" />
             <span className="hidden md:inline">Learn</span>
           </Button>
 
@@ -667,9 +667,9 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
             variant="primary"
             size="sm"
             onClick={() => void handleSendToAIChat()}
-            title="Send this web page content as context to AI Chat"
+            title="Send this web page as context to AI Chat"
           >
-            <Sparkles size={12} aria-hidden="true" />
+            <MessageSquare size={12} aria-hidden="true" />
             <span className="hidden sm:inline">Ask AI</span>
           </Button>
 
@@ -776,7 +776,7 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
                 handleFindSubmit(!e.shiftKey)
               }
             }}
-            placeholder="Find in page..."
+            placeholder="Find in page…"
             className="h-6 px-2 rounded bg-surface-chrome border border-border-hairline text-xs text-ink-primary w-56"
           />
           <Button variant="secondary" size="xs" onClick={() => handleFindSubmit(false)}>
@@ -790,13 +790,14 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
           </span>
           <button
             type="button"
+            aria-label="Close find bar"
             onClick={() => {
               setIsFindOpen(false)
               webviewRefs.current[activeTabId]?.stopFindInPage?.('clearSelection')
             }}
             className="p-1 text-ink-muted hover:text-ink-primary"
           >
-            <X size={12} />
+            <X size={12} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -905,7 +906,7 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
                 disabled={consoleLogs.length === 0}
                 onClick={handleSendConsoleErrorsToAI}
               >
-                <Sparkles size={11} />
+                <MessageSquare size={11} aria-hidden="true" />
                 <span>Send to AI Chat</span>
               </Button>
               <Button

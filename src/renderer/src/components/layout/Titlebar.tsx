@@ -2,15 +2,11 @@ import React from 'react'
 import {
   Check,
   Columns2,
-  Globe,
-  HelpCircle,
-  MessageSquare,
   Minus,
   Moon,
   Palette,
   PanelLeft,
   Search,
-  Settings,
   Square,
   Sun,
   X
@@ -36,15 +32,11 @@ export const Titlebar: React.FC = () => {
     setCommandPaletteOpen,
     splitPageId,
     toggleSplitPane,
-    isBrowserSplitOpen,
-    toggleBrowserSplitPane,
     theme,
     toggleTheme,
     preferences,
     setActiveTheme,
-    activeMainView,
-    setActiveMainView,
-    openHelpCenter
+    setActiveMainView
   } = useWorkspaceStore()
 
   const allThemes = [...BUILTIN_THEMES, ...preferences.customThemes]
@@ -52,15 +44,15 @@ export const Titlebar: React.FC = () => {
   return (
     <header
       aria-label="Application titlebar"
-      className="h-[38px] bg-surface-chrome border-b border-border-hairline flex items-center justify-between px-2.5 select-none app-drag-region shrink-0 relative z-40"
+      className="h-[36px] bg-surface-chrome border-b border-border-hairline flex items-center justify-between px-2.5 select-none app-drag-region shrink-0 relative z-40"
     >
-      {/* Left: Sidebar Toggle & Studio Brand Mark */}
-      <div className="flex items-center gap-2 app-no-drag">
+      {/* Left: Sidebar Toggle & Brand Mark */}
+      <div className="flex items-center gap-1.5 app-no-drag">
         <button
           type="button"
           onClick={toggleSidebar}
           title="Toggle sidebar (Ctrl+\)"
-          aria-label="Toggle Sidebar"
+          aria-label="Toggle sidebar"
           aria-expanded={!isSidebarCollapsed}
           className={cn(
             'h-7 w-7 rounded-[7px] flex items-center justify-center transition-colors',
@@ -75,96 +67,56 @@ export const Titlebar: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveMainView('workbench')}
-          className="flex items-center gap-2 px-1 py-0.5 rounded-[6px] hover:bg-surface-hover/60 transition-colors"
-          title="Back to main workbench"
-          aria-label="Back to main workbench"
+          className="flex items-center gap-2 px-1.5 py-0.5 rounded-[6px] hover:bg-surface-hover/60 transition-colors"
+          title="Return to workspace"
+          aria-label="Return to workspace"
         >
           <img
             src={noteitLogo}
             alt=""
+            width={18}
+            height={18}
             aria-hidden="true"
-            className="h-[19px] w-[19px] rounded-[5px] shadow-sm select-none"
+            className="h-[18px] w-[18px] rounded-[5px] select-none"
           />
-          <span className="font-display font-semibold text-[12.5px] tracking-[-0.015em] text-ink-primary">
+          <span
+            translate="no"
+            className="font-display font-semibold text-[12.5px] tracking-[-0.015em] text-ink-primary"
+          >
             NoteIT
-          </span>
-          <span className="text-[10.5px] px-1.5 py-[1px] rounded-[5px] bg-surface-elevated border border-border-hairline text-ink-muted font-mono">
-            v2
           </span>
         </button>
       </div>
 
-      {/* Center: Command Palette & Instant FTS5 Search Trigger */}
-      <div className="app-no-drag flex-1 max-w-[420px] mx-4">
+      {/* Center: Unified Command Palette & Instant Search Trigger */}
+      <div className="app-no-drag flex-1 max-w-[440px] mx-4">
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          aria-label="Search pages, DBML schemas, or run commands"
+          aria-label="Search pages, schemas, or run commands"
           className="w-full h-[26px] px-2.5 rounded-[7px] bg-surface-elevated/90 hover:bg-surface-hover border border-border-hairline hover:border-border-strong flex items-center justify-between text-[12px] text-ink-muted hover:text-ink-secondary transition-colors group"
         >
-          <span className="flex items-center gap-2 truncate">
+          <span className="flex items-center gap-2 min-w-0">
             <Search
               size={12}
               aria-hidden="true"
-              className="text-ink-muted group-hover:text-accent-cobalt transition-colors shrink-0"
+              className="text-ink-muted group-hover:text-ink-primary transition-colors shrink-0"
             />
-            <span className="truncate">Search pages, DBML schemas, or run commands...</span>
+            <span className="truncate">Search pages, schemas, or commands…</span>
           </span>
           <Kbd className="ml-2">Ctrl+K</Kbd>
         </button>
       </div>
 
-      {/* Right: Workbench Tools, Quick Theme Picker & Native Window Controls */}
+      {/* Right: Split Toggle, Quick Theme Picker & Native Window Controls */}
       <div className="flex items-center gap-1 app-no-drag">
-        <button
-          type="button"
-          onClick={() =>
-            setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
-          }
-          title="Toggle AI Chat (Ctrl+Shift+C)"
-          aria-label="Toggle AI Chat"
-          aria-pressed={activeMainView === 'ai-chat'}
-          className={cn(
-            'h-[26px] px-2 rounded-[6px] flex items-center gap-1.5 text-[12px] font-medium border transition-colors',
-            activeMainView === 'ai-chat'
-              ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
-              : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
-          )}
-        >
-          <MessageSquare size={12.5} aria-hidden="true" />
-          <span className="hidden md:inline">Chat</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            if (e.altKey) {
-              toggleBrowserSplitPane()
-            } else {
-              setActiveMainView(activeMainView === 'browser' ? 'workbench' : 'browser')
-            }
-          }}
-          title="Open In-App Browser (Ctrl+Shift+B) · Alt+Click for Split-Pane Browser"
-          aria-label="Open in-app browser"
-          aria-pressed={activeMainView === 'browser' || isBrowserSplitOpen}
-          className={cn(
-            'h-[26px] px-2 rounded-[6px] flex items-center gap-1.5 text-[12px] font-medium border transition-colors',
-            activeMainView === 'browser' || isBrowserSplitOpen
-              ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
-              : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
-          )}
-        >
-          <Globe size={12.5} aria-hidden="true" />
-          <span className="hidden md:inline">Web</span>
-        </button>
-
         <button
           type="button"
           onClick={() => {
             setActiveMainView('workbench')
             toggleSplitPane()
           }}
-          title="Toggle Split-Pane Workspace"
+          title="Toggle split pane"
           aria-label="Toggle split pane"
           aria-pressed={Boolean(splitPageId)}
           className={cn(
@@ -178,9 +130,6 @@ export const Titlebar: React.FC = () => {
           <span className="hidden sm:inline">Split</span>
         </button>
 
-        <div className="h-3.5 w-[1px] bg-border-hairline mx-0.5" />
-
-        {/* Quick Theme Selector Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -203,10 +152,10 @@ export const Titlebar: React.FC = () => {
                   onSelect={() => setActiveTheme(t.id)}
                   className={active ? 'bg-surface-hover text-ink-primary font-medium' : undefined}
                 >
-                  <span className="flex items-center gap-2 truncate">
+                  <span className="flex items-center gap-2 min-w-0">
                     <span
                       aria-hidden="true"
-                      className="w-2.5 h-2.5 rounded-full border border-white/15 shrink-0"
+                      className="w-2.5 h-2.5 rounded-full border border-border-strong shrink-0"
                       style={{ backgroundColor: t.colors.accentCobalt }}
                     />
                     <span className="truncate">{t.name}</span>
@@ -220,7 +169,7 @@ export const Titlebar: React.FC = () => {
               onSelect={() => setActiveMainView('settings', 'appearance')}
               className="text-accent-cobalt font-medium"
             >
-              <span>Theme Studio →</span>
+              <span>Open Theme Studio</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -230,8 +179,8 @@ export const Titlebar: React.FC = () => {
           onClick={toggleTheme}
           title={
             theme === 'dark'
-              ? 'Switch to Light Mode (Archival Vellum)'
-              : 'Switch to Dark Mode (Obsidian Studio)'
+              ? 'Switch to light mode (Archival Vellum)'
+              : 'Switch to dark mode (Obsidian Studio)'
           }
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           className="h-[26px] w-[26px] rounded-[6px] flex items-center justify-center text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors"
@@ -239,41 +188,13 @@ export const Titlebar: React.FC = () => {
           {theme === 'dark' ? <Sun size={13} aria-hidden="true" /> : <Moon size={13} aria-hidden="true" />}
         </button>
 
-        <button
-          type="button"
-          onClick={() =>
-            setActiveMainView(activeMainView === 'settings' ? 'workbench' : 'settings')
-          }
-          title="Settings (Ctrl+,)"
-          aria-label="Settings"
-          aria-pressed={activeMainView === 'settings'}
-          className={cn(
-            'h-[26px] w-[26px] rounded-[6px] flex items-center justify-center transition-colors',
-            activeMainView === 'settings'
-              ? 'text-[var(--pill-cobalt-text)] bg-[var(--pill-cobalt-bg)]'
-              : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
-          )}
-        >
-          <Settings size={13} aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void openHelpCenter()}
-          title="Open Help Center in Browser"
-          aria-label="Help Center"
-          className="h-[26px] w-[26px] rounded-[6px] flex items-center justify-center text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors"
-        >
-          <HelpCircle size={13} aria-hidden="true" />
-        </button>
-
-        <div className="h-3.5 w-[1px] bg-border-hairline mx-1" />
+        <div className="h-3.5 w-[1px] bg-border-hairline mx-1" aria-hidden="true" />
 
         <button
           type="button"
           onClick={() => window.noteitAPI.windowMinimize()}
           title="Minimize"
-          aria-label="Minimize"
+          aria-label="Minimize window"
           className="h-[26px] w-7 rounded-[6px] flex items-center justify-center text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors"
         >
           <Minus size={13} aria-hidden="true" />
@@ -281,8 +202,8 @@ export const Titlebar: React.FC = () => {
         <button
           type="button"
           onClick={() => window.noteitAPI.windowMaximizeToggle()}
-          title="Maximize / Restore"
-          aria-label="Maximize"
+          title="Maximize or restore"
+          aria-label="Maximize or restore window"
           className="h-[26px] w-7 rounded-[6px] flex items-center justify-center text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors"
         >
           <Square size={10.5} aria-hidden="true" />

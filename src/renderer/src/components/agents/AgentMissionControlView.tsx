@@ -13,7 +13,6 @@ import {
   GitMerge,
   Radio,
   RefreshCw,
-  Sparkles,
   Terminal,
   Trash2
 } from 'lucide-react'
@@ -97,7 +96,7 @@ function renderExecutorBadge(preset: string): React.ReactNode {
     case 'codex':
       return (
         <Badge tone="teal" size="sm">
-          <Sparkles size={11} />
+          <Terminal size={11} aria-hidden="true" />
           <span>Codex</span>
         </Badge>
       )
@@ -271,9 +270,10 @@ export const AgentMissionControlView: React.FC = () => {
             <span className="text-border-hairline">·</span>
             <span className="flex items-center gap-1.5 text-ink-secondary">
               <span
+                aria-hidden="true"
                 className={cn(
                   'w-1.5 h-1.5 rounded-full',
-                  waitingCount > 0 ? 'bg-accent-amber animate-pulse' : 'bg-ink-muted'
+                  waitingCount > 0 ? 'bg-accent-amber animate-pulse motion-reduce:animate-none' : 'bg-ink-muted'
                 )}
               />
               <span>Approval</span>
@@ -301,7 +301,11 @@ export const AgentMissionControlView: React.FC = () => {
             title="Refresh sessions"
             aria-label="Refresh sessions"
           >
-            <RefreshCw size={13.5} className={isLoading ? 'animate-spin' : ''} aria-hidden="true" />
+            <RefreshCw
+              size={13.5}
+              className={isLoading ? 'animate-spin motion-reduce:animate-none' : ''}
+              aria-hidden="true"
+            />
           </Button>
         </div>
       </div>
@@ -532,7 +536,7 @@ export const AgentMissionControlView: React.FC = () => {
                             disabled={isMerging}
                             onClick={() => handleMerge(session)}
                             title="Merge this worktree branch into the main branch"
-                            className="h-7 px-2.5 rounded-[7px] bg-[var(--pill-teal-bg)] hover:brightness-110 border border-[var(--pill-teal-border)] text-[var(--pill-teal-text)] text-xs font-medium flex items-center gap-1.5 transition-all disabled:opacity-50"
+                            className="h-7 px-2.5 rounded-[7px] bg-[var(--pill-teal-bg)] hover:brightness-110 border border-[var(--pill-teal-border)] text-[var(--pill-teal-text)] text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50"
                           >
                             <GitMerge size={12} />
                             <span>{isMerging ? 'Merging...' : 'Merge to Main'}</span>

@@ -54,7 +54,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'obsidian-studio',
     name: 'Obsidian Studio',
-    tagline: 'Calm neutral matte obsidian with Periwinkle Indigo accents and soft pastel pills',
+    tagline: 'Neutral matte graphite paired with Periwinkle Indigo accents',
     badge: 'Default',
     colorScheme: 'dark',
     ambientGlow: false,
@@ -66,8 +66,8 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#27272E',
       borderSubtle: '#1F1F25',
       textPrimary: '#EDEDEF',
-      textSecondary: '#A8A8B6',
-      textMuted: '#9191A1',
+      textSecondary: '#ACACC0',
+      textMuted: '#9393A5',
       accentCobalt: '#7A86F8',
       accentAmber: '#E5A93C',
       glowPrimary: 'rgba(110, 123, 242, 0.14)',
@@ -77,7 +77,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'graphite-slate',
     name: 'Graphite Slate',
-    tagline: 'Classic precision engineering slate with Cobalt and Amber accents',
+    tagline: 'Cool steel surfaces with Cobalt and Amber focus markers',
     badge: 'Classic',
     colorScheme: 'dark',
     ambientGlow: false,
@@ -89,8 +89,8 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#262A34',
       borderSubtle: '#1C2029',
       textPrimary: '#ECEEF2',
-      textSecondary: '#A3A9B5',
-      textMuted: '#8B92A1',
+      textSecondary: '#A8AEBA',
+      textMuted: '#9098A8',
       accentCobalt: '#60A5FA',
       accentAmber: '#F59E0B',
       glowPrimary: 'rgba(59, 130, 246, 0.14)',
@@ -100,8 +100,8 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'orca-carbon',
     name: 'Orca Carbon',
-    tagline: 'Ultra-calm matte carbon inspired by modern AI workspaces',
-    badge: 'Ref #1',
+    tagline: 'Low-glare matte carbon with warm vermilion accents',
+    badge: 'Matte',
     colorScheme: 'dark',
     ambientGlow: false,
     colors: {
@@ -112,8 +112,8 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#27272B',
       borderSubtle: '#1E1E22',
       textPrimary: '#F4F4F6',
-      textSecondary: '#ADADB8',
-      textMuted: '#92929E',
+      textSecondary: '#B2B2BD',
+      textMuted: '#9595A2',
       accentCobalt: '#F97316',
       accentAmber: '#38BDF8',
       glowPrimary: 'rgba(249, 115, 22, 0.12)',
@@ -123,8 +123,8 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'codezone-amber',
     name: 'Code.Zone Amber',
-    tagline: 'True OLED pitch black with glowing Amber terminal accents',
-    badge: 'Ref #2',
+    tagline: 'High-contrast OLED black with warm amber terminal highlights',
+    badge: 'OLED',
     colorScheme: 'dark',
     ambientGlow: true,
     colors: {
@@ -135,19 +135,19 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#232631',
       borderSubtle: '#161820',
       textPrimary: '#F3F4F6',
-      textSecondary: '#9CA3AF',
-      textMuted: '#6E7687',
+      textSecondary: '#A6ADBB',
+      textMuted: '#8D95A6',
       accentCobalt: '#F59E0B',
       accentAmber: '#FB923C',
-      glowPrimary: 'rgba(245, 158, 11, 0.15)',
-      glowSecondary: 'rgba(251, 146, 60, 0.10)'
+      glowPrimary: 'rgba(245, 158, 11, 0.14)',
+      glowSecondary: 'rgba(251, 146, 60, 0.09)'
     }
   },
   {
     id: 'finns-nebula',
     name: 'Finns Cosmic Nebula',
-    tagline: 'Deep space indigo with Aurora Violet and Sapphire glow',
-    badge: 'Ref #3 · Glow',
+    tagline: 'Deep indigo surfaces with soft ambient top lighting',
+    badge: 'Ambient',
     colorScheme: 'dark',
     ambientGlow: true,
     colors: {
@@ -158,20 +158,20 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#2E2363',
       borderSubtle: '#1B133D',
       textPrimary: '#F5F3FF',
-      textSecondary: '#B6AEE0',
-      textMuted: '#8378B5',
+      textSecondary: '#BEB7E6',
+      textMuted: '#A49BD2',
       accentCobalt: '#A855F7',
       accentAmber: '#3B82F6',
-      glowPrimary: 'rgba(168, 85, 247, 0.24)',
-      glowSecondary: 'rgba(59, 130, 246, 0.22)'
+      glowPrimary: 'rgba(168, 85, 247, 0.20)',
+      glowSecondary: 'rgba(59, 130, 246, 0.18)'
     }
   },
   {
     id: 'tokyo-night',
     name: 'Tokyo Night',
-    tagline: 'Tokyo night indigo with Cyber Cyan and Magenta accents',
+    tagline: 'Midnight blue canvas with crisp sky and orchid accents',
     colorScheme: 'dark',
-    ambientGlow: true,
+    ambientGlow: false,
     colors: {
       bgCanvasPrimary: '#1A1B26',
       bgSurfaceChrome: '#16161E',
@@ -180,8 +180,8 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#3B4261',
       borderSubtle: '#292E42',
       textPrimary: '#C0CAF5',
-      textSecondary: '#9AA5CE',
-      textMuted: '#6F79A6',
+      textSecondary: '#A3AED6',
+      textMuted: '#8E99C4',
       accentCobalt: '#7AA2F7',
       accentAmber: '#BB9AF7',
       glowPrimary: 'rgba(122, 162, 247, 0.14)',
@@ -191,7 +191,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'catppuccin-mocha',
     name: 'Catppuccin Mocha',
-    tagline: 'Warm pastel palette with Lavender and Peach accents',
+    tagline: 'Warm charcoal palette with soft lavender and peach tones',
     colorScheme: 'dark',
     ambientGlow: false,
     colors: {
@@ -203,7 +203,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderSubtle: '#313244',
       textPrimary: '#CDD6F4',
       textSecondary: '#BAC2DE',
-      textMuted: '#7F849C',
+      textMuted: '#9EA4C0',
       accentCobalt: '#B4BEFE',
       accentAmber: '#FAB387',
       glowPrimary: 'rgba(180, 190, 254, 0.14)',
@@ -213,7 +213,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'nordic-frost',
     name: 'Nordic Frost',
-    tagline: 'Arctic polar blue with Frost Cyan and Aurora Gold accents',
+    tagline: 'Polar slate blue with frost cyan and sand gold accents',
     colorScheme: 'dark',
     ambientGlow: false,
     colors: {
@@ -225,7 +225,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderSubtle: '#3B4252',
       textPrimary: '#ECEFF4',
       textSecondary: '#D8DEE9',
-      textMuted: '#8FA8C6',
+      textMuted: '#A8B8CE',
       accentCobalt: '#88C0D0',
       accentAmber: '#EBCB8B',
       glowPrimary: 'rgba(136, 192, 208, 0.14)',
@@ -235,7 +235,7 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
   {
     id: 'archival-vellum',
     name: 'Archival Vellum',
-    tagline: 'Clean neutral light surface with subtle Indigo accents',
+    tagline: 'Daylight neutral paper surface with calibrated indigo accents',
     badge: 'Light',
     colorScheme: 'light',
     ambientGlow: false,
@@ -244,21 +244,21 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       bgSurfaceChrome: '#F1F1F5',
       bgSurfaceElevated: '#FFFFFF',
       bgSurfaceHover: '#E7E7EE',
-      borderHairline: '#E0E0E8',
-      borderSubtle: '#ECECF2',
+      borderHairline: '#DDDDE6',
+      borderSubtle: '#EAEAF2',
       textPrimary: '#141418',
-      textSecondary: '#4A4A58',
-      textMuted: '#5C5C6C',
-      accentCobalt: '#5B67E8',
-      accentAmber: '#C98212',
-      glowPrimary: 'rgba(91, 103, 232, 0.08)',
-      glowSecondary: 'rgba(16, 185, 129, 0.06)'
+      textSecondary: '#484856',
+      textMuted: '#585868',
+      accentCobalt: '#4A56D4',
+      accentAmber: '#B4720C',
+      glowPrimary: 'rgba(74, 86, 212, 0.08)',
+      glowSecondary: 'rgba(14, 159, 110, 0.06)'
     }
   },
   {
     id: 'solarized-paper',
     name: 'Solarized Studio',
-    tagline: 'Classic parchment paper with low-fatigue contrast',
+    tagline: 'Warm parchment light theme calibrated for WCAG AA reading contrast',
     badge: 'Light',
     colorScheme: 'light',
     ambientGlow: false,
@@ -270,12 +270,12 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       borderHairline: '#D3CBB7',
       borderSubtle: '#E6DFCA',
       textPrimary: '#073642',
-      textSecondary: '#586E75',
-      textMuted: '#839496',
-      accentCobalt: '#268BD2',
-      accentAmber: '#CB4B16',
-      glowPrimary: 'rgba(38, 139, 210, 0.08)',
-      glowSecondary: 'rgba(203, 75, 22, 0.06)'
+      textSecondary: '#425B63',
+      textMuted: '#546E75',
+      accentCobalt: '#1E6FA8',
+      accentAmber: '#B84312',
+      glowPrimary: 'rgba(30, 111, 168, 0.08)',
+      glowSecondary: 'rgba(184, 67, 18, 0.06)'
     }
   }
 ]
@@ -290,10 +290,31 @@ export const DEFAULT_PREFERENCES: WorkbenchPreferences = {
   spellcheck: false,
   defaultPageMode: 'block',
   aiProvider: 'gemini',
-  aiModel: 'Default (recommended) · High',
+  aiModel: 'Auto (configured provider)',
   aiApprovalMode: 'ask',
   aiApiKeyMasked: '',
   onboardingDone: ['create-notebook', 'block-editor']
+}
+
+/** Parse a 6-digit hex color into linear sRGB relative luminance (0..1). */
+export function hexRelativeLuminance(hex: string): number | null {
+  const clean = hex.trim().replace(/^#/, '')
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null
+  const r = parseInt(clean.slice(0, 2), 16) / 255
+  const g = parseInt(clean.slice(2, 4), 16) / 255
+  const b = parseInt(clean.slice(4, 6), 16) / 255
+  const toLinear = (c: number): number =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+}
+
+/** Pick dark or white button text to maximize WCAG contrast on any theme CTA accent. */
+export function pickContrastingInk(hexBg: string): string {
+  const lum = hexRelativeLuminance(hexBg)
+  if (lum === null) return '#FFFFFF'
+  const contrastWhite = 1.05 / (lum + 0.05)
+  const contrastDark = (lum + 0.05) / 0.058
+  return contrastDark > contrastWhite ? '#0E0E11' : '#FFFFFF'
 }
 
 export function loadPreferences(): WorkbenchPreferences {
@@ -318,7 +339,7 @@ export function savePreferences(prefs: WorkbenchPreferences): void {
   try {
     window.localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(prefs))
   } catch {
-    // Abaikan bila localStorage tidak bisa diakses di lingkungan terbatas
+    // Ignore storage failures in restricted environments
   }
 }
 
@@ -356,13 +377,33 @@ export function applyThemeToDocument(
   root.style.setProperty('--bg-surface-recessed', colors.bgSurfaceChrome)
   root.style.setProperty('--bg-surface-elevated', colors.bgSurfaceElevated)
   root.style.setProperty('--bg-surface-hover', colors.bgSurfaceHover)
+  root.style.setProperty(
+    '--bg-surface-active',
+    `color-mix(in oklab, ${colors.bgSurfaceHover} 82%, ${colors.textPrimary})`
+  )
   root.style.setProperty('--border-hairline', colors.borderHairline)
   root.style.setProperty('--border-subtle', colors.borderSubtle)
+  root.style.setProperty(
+    '--border-strong',
+    `color-mix(in oklab, ${colors.borderHairline} 75%, ${colors.textSecondary})`
+  )
   root.style.setProperty('--text-primary', colors.textPrimary)
   root.style.setProperty('--text-secondary', colors.textSecondary)
   root.style.setProperty('--text-muted', colors.textMuted)
   root.style.setProperty('--accent-cobalt', colors.accentCobalt)
   root.style.setProperty('--accent-amber', colors.accentAmber)
+
+  // Compute adaptive CTA fill & readable ink for every theme (fixes hardcoded indigo bug)
+  const ctaBg =
+    theme.id === 'obsidian-studio' ? '#4A56D4' : colors.accentCobalt
+  root.style.setProperty('--cta-bg', ctaBg)
+  root.style.setProperty('--cta-fg', pickContrastingInk(ctaBg))
+
+  root.style.setProperty(
+    '--scrollbar-thumb',
+    theme.colorScheme === 'dark' ? '#595968' : '#8A8A9C'
+  )
+
   root.style.setProperty(
     '--glow-primary',
     colors.glowPrimary || 'rgba(110, 123, 242, 0.14)'
@@ -373,6 +414,12 @@ export function applyThemeToDocument(
   )
 
   const gridDot =
-    theme.colorScheme === 'dark' ? 'rgba(255, 255, 255, 0.085)' : 'rgba(20, 20, 28, 0.13)'
+    theme.colorScheme === 'dark' ? 'rgba(255, 255, 255, 0.09)' : 'rgba(20, 20, 28, 0.14)'
   root.style.setProperty('--grid-dot', gridDot)
+
+  // Synchronize <meta name="theme-color"> with active chrome surface
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', colors.bgSurfaceChrome)
+  }
 }

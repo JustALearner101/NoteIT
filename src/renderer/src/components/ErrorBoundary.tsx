@@ -45,7 +45,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           <button
             type="button"
             onClick={this.handleReload}
-            className="mt-6 h-8 rounded-[7px] btn-primary-sheen px-4 text-xs font-medium transition-all"
+            className="mt-6 h-8 rounded-[7px] btn-primary-sheen px-4 text-xs font-medium"
           >
             Reload Application
           </button>

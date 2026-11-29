@@ -6,10 +6,10 @@
   color-scheme: light dark;
   accent-color: var(--accent-cobalt);
 
-  /* Motion Tokens (Responsive Desktop Discipline: 120ms-180ms) */
+  /* Motion Tokens (Responsive Desktop Discipline: 120ms-160ms, MOTION 1) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-fast: 130ms;
-  --motion-normal: 180ms;
+  --motion-fast: 120ms;
+  --motion-normal: 160ms;
 
   /* Light Mode: Archival Vellum (Harmonized Clean Neutral Light) */
   --bg-canvas-primary: #F8F8FA;
@@ -19,73 +19,80 @@
   --bg-surface-hover: #E7E7EE;
   --bg-surface-active: #DFDFE8;
 
-  --border-hairline: #E0E0E8;
-  --border-subtle: #ECECF2;
-  --border-strong: #CECED9;
+  --border-hairline: #DDDDE6;
+  --border-subtle: #EAEAF2;
+  --border-strong: #C6C6D4;
 
   --text-primary: #141418;
-  --text-secondary: #4A4A58;
-  --text-muted: #5C5C6C;
+  --text-secondary: #484856;
+  --text-muted: #585868;
 
   --accent-cobalt: #4A56D4;
-  --accent-amber: #C98212;
-  --accent-emerald: #10B981;
+  --accent-amber: #B4720C;
+  --accent-emerald: #0E9F6E;
 
-  --glow-primary: rgba(91, 103, 232, 0.10);
-  --glow-secondary: rgba(16, 185, 129, 0.08);
+  /* Dynamic primary CTA tokens (overridden per active theme by applyThemeToDocument) */
+  --cta-bg: #4A56D4;
+  --cta-fg: #FFFFFF;
+
+  /* Accessible scrollbar thumb (>= 3:1 contrast against canvas) */
+  --scrollbar-thumb: #8A8A9C;
+
+  --glow-primary: rgba(74, 86, 212, 0.10);
+  --glow-secondary: rgba(14, 159, 110, 0.08);
 
   /* Adaptive Semantic Marker Tokens (Light) */
-  --marker-cobalt: #4F5BD5;
-  --marker-amber: #C98212;
+  --marker-cobalt: #4A56D4;
+  --marker-amber: #B4720C;
   --marker-teal: #0D9488;
   --marker-red: #DC2626;
-  --marker-violet: #7C3AED;
-  --marker-slate: #64748B;
+  --marker-violet: #6D28D9;
+  --marker-slate: #586577;
 
-  /* Soft Pastel Pills (Light — crisp dark-tinted text on soft tint) */
-  --pill-cobalt-bg: rgba(91, 103, 232, 0.11);
-  --pill-cobalt-text: #434EC4;
-  --pill-cobalt-border: rgba(91, 103, 232, 0.22);
+  /* Soft Tinted Pills (Light — WCAG AA dark-tinted text on soft tint) */
+  --pill-cobalt-bg: color-mix(in oklab, var(--accent-cobalt) 12%, transparent);
+  --pill-cobalt-text: color-mix(in oklab, var(--accent-cobalt) 82%, #0E0E11);
+  --pill-cobalt-border: color-mix(in oklab, var(--accent-cobalt) 28%, transparent);
 
-  --pill-amber-bg: rgba(201, 130, 18, 0.11);
-  --pill-amber-text: #9A5F08;
-  --pill-amber-border: rgba(201, 130, 18, 0.22);
+  --pill-amber-bg: rgba(180, 114, 12, 0.11);
+  --pill-amber-text: #8A5205;
+  --pill-amber-border: rgba(180, 114, 12, 0.24);
 
   --pill-teal-bg: rgba(13, 148, 136, 0.11);
-  --pill-teal-text: #0B746A;
-  --pill-teal-border: rgba(13, 148, 136, 0.22);
+  --pill-teal-text: #0A6B62;
+  --pill-teal-border: rgba(13, 148, 136, 0.24);
 
   --pill-red-bg: rgba(220, 38, 38, 0.10);
   --pill-red-text: #B91C1C;
-  --pill-red-border: rgba(220, 38, 38, 0.22);
+  --pill-red-border: rgba(220, 38, 38, 0.24);
 
-  --pill-violet-bg: rgba(124, 58, 237, 0.10);
-  --pill-violet-text: #6D28D9;
-  --pill-violet-border: rgba(124, 58, 237, 0.22);
+  --pill-violet-bg: rgba(109, 40, 217, 0.10);
+  --pill-violet-text: #5B21B6;
+  --pill-violet-border: rgba(109, 40, 217, 0.24);
 
-  --pill-slate-bg: rgba(100, 116, 139, 0.11);
-  --pill-slate-text: #475569;
-  --pill-slate-border: rgba(100, 116, 139, 0.22);
+  --pill-slate-bg: rgba(88, 101, 119, 0.11);
+  --pill-slate-text: #3F4A59;
+  --pill-slate-border: rgba(88, 101, 119, 0.24);
 
   /* Canvas Selected Node Surface */
-  --node-selected-bg: #EEF0FF;
-  --node-selected-border: #5B67E8;
+  --node-selected-bg: color-mix(in oklab, var(--accent-cobalt) 8%, var(--bg-surface-elevated));
+  --node-selected-border: var(--accent-cobalt);
 
-  /* Shadows (Light) */
-  --shadow-card: 0 1px 2px rgba(15, 15, 20, 0.04), 0 4px 12px rgba(15, 15, 20, 0.04);
-  --shadow-popover: 0 8px 28px rgba(15, 15, 20, 0.12), 0 1px 3px rgba(15, 15, 20, 0.06);
-  --shadow-primary-cta: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(15, 15, 20, 0.16);
-  --shadow-node-selected: 0 0 0 3px rgba(91, 103, 232, 0.16), 0 10px 28px rgba(15, 15, 20, 0.10);
+  /* Shadows (Light — selective elevation only) */
+  --shadow-card: 0 1px 2px rgba(15, 15, 20, 0.05), 0 4px 12px rgba(15, 15, 20, 0.04);
+  --shadow-popover: 0 8px 28px rgba(15, 15, 20, 0.14), 0 1px 3px rgba(15, 15, 20, 0.06);
+  --shadow-primary-cta: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 2px rgba(15, 15, 20, 0.16);
+  --shadow-node-selected: 0 0 0 2px color-mix(in oklab, var(--accent-cobalt) 30%, transparent), 0 10px 24px rgba(15, 15, 20, 0.10);
 
-  --grid-dot: rgba(20, 20, 28, 0.13);
-  --grid-major: rgba(91, 103, 232, 0.06);
+  --grid-dot: rgba(20, 20, 28, 0.14);
+  --grid-major: rgba(74, 86, 212, 0.06);
 }
 
 .dark {
   color-scheme: dark;
   accent-color: var(--accent-cobalt);
 
-  /* Dark Mode: Obsidian Studio (Default — Matte Neutral Obsidian + Periwinkle Indigo) */
+  /* Dark Mode: Obsidian Studio (Default — Matte Neutral Graphite + Periwinkle Indigo) */
   --bg-canvas-primary: #141417;
   --bg-surface-chrome: #0E0E11;
   --bg-surface-recessed: #111114;
@@ -95,69 +102,75 @@
 
   --border-hairline: #27272E;
   --border-subtle: #1F1F25;
-  --border-strong: #34343E;
+  --border-strong: #383844;
 
   --text-primary: #EDEDEF;
-  --text-secondary: #A8A8B6;
-  --text-muted: #9191A1;
+  --text-secondary: #ACACC0;
+  --text-muted: #9393A5;
 
   --accent-cobalt: #7A86F8;
   --accent-amber: #E5A93C;
   --accent-emerald: #22C55E;
 
+  --cta-bg: #4A56D4;
+  --cta-fg: #FFFFFF;
+
+  /* Accessible scrollbar thumb (>= 3:1 contrast against #141417) */
+  --scrollbar-thumb: #595968;
+
   --glow-primary: rgba(110, 123, 242, 0.14);
   --glow-secondary: rgba(45, 212, 191, 0.10);
 
-  /* Calibrated Pastel-on-Dark Markers (Obsidian Studio) */
-  --marker-cobalt: #6E7BF2;
+  /* Calibrated Pastel-on-Dark Markers */
+  --marker-cobalt: #7A86F8;
   --marker-amber: #E5A93C;
   --marker-teal: #2DD4BF;
   --marker-red: #F87171;
   --marker-violet: #A78BFA;
-  --marker-slate: #787886;
+  --marker-slate: #9393A5;
 
-  /* Soft Tinted Pastel Pills (Dark — matching reference Images 1 & 2) */
-  --pill-cobalt-bg: rgba(110, 123, 242, 0.14);
-  --pill-cobalt-text: #BAC2FF;
-  --pill-cobalt-border: rgba(110, 123, 242, 0.24);
+  /* Soft Tinted Pills (Dark — theme-adaptive cobalt + WCAG AA semantic tones) */
+  --pill-cobalt-bg: color-mix(in oklab, var(--accent-cobalt) 15%, transparent);
+  --pill-cobalt-text: color-mix(in oklab, var(--accent-cobalt) 72%, #FFFFFF);
+  --pill-cobalt-border: color-mix(in oklab, var(--accent-cobalt) 30%, transparent);
 
   --pill-amber-bg: rgba(229, 169, 60, 0.14);
-  --pill-amber-text: #F2C46D;
-  --pill-amber-border: rgba(229, 169, 60, 0.24);
+  --pill-amber-text: #F4CB78;
+  --pill-amber-border: rgba(229, 169, 60, 0.26);
 
   --pill-teal-bg: rgba(45, 212, 191, 0.13);
-  --pill-teal-text: #5EEAD4;
-  --pill-teal-border: rgba(45, 212, 191, 0.24);
+  --pill-teal-text: #67EBD9;
+  --pill-teal-border: rgba(45, 212, 191, 0.26);
 
   --pill-red-bg: rgba(248, 113, 113, 0.14);
   --pill-red-text: #FCA5A5;
-  --pill-red-border: rgba(248, 113, 113, 0.24);
+  --pill-red-border: rgba(248, 113, 113, 0.26);
 
   --pill-violet-bg: rgba(167, 139, 250, 0.14);
-  --pill-violet-text: #C4B5FD;
-  --pill-violet-border: rgba(167, 139, 250, 0.24);
+  --pill-violet-text: #C9BCFD;
+  --pill-violet-border: rgba(167, 139, 250, 0.26);
 
-  --pill-slate-bg: rgba(120, 120, 134, 0.15);
-  --pill-slate-text: #B4B4C2;
-  --pill-slate-border: rgba(120, 120, 134, 0.26);
+  --pill-slate-bg: rgba(147, 147, 165, 0.15);
+  --pill-slate-text: #C2C2D0;
+  --pill-slate-border: rgba(147, 147, 165, 0.28);
 
-  /* Canvas Selected Node Surface (matching reference Image 3 AI AGENT node) */
-  --node-selected-bg: #1D1E34;
-  --node-selected-border: #6E7BF2;
+  /* Canvas Selected Node Surface */
+  --node-selected-bg: color-mix(in oklab, var(--accent-cobalt) 12%, var(--bg-surface-elevated));
+  --node-selected-border: var(--accent-cobalt);
 
   /* Shadows (Dark — subtle grounding, matte feel) */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.26);
   --shadow-popover: 0 14px 40px rgba(0, 0, 0, 0.58), 0 2px 6px rgba(0, 0, 0, 0.36);
   --shadow-primary-cta: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-node-selected: 0 0 0 3px rgba(110, 123, 242, 0.18), 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-node-selected: 0 0 0 2px color-mix(in oklab, var(--accent-cobalt) 35%, transparent), 0 12px 28px rgba(0, 0, 0, 0.48);
 
-  --grid-dot: rgba(255, 255, 255, 0.085);
+  --grid-dot: rgba(255, 255, 255, 0.09);
   --grid-major: rgba(110, 123, 242, 0.05);
 }
 
 html[data-motion="subtle"] {
-  --motion-fast: 80ms;
-  --motion-normal: 120ms;
+  --motion-fast: 75ms;
+  --motion-normal: 110ms;
 }
 
 html[data-motion="off"] {
@@ -173,6 +186,12 @@ html[data-font-scale="comfortable"] {
   font-size: 17px;
 }
 
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -183,14 +202,68 @@ body {
   color: var(--text-primary);
   margin: 0;
   padding: 0;
-  user-select: none;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   transition:
     background-color var(--motion-normal) var(--ease-out-expo),
     color var(--motion-fast) ease;
 }
 
-/* Visible Keyboard Focus Indicator (WCAG AA/AAA compliant) */
+/* Base layer interaction affordances (antislop R-39) */
+@layer base {
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    label[for],
+    input[type='checkbox'],
+    input[type='radio'],
+    [role='button'],
+    [role='tab'],
+    [role='switch']
+  ):not(:disabled):not([aria-disabled='true']) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :where(button, input, select, textarea):disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Native <select> explicit theme surface for Windows dark/light consistency */
+  select,
+  select option {
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+  }
+
+  /* Selective heading balance (modern-web-guidance: improve-text-layout-and-legibility) */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.pretty-text {
+  text-wrap: pretty;
+}
+
+/* Visually hidden utility (accessible skip link & screen-reader labels) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Visible Keyboard Focus Indicator (WCAG AA/AAA compliant, 3:1+ contrast) */
 :focus-visible {
   outline: 2px solid var(--accent-cobalt);
   outline-offset: 2px;
@@ -201,14 +274,14 @@ body {
   outline-offset: 1px;
 }
 
-/* Ambient Aurora Glow Backdrop (only enabled for glow themes like Finns Cosmic Nebula) */
+/* Ambient Aurora Glow Backdrop (strictly opt-in via glow themes) */
 html[data-ambient-glow="true"] .ambient-aurora-host {
   background-image:
     radial-gradient(ellipse 65% 45% at 50% -8%, var(--glow-primary), transparent 70%),
     radial-gradient(ellipse 55% 40% at 85% 105%, var(--glow-secondary), transparent 70%);
 }
 
-/* Allow text selection inside editors and inputs */
+/* Explicit text selection opt-in helper for components inside select-none chrome */
 input,
 textarea,
 pre,
@@ -227,42 +300,66 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Periwinkle Primary CTA Sheen (matches reference + Add / Publish / + Ask AI buttons) */
+/* Theme-Adaptive Primary CTA Sheen (derives hover/active in oklab to avoid oklch Chromium neutral bug) */
 .btn-primary-sheen {
-  background-color: #4A56D4;
-  color: #ffffff;
+  background-color: var(--cta-bg);
+  color: var(--cta-fg);
   box-shadow: var(--shadow-primary-cta);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in oklab, var(--cta-fg) 16%, transparent);
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    transform var(--motion-fast) ease;
 }
 
 .btn-primary-sheen:hover:not(:disabled) {
-  filter: brightness(1.07);
+  background-color: color-mix(in oklab, var(--cta-bg) 88%, #ffffff);
 }
 
 .btn-primary-sheen:active:not(:disabled) {
-  filter: brightness(0.96);
+  background-color: color-mix(in oklab, var(--cta-bg) 88%, #000000);
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary-sheen:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Reveal-on-hover actions remain reachable via keyboard focus and touch devices */
+.reveal-actions {
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease;
+}
+
+.group:hover .reveal-actions,
+.group:focus-within .reveal-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .reveal-actions {
+    opacity: 1;
+  }
 }
 
 /* Compositor-Friendly View & Popover Animations with @starting-style */
 .animate-view-enter {
   opacity: 1;
   translate: 0 0;
-  scale: 1;
   transition:
     opacity var(--motion-normal) var(--ease-out-expo),
-    translate var(--motion-normal) var(--ease-out-expo),
-    scale var(--motion-normal) var(--ease-out-expo);
+    translate var(--motion-normal) var(--ease-out-expo);
 
   @starting-style {
     opacity: 0;
-    translate: 0 4px;
-    scale: 0.995;
+    translate: 0 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: opacity 100ms ease;
+    transition: opacity 80ms ease;
     translate: none;
-    scale: none;
   }
 }
 
@@ -360,11 +457,30 @@ html[data-motion="off"] .animate-popover-enter,
 html[data-motion="off"] .animate-toast-enter,
 html[data-motion="off"] .animate-overlay-enter,
 html[data-motion="off"] .animate-dialog-enter,
-html[data-motion="off"] .animate-drawer-enter-right {
+html[data-motion="off"] .animate-drawer-enter-right,
+html[data-motion="off"] .btn-primary-sheen {
   transition: none !important;
+  transform: none !important;
 }
 
-/* Calm Dot-Matrix Canvas Background (matching reference Image 3) */
+/* Forced Colors Mode (Windows High Contrast) structural fallbacks */
+@media (forced-colors: active) {
+  .btn-primary-sheen {
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .react-flow__node.selected {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Calm Dot-Matrix Canvas Background (only used on spatial canvas & diagram workspaces) */
 .bg-blueprint-grid,
 .bg-dot-canvas {
   background-color: var(--bg-canvas-primary);
@@ -401,18 +517,17 @@ html[data-motion="off"] .animate-drawer-enter-right {
   scrollbar-width: none;
 }
 
-/* Precision Thin Scrollbars */
+/* Accessible Scrollbars (>= 3:1 thumb contrast, no scrollbar-color transitions) */
 @supports (scrollbar-color: auto) {
   * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-hairline) transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 }
 
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -420,16 +535,12 @@ html[data-motion="off"] .animate-drawer-enter-right {
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--border-hairline);
+    background: var(--scrollbar-thumb);
     border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--text-muted);
   }
 }
 
-/* ReactFlow Obsidian Studio Overrides (Image 3 Aesthetic) */
+/* ReactFlow Studio Overrides */
 .react-flow__attribution {
   display: none !important;
 }
@@ -456,4 +567,10 @@ html[data-motion="off"] .animate-drawer-enter-right {
 
 .react-flow__node.selected {
   z-index: 20 !important;
+}
+
+/* Chromium 134+ layout/paint virtualization for off-screen heavy editor blocks */
+.block-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
 }

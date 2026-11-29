@@ -42,7 +42,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       >
         <div
           style={{ width: `${clamped}%` }}
-          className={cn('h-full rounded-full transition-all duration-200', colorClass)}
+          className={cn('h-full rounded-full transition-[width] duration-200', colorClass)}
         />
       </div>
       {showLabel && (

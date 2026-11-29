@@ -317,7 +317,7 @@ export const GanttView: React.FC<DatabaseViewProps> = ({ items, updateTask, shif
                     >
                       <div
                         style={{ width: `${task.progress}%` }}
-                        className={`h-full ${marker.bgStrip} opacity-80 transition-all`}
+                        className={`h-full ${marker.bgStrip} opacity-80 transition-[width]`}
                       />
                       <span
                         onPointerDown={(e) => startBarDrag(e, task.id, 'move')}

@@ -207,7 +207,7 @@ export const TableBlock: React.FC<TableBlockProps> = ({ content, onChange }) => 
                           commit(updateTableCell(table, rowIdx, colIdx, e.target.value))
                         }
                         onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx)}
-                        placeholder="—"
+                        placeholder="-"
                         className={cn(
                           'w-full px-2.5 py-1.5 bg-transparent text-ink-primary placeholder:text-ink-muted/40 focus:outline-none focus:bg-accent-cobalt/5',
                           alignClass(align)

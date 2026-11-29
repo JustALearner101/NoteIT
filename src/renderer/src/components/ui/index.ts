@@ -29,3 +29,4 @@ export {
   type DropdownMenuItemProps
 } from './DropdownMenu'
 export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent } from './Popover'
+export { EntityIcon, IconPickerPopover, VECTOR_ICON_OPTIONS, type EntityIconProps } from './EntityIcon'

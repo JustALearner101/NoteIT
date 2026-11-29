@@ -11,7 +11,6 @@ import {
   Play,
   Rocket,
   ShieldCheck,
-  Sparkles,
   Terminal,
   X,
   Zap
@@ -280,7 +279,7 @@ export const MissionBriefingDrawer: React.FC<MissionBriefingDrawerProps> = ({
                     </div>
 
                     <div className="p-2.5 rounded-[8px] bg-surface-elevated border border-border-subtle flex items-center gap-2.5">
-                      <Sparkles size={14} className="text-accent-violet shrink-0" aria-hidden="true" />
+                      <GitBranch size={14} className="text-ink-muted shrink-0" aria-hidden="true" />
                       <div className="min-w-0">
                         <div className="font-mono text-[11.5px] text-ink-primary font-medium truncate">
                           architecture.mmd
@@ -330,7 +329,7 @@ export const MissionBriefingDrawer: React.FC<MissionBriefingDrawerProps> = ({
                     aria-pressed={isSelected}
                     onClick={() => setSelectedPresetId(p.id)}
                     className={cn(
-                      'p-3 rounded-[9px] border text-left flex flex-col gap-1 transition-all',
+                      'p-3 rounded-[9px] border text-left flex flex-col gap-1 transition-colors',
                       isSelected
                         ? 'bg-[var(--node-selected-bg)] border-[var(--node-selected-border)] text-ink-primary'
                         : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
@@ -368,7 +367,7 @@ export const MissionBriefingDrawer: React.FC<MissionBriefingDrawerProps> = ({
                 aria-pressed={isolationMode === 'worktree'}
                 onClick={() => setIsolationMode('worktree')}
                 className={cn(
-                  'p-3 rounded-[9px] border text-left flex flex-col gap-1 transition-all',
+                  'p-3 rounded-[9px] border text-left flex flex-col gap-1 transition-colors',
                   isolationMode === 'worktree'
                     ? 'bg-[var(--pill-teal-bg)] border-[var(--pill-teal-border)] text-ink-primary'
                     : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
@@ -388,7 +387,7 @@ export const MissionBriefingDrawer: React.FC<MissionBriefingDrawerProps> = ({
                 aria-pressed={isolationMode === 'direct'}
                 onClick={() => setIsolationMode('direct')}
                 className={cn(
-                  'p-3 rounded-[9px] border text-left flex flex-col gap-1 transition-all',
+                  'p-3 rounded-[9px] border text-left flex flex-col gap-1 transition-colors',
                   isolationMode === 'direct'
                     ? 'bg-[var(--node-selected-bg)] border-[var(--node-selected-border)] text-ink-primary'
                     : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
@@ -421,7 +420,7 @@ export const MissionBriefingDrawer: React.FC<MissionBriefingDrawerProps> = ({
                   aria-pressed={approvalMode === opt.id}
                   onClick={() => setApprovalMode(opt.id)}
                   className={cn(
-                    'p-2.5 rounded-[9px] border text-center transition-all',
+                    'p-2.5 rounded-[9px] border text-center transition-colors',
                     approvalMode === opt.id
                       ? 'bg-[var(--pill-violet-bg)] border-[var(--pill-violet-border)] text-[var(--pill-violet-text)] font-medium'
                       : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
