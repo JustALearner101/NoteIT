@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
+  AudioLines,
   CalendarDays,
   Columns2,
   Database,
@@ -293,6 +294,17 @@ export const CommandPalette: React.FC = () => {
         icon: <GraduationCap size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
         run: () => {
           setAiStudioSubMode('learn')
+          setActiveMainView('ai-chat')
+        }
+      },
+      {
+        id: 'open-voice-companion',
+        label: 'Open Voice Companion',
+        keywords: 'voice companion assistant hermes airi talk mic tts',
+        transfersFocus: true,
+        icon: <AudioLines size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
+        run: () => {
+          setAiStudioSubMode('companion')
           setActiveMainView('ai-chat')
         }
       },

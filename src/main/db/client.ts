@@ -376,7 +376,39 @@ export function initDatabase(workspaceDir: string): DatabaseSync {
       vector_json TEXT NOT NULL,
       updated_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS companion_profiles (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      role_label TEXT NOT NULL DEFAULT '',
+      system_prompt TEXT NOT NULL,
+      language TEXT NOT NULL DEFAULT 'auto',
+      voice_name TEXT NOT NULL DEFAULT '',
+      is_default INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS companion_memories (
+      id TEXT PRIMARY KEY,
+      profile_id TEXT NOT NULL REFERENCES companion_profiles(id) ON DELETE CASCADE,
+      category TEXT NOT NULL DEFAULT 'fact',
+      content TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_companion_memories_profile
+      ON companion_memories (profile_id, updated_at DESC);
   `)
+
+  // Additive idempotent migration: persist structured web citations per AI message
+  const aiMessageColumns = db.prepare('PRAGMA table_info(ai_messages)').all() as Array<{
+    name: string
+  }>
+  if (!aiMessageColumns.some((col) => col.name === 'sources_json')) {
+    db.exec("ALTER TABLE ai_messages ADD COLUMN sources_json TEXT NOT NULL DEFAULT '[]'")
+  }
 
   dbInstance = db
   return db

@@ -57,12 +57,14 @@ const noteitAPI: NoteItAPI = {
   windowClose: () => ipcRenderer.invoke('window:close'),
 
   openHelpExternal: () => ipcRenderer.invoke('help:openExternal'),
+  openExternalUrl: (url: string) => ipcRenderer.invoke('shell:openExternalUrl', url),
   runBackupNow: () => ipcRenderer.invoke('workspace:runBackup'),
   gcOrphanAssetsNow: () => ipcRenderer.invoke('workspace:gcAssets'),
   openStorageFolder: (target: 'workspace' | 'backups' | 'logs') =>
     ipcRenderer.invoke('workspace:openFolder', target),
 
   startAIChatStream: (input: AIChatStreamRequest) => ipcRenderer.invoke('ai:startStream', input),
+  cancelAIChatStream: (requestId: string) => ipcRenderer.invoke('ai:cancelStream', requestId),
   onAIChatStreamEvent: (callback: (event: AIChatStreamEvent) => void) => {
     const listener = (_event: IpcRendererEvent, payload: AIChatStreamEvent): void =>
       callback(payload)
@@ -71,6 +73,22 @@ const noteitAPI: NoteItAPI = {
   },
   executeApprovedProposal: (proposal) =>
     ipcRenderer.invoke('ai:executeApprovedProposal', proposal),
+
+  getWebSearchConfig: () => ipcRenderer.invoke('webSearch:getConfig'),
+  saveWebSearchConfig: (input) => ipcRenderer.invoke('webSearch:saveConfig', input),
+  testWebSearch: (input) => ipcRenderer.invoke('webSearch:test', input),
+
+  listCompanionProfiles: () => ipcRenderer.invoke('companion:listProfiles'),
+  upsertCompanionProfile: (input) => ipcRenderer.invoke('companion:upsertProfile', input),
+  deleteCompanionProfile: (id: string) => ipcRenderer.invoke('companion:deleteProfile', id),
+  listCompanionMemories: (profileId?: string) =>
+    ipcRenderer.invoke('companion:listMemories', profileId),
+  upsertCompanionMemory: (input) => ipcRenderer.invoke('companion:upsertMemory', input),
+  deleteCompanionMemory: (id: string) => ipcRenderer.invoke('companion:deleteMemory', id),
+  getVoiceConfig: () => ipcRenderer.invoke('voice:getConfig'),
+  saveVoiceConfig: (input) => ipcRenderer.invoke('voice:saveConfig', input),
+  transcribeVoiceAudio: (input) => ipcRenderer.invoke('voice:transcribe', input),
+  synthesizeVoiceAudio: (input) => ipcRenderer.invoke('voice:synthesize', input),
 
   // ADE Pilar 1: Repo Binding & Local File Explorer
   updateNotebookRepo: (input) => ipcRenderer.invoke('workspace:updateNotebookRepo', input),

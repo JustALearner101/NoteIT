@@ -92,7 +92,31 @@ import {
   mergeWorktreeToMain,
   updateAgentSession
 } from './services/worktree.service'
-import { executeAIChatStream, executeApprovedProposal } from './services/ai.service'
+import {
+  cancelAllAIChatStreams,
+  cancelAIChatStream,
+  executeAIChatStream,
+  executeApprovedProposal
+} from './services/ai.service'
+import {
+  getWebSearchConfig,
+  saveWebSearchConfig,
+  testWebSearch
+} from './services/web-search.service'
+import {
+  deleteCompanionMemory,
+  deleteCompanionProfile,
+  listCompanionMemories,
+  listCompanionProfiles,
+  upsertCompanionMemory,
+  upsertCompanionProfile
+} from './services/companion.service'
+import {
+  getVoiceConfig,
+  saveVoiceConfig,
+  synthesizeVoiceAudio,
+  transcribeVoiceAudio
+} from './services/voice.service'
 import {
   deleteProviderProfile,
   fetchProviderModels,
@@ -711,9 +735,44 @@ function registerIpcHandlers(): void {
     })
     return { started: true }
   })
+  ipcMain.handle('ai:cancelStream', (_e, requestId: string) => ({
+    ok: true,
+    cancelled: cancelAIChatStream(requestId)
+  }))
   ipcMain.handle('ai:executeApprovedProposal', (_e, proposal: AIApprovalProposal) =>
     executeApprovedProposal(proposal)
   )
+
+  // Agentic Web Search & URL Reader Configuration
+  ipcMain.handle('webSearch:getConfig', () => getWebSearchConfig())
+  ipcMain.handle('webSearch:saveConfig', (_e, input) => saveWebSearchConfig(input))
+  ipcMain.handle('webSearch:test', (_e, input) => testWebSearch(input))
+  ipcMain.handle('shell:openExternalUrl', async (_e, rawUrl: string) => {
+    try {
+      const parsed = new URL(String(rawUrl || '').trim())
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return { ok: false, error: 'Only http and https URLs can be opened externally.' }
+      }
+      await shell.openExternal(parsed.href)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    }
+  })
+
+  // Voice Companion (Hermes-Lite + AIRI-Style Voice)
+  ipcMain.handle('companion:listProfiles', () => listCompanionProfiles())
+  ipcMain.handle('companion:upsertProfile', (_e, input) => upsertCompanionProfile(input))
+  ipcMain.handle('companion:deleteProfile', (_e, id: string) => deleteCompanionProfile(id))
+  ipcMain.handle('companion:listMemories', (_e, profileId?: string) =>
+    listCompanionMemories(profileId)
+  )
+  ipcMain.handle('companion:upsertMemory', (_e, input) => upsertCompanionMemory(input))
+  ipcMain.handle('companion:deleteMemory', (_e, id: string) => deleteCompanionMemory(id))
+  ipcMain.handle('voice:getConfig', () => getVoiceConfig())
+  ipcMain.handle('voice:saveConfig', (_e, input) => saveVoiceConfig(input))
+  ipcMain.handle('voice:transcribe', (_e, input) => transcribeVoiceAudio(input))
+  ipcMain.handle('voice:synthesize', (_e, input) => synthesizeVoiceAudio(input))
 
   // ADE Pilar 1: Repo Binding & Explorer
   ipcMain.handle('workspace:updateNotebookRepo', (_e, input) => updateNotebookRepo(input))
@@ -1014,6 +1073,7 @@ app.whenReady().then(() => {
 })
 
 app.on('before-quit', () => {
+  cancelAllAIChatStreams()
   cancelIdleAssetGc()
   stopBackupScheduler()
   closeAllSpecWatchers()

@@ -562,7 +562,7 @@ export interface KgSnapshot {
 }
 
 // v2.4: Unified AI Studio, Hybrid Intelligent UI & Vercel AI SDK v7 Max
-export type AIStudioSubMode = 'chat' | 'learn' | 'graph'
+export type AIStudioSubMode = 'chat' | 'learn' | 'graph' | 'companion'
 export type AIUiMode = 'auto' | 'intelligent-ui' | 'markdown'
 
 export interface AIAttachment {
@@ -599,6 +599,49 @@ export interface AIMessageTelemetry {
   usedFallback?: boolean
   fallbackReason?: string
   routedUiMode?: 'markdown' | 'openui' | 'sandbox-html'
+  aborted?: boolean
+  webTaintDowngraded?: boolean
+}
+
+export type WebSearchProviderKind = 'duckduckgo' | 'tavily' | 'brave' | 'searxng'
+
+export interface WebSearchConfig {
+  enabled: boolean
+  provider: WebSearchProviderKind
+  searxngBaseUrl: string
+  maxResults: number
+  hasTavilyKey: boolean
+  hasBraveKey: boolean
+}
+
+export interface WebSearchConfigInput {
+  enabled?: boolean
+  provider?: WebSearchProviderKind
+  searxngBaseUrl?: string
+  maxResults?: number
+  tavilyApiKey?: string
+  braveApiKey?: string
+  clearTavilyKey?: boolean
+  clearBraveKey?: boolean
+}
+
+export interface WebSearchTestResult {
+  ok: boolean
+  provider: WebSearchProviderKind
+  latencyMs: number
+  resultCount: number
+  sampleTitle?: string
+  error?: string
+}
+
+export interface WebSourceCitation {
+  url: string
+  canonicalUrl: string
+  title: string
+  domain: string
+  snippet: string
+  status: 'searched' | 'read'
+  publishedTime?: string
 }
 
 export interface AIThreadRecord {
@@ -623,6 +666,7 @@ export interface AIMessageRecord {
   attachments: AIAttachment[]
   toolCalls: { toolName: string; argsSummary: string }[]
   proposals: unknown[]
+  sources: WebSourceCitation[]
   telemetry: AIMessageTelemetry
   createdAt: number
 }
@@ -634,4 +678,105 @@ export interface SemanticSearchHit {
   score: number
   source: 'hybrid' | 'vector' | 'fts5'
   snippet: string
+}
+
+// Voice Companion (Hermes-Lite + AIRI-Style Voice)
+export type VoiceSttProvider = 'gemini' | 'openai' | 'groq' | 'openai-compat'
+export type VoiceTtsProvider = 'browser' | 'openai' | 'openai-compat'
+
+export interface VoiceConfig {
+  sttProvider: VoiceSttProvider
+  sttBaseUrl: string
+  sttModel: string
+  sttLanguage: string
+  ttsProvider: VoiceTtsProvider
+  ttsBaseUrl: string
+  ttsModel: string
+  ttsVoice: string
+  ttsRate: number
+  browserVoiceName: string
+  hasGeminiKey: boolean
+  hasOpenAiKey: boolean
+  hasGroqKey: boolean
+  hasSttCustomKey: boolean
+  hasTtsCustomKey: boolean
+}
+
+export interface VoiceConfigInput {
+  sttProvider?: VoiceSttProvider
+  sttBaseUrl?: string
+  sttModel?: string
+  sttLanguage?: string
+  ttsProvider?: VoiceTtsProvider
+  ttsBaseUrl?: string
+  ttsModel?: string
+  ttsVoice?: string
+  ttsRate?: number
+  browserVoiceName?: string
+  groqApiKey?: string
+  sttCustomApiKey?: string
+  ttsCustomApiKey?: string
+  clearGroqKey?: boolean
+  clearSttCustomKey?: boolean
+  clearTtsCustomKey?: boolean
+}
+
+export interface CompanionProfile {
+  id: string
+  name: string
+  roleLabel: string
+  systemPrompt: string
+  language: 'auto' | 'en' | 'id'
+  voiceName: string
+  isDefault: boolean
+  createdAt: number
+  updatedAt: number
+}
+
+export interface CompanionProfileInput {
+  id?: string
+  name: string
+  roleLabel?: string
+  systemPrompt: string
+  language?: 'auto' | 'en' | 'id'
+  voiceName?: string
+  isDefault?: boolean
+}
+
+export type CompanionMemoryCategory = 'user' | 'preference' | 'project' | 'fact'
+
+export interface CompanionMemory {
+  id: string
+  profileId: string
+  category: CompanionMemoryCategory
+  content: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface VoiceTranscribeInput {
+  audioBase64: string
+  mimeType: string
+  language?: string
+}
+
+export interface VoiceTranscribeResult {
+  ok: boolean
+  text: string
+  providerLabel: string
+  latencyMs: number
+  error?: string
+}
+
+export interface VoiceSynthesizeInput {
+  text: string
+  voice?: string
+  rate?: number
+}
+
+export interface VoiceSynthesizeResult {
+  ok: boolean
+  audioBase64?: string
+  mimeType?: string
+  error?: string
 }

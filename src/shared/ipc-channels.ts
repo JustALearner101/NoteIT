@@ -17,6 +17,10 @@ import type {
   BlockType,
   BrowserBookmark,
   CliBridgeStatus,
+  CompanionMemory,
+  CompanionMemoryCategory,
+  CompanionProfile,
+  CompanionProfileInput,
   DetectedCliPreset,
   DispatchMissionInput,
   DispatchMissionResult,
@@ -44,6 +48,17 @@ import type {
   SpecBundleSummary,
   TaskStatus,
   TerminalSessionInfo,
+  VoiceConfig,
+  VoiceConfigInput,
+  VoiceSynthesizeInput,
+  VoiceSynthesizeResult,
+  VoiceTranscribeInput,
+  VoiceTranscribeResult,
+  WebSearchConfig,
+  WebSearchConfigInput,
+  WebSearchProviderKind,
+  WebSearchTestResult,
+  WebSourceCitation,
   WorkspaceSnapshot
 } from './types/domain'
 
@@ -134,6 +149,8 @@ export interface AIChatStreamRequest {
     excerpt: string
   } | null
   blockContext?: BlockContextForAI | null
+  companionProfileId?: string
+  voiceMode?: boolean
 }
 
 export type AIChatStreamEvent =
@@ -142,6 +159,8 @@ export type AIChatStreamEvent =
   | { requestId: string; type: 'ui-artifact'; artifact: AIUiArtifact }
   | { requestId: string; type: 'telemetry'; telemetry: AIMessageTelemetry }
   | { requestId: string; type: 'fallback-notice'; message: string }
+  | { requestId: string; type: 'security-notice'; message: string }
+  | { requestId: string; type: 'web-sources'; sources: WebSourceCitation[] }
   | {
       requestId: string
       type: 'tool-call'
@@ -162,6 +181,11 @@ export type AIChatStreamEvent =
       requestId: string
       type: 'done'
       usedLiveSdk: boolean
+      providerLabel: string
+    }
+  | {
+      requestId: string
+      type: 'aborted'
       providerLabel: string
     }
   | {
@@ -285,16 +309,26 @@ export interface NoteItAPI {
 
   // Help Center & Maintenance Actions
   openHelpExternal(): Promise<{ ok: boolean; url?: string; error?: string }>
+  openExternalUrl(url: string): Promise<{ ok: boolean; error?: string }>
   runBackupNow(): Promise<{ ok: boolean; filePath?: string; assetFileCount?: number; error?: string }>
   gcOrphanAssetsNow(): Promise<{ deletedCount: number }>
   openStorageFolder(target: 'workspace' | 'backups' | 'logs'): Promise<{ ok: boolean; path?: string }>
 
   // Vercel AI SDK Streaming & Agentic Tools
   startAIChatStream(input: AIChatStreamRequest): Promise<{ started: boolean }>
+  cancelAIChatStream(requestId: string): Promise<{ ok: boolean; cancelled: boolean }>
   onAIChatStreamEvent(callback: (event: AIChatStreamEvent) => void): () => void
   executeApprovedProposal(
     proposal: AIApprovalProposal
   ): Promise<{ ok: boolean; output?: string; error?: string }>
+
+  // Agentic Web Search & URL Reader Configuration
+  getWebSearchConfig(): Promise<WebSearchConfig>
+  saveWebSearchConfig(input: WebSearchConfigInput): Promise<WebSearchConfig>
+  testWebSearch(input?: {
+    provider?: WebSearchProviderKind
+    query?: string
+  }): Promise<WebSearchTestResult>
 
   // ADE Pilar 1: Repo Binding & Local File Explorer
   updateNotebookRepo(input: {
@@ -541,7 +575,25 @@ export interface NoteItAPI {
     attachments?: AIAttachment[]
     toolCalls?: { toolName: string; argsSummary: string }[]
     proposals?: unknown[]
+    sources?: WebSourceCitation[]
     telemetry?: AIMessageTelemetry
   }): Promise<AIMessageRecord>
   semanticSearchWorkspace(query: string, limit?: number): Promise<SemanticSearchHit[]>
+
+  // Voice Companion (Hermes-Lite + AIRI-Style Voice)
+  listCompanionProfiles(): Promise<CompanionProfile[]>
+  upsertCompanionProfile(input: CompanionProfileInput): Promise<CompanionProfile>
+  deleteCompanionProfile(id: string): Promise<{ ok: boolean }>
+  listCompanionMemories(profileId?: string): Promise<CompanionMemory[]>
+  upsertCompanionMemory(input: {
+    id?: string
+    profileId: string
+    category: CompanionMemoryCategory
+    content: string
+  }): Promise<CompanionMemory>
+  deleteCompanionMemory(id: string): Promise<{ ok: boolean }>
+  getVoiceConfig(): Promise<VoiceConfig>
+  saveVoiceConfig(input: VoiceConfigInput): Promise<VoiceConfig>
+  transcribeVoiceAudio(input: VoiceTranscribeInput): Promise<VoiceTranscribeResult>
+  synthesizeVoiceAudio(input: VoiceSynthesizeInput): Promise<VoiceSynthesizeResult>
 }

@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react'
-import { GraduationCap, Layers, Maximize2, MessageSquare, Network, X } from 'lucide-react'
+import { AudioLines, GraduationCap, Layers, Maximize2, MessageSquare, Network, X } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { cn } from '@renderer/components/ui'
@@ -18,6 +18,11 @@ const LearnWorkbenchView = React.lazy(() =>
 const KnowledgeGraphView = React.lazy(() =>
   import('@renderer/components/learn/KnowledgeGraphView').then((m) => ({
     default: m.KnowledgeGraphView
+  }))
+)
+const CompanionView = React.lazy(() =>
+  import('@renderer/components/companion/CompanionView').then((m) => ({
+    default: m.CompanionView
   }))
 )
 
@@ -48,6 +53,12 @@ const STUDIO_MODES: Array<{
     label: 'Knowledge Graph',
     compactLabel: 'Graph',
     icon: <Network size={12.5} aria-hidden="true" />
+  },
+  {
+    id: 'companion',
+    label: 'Companion',
+    compactLabel: 'Voice',
+    icon: <AudioLines size={12.5} aria-hidden="true" />
   }
 ]
 
@@ -150,6 +161,8 @@ export const AIStudioView: React.FC<AIStudioViewProps> = ({ isSplitMode = false 
             <AIChatView isSplitMode={isSplitMode} />
           ) : aiStudioSubMode === 'learn' ? (
             <LearnWorkbenchView />
+          ) : aiStudioSubMode === 'companion' ? (
+            <CompanionView isSplitMode={isSplitMode} />
           ) : (
             <KnowledgeGraphView
               onOpenSession={() => {
