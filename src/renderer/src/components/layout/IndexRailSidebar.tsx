@@ -1,7 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import {
+  AudioLines,
   FileText,
   Globe,
+  GraduationCap,
   Hash,
   HelpCircle,
   MessageSquare,
@@ -243,26 +245,6 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             <button
               type="button"
               onClick={() =>
-                setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
-              }
-              title="AI Studio: Chat, Learn & Graph (Ctrl+Shift+C)"
-              aria-label="AI Studio"
-              aria-current={
-                activeMainView === 'ai-chat' || activeMainView === 'learn' ? 'page' : undefined
-              }
-              className={cn(
-                'w-8 h-8 rounded-[7px] flex items-center justify-center border transition-colors',
-                activeMainView === 'ai-chat' || activeMainView === 'learn'
-                  ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
-                  : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
-              )}
-            >
-              <MessageSquare size={15} aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
                 setActiveMainView(activeMainView === 'agent-board' ? 'workbench' : 'agent-board')
               }
               title="Agent Mission Control (Ctrl+Shift+A)"
@@ -305,6 +287,62 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               )}
             >
               <Globe size={15} aria-hidden="true" />
+            </button>
+
+            <div className="w-5 h-[1px] bg-border-hairline my-0.5" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() =>
+                setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
+              }
+              title="AI Chat (Ctrl+Shift+C)"
+              aria-label="AI Chat"
+              aria-current={activeMainView === 'ai-chat' ? 'page' : undefined}
+              className={cn(
+                'w-8 h-8 rounded-[7px] flex items-center justify-center border transition-colors',
+                activeMainView === 'ai-chat'
+                  ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
+                  : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+              )}
+            >
+              <MessageSquare size={15} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setActiveMainView(activeMainView === 'learn' ? 'workbench' : 'learn')
+              }
+              title="Learn & Knowledge Graph"
+              aria-label="Learn and Knowledge Graph"
+              aria-current={activeMainView === 'learn' ? 'page' : undefined}
+              className={cn(
+                'w-8 h-8 rounded-[7px] flex items-center justify-center border transition-colors',
+                activeMainView === 'learn'
+                  ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
+                  : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+              )}
+            >
+              <GraduationCap size={15} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setActiveMainView(activeMainView === 'companion' ? 'workbench' : 'companion')
+              }
+              title="Companion"
+              aria-label="Companion"
+              aria-current={activeMainView === 'companion' ? 'page' : undefined}
+              className={cn(
+                'w-8 h-8 rounded-[7px] flex items-center justify-center border transition-colors',
+                activeMainView === 'companion'
+                  ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
+                  : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+              )}
+            >
+              <AudioLines size={15} aria-hidden="true" />
             </button>
           </div>
 
@@ -363,133 +401,179 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
         />
 
         <div className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
-          <nav aria-label="Primary views" className="space-y-0.5">
-            <button
-              type="button"
-              onClick={() => setActiveMainView('workbench')}
-              aria-current={activeMainView === 'workbench' ? 'page' : undefined}
-              className={cn(
-                'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
-                activeMainView === 'workbench'
-                  ? 'bg-surface-hover text-ink-primary font-medium'
-                  : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
-              )}
-            >
-              <span className="flex items-center gap-2.5">
-                <FileText
-                  size={14}
-                  aria-hidden="true"
-                  className={
-                    activeMainView === 'workbench' ? 'text-accent-cobalt' : 'text-ink-muted'
-                  }
-                />
-                <span>Notes &amp; Specs</span>
-              </span>
-              <span className="px-1.5 py-[1px] rounded-[5px] bg-surface-elevated border border-border-subtle font-mono text-[10px] text-ink-muted tabular-nums">
-                {pages.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActiveMainView(activeMainView === 'agent-board' ? 'workbench' : 'agent-board')
-              }
-              aria-current={activeMainView === 'agent-board' ? 'page' : undefined}
-              className={cn(
-                'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
-                activeMainView === 'agent-board'
-                  ? 'bg-surface-hover text-ink-primary font-medium'
-                  : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
-              )}
-            >
-              <span className="flex items-center gap-2.5">
-                <Radio
-                  size={14}
-                  aria-hidden="true"
-                  className={
-                    activeMissionCount > 0
-                      ? 'text-accent-emerald'
-                      : activeMainView === 'agent-board'
-                        ? 'text-accent-cobalt'
-                        : 'text-ink-muted'
-                  }
-                />
-                <span>Mission Control</span>
-              </span>
-              {activeMissionCount > 0 ? (
-                <span
-                  className={cn(
-                    'px-1.5 py-[1px] rounded-[5px] font-mono text-[10px] tabular-nums border',
-                    waitingApprovalCount > 0
-                      ? 'bg-[var(--pill-amber-bg)] text-[var(--pill-amber-text)] border-[var(--pill-amber-border)]'
-                      : 'bg-[var(--pill-teal-bg)] text-[var(--pill-teal-text)] border-[var(--pill-teal-border)]'
-                  )}
-                >
-                  {activeMissionCount}
+          <nav aria-label="Primary views" className="space-y-3">
+            <div className="space-y-0.5">
+              <div className="px-2 pb-0.5 text-[10.5px] font-medium text-ink-muted">
+                Workspace
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveMainView('workbench')}
+                aria-current={activeMainView === 'workbench' ? 'page' : undefined}
+                className={cn(
+                  'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
+                  activeMainView === 'workbench'
+                    ? 'bg-surface-hover text-ink-primary font-medium'
+                    : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <FileText
+                    size={14}
+                    aria-hidden="true"
+                    className={
+                      activeMainView === 'workbench' ? 'text-accent-cobalt' : 'text-ink-muted'
+                    }
+                  />
+                  <span>Notes &amp; Specs</span>
                 </span>
-              ) : (
                 <span className="px-1.5 py-[1px] rounded-[5px] bg-surface-elevated border border-border-subtle font-mono text-[10px] text-ink-muted tabular-nums">
-                  {sessions.length}
+                  {pages.length}
                 </span>
-              )}
-            </button>
+              </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setActiveMainView(
-                  activeMainView === 'ai-chat' || activeMainView === 'learn'
-                    ? 'workbench'
-                    : 'ai-chat'
-                )
-              }
-              aria-current={
-                activeMainView === 'ai-chat' || activeMainView === 'learn' ? 'page' : undefined
-              }
-              className={cn(
-                'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
-                activeMainView === 'ai-chat' || activeMainView === 'learn'
-                  ? 'bg-surface-hover text-ink-primary font-medium'
-                  : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
-              )}
-            >
-              <span className="flex items-center gap-2.5">
-                <MessageSquare
-                  size={14}
-                  aria-hidden="true"
-                  className={
-                    activeMainView === 'ai-chat' || activeMainView === 'learn'
-                      ? 'text-accent-cobalt'
-                      : 'text-ink-muted'
-                  }
-                />
-                <span>AI Studio</span>
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveMainView(activeMainView === 'agent-board' ? 'workbench' : 'agent-board')
+                }
+                aria-current={activeMainView === 'agent-board' ? 'page' : undefined}
+                className={cn(
+                  'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
+                  activeMainView === 'agent-board'
+                    ? 'bg-surface-hover text-ink-primary font-medium'
+                    : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Radio
+                    size={14}
+                    aria-hidden="true"
+                    className={
+                      activeMissionCount > 0
+                        ? 'text-accent-emerald'
+                        : activeMainView === 'agent-board'
+                          ? 'text-accent-cobalt'
+                          : 'text-ink-muted'
+                    }
+                  />
+                  <span>Mission Control</span>
+                </span>
+                {activeMissionCount > 0 ? (
+                  <span
+                    className={cn(
+                      'px-1.5 py-[1px] rounded-[5px] font-mono text-[10px] tabular-nums border',
+                      waitingApprovalCount > 0
+                        ? 'bg-[var(--pill-amber-bg)] text-[var(--pill-amber-text)] border-[var(--pill-amber-border)]'
+                        : 'bg-[var(--pill-teal-bg)] text-[var(--pill-teal-text)] border-[var(--pill-teal-border)]'
+                    )}
+                  >
+                    {activeMissionCount}
+                  </span>
+                ) : (
+                  <span className="px-1.5 py-[1px] rounded-[5px] bg-surface-elevated border border-border-subtle font-mono text-[10px] text-ink-muted tabular-nums">
+                    {sessions.length}
+                  </span>
+                )}
+              </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setActiveMainView(activeMainView === 'browser' ? 'workbench' : 'browser')
-              }
-              aria-current={activeMainView === 'browser' ? 'page' : undefined}
-              className={cn(
-                'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
-                activeMainView === 'browser'
-                  ? 'bg-surface-hover text-ink-primary font-medium'
-                  : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
-              )}
-            >
-              <span className="flex items-center gap-2.5">
-                <Globe
-                  size={14}
-                  aria-hidden="true"
-                  className={activeMainView === 'browser' ? 'text-accent-cobalt' : 'text-ink-muted'}
-                />
-                <span>Reference Web</span>
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveMainView(activeMainView === 'browser' ? 'workbench' : 'browser')
+                }
+                aria-current={activeMainView === 'browser' ? 'page' : undefined}
+                className={cn(
+                  'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
+                  activeMainView === 'browser'
+                    ? 'bg-surface-hover text-ink-primary font-medium'
+                    : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Globe
+                    size={14}
+                    aria-hidden="true"
+                    className={activeMainView === 'browser' ? 'text-accent-cobalt' : 'text-ink-muted'}
+                  />
+                  <span>Reference Web</span>
+                </span>
+              </button>
+            </div>
+
+            <div className="space-y-0.5 pt-1 border-t border-border-subtle">
+              <div className="px-2 pt-1 pb-0.5 text-[10.5px] font-medium text-ink-muted">
+                AI &amp; Study
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
+                }
+                aria-current={activeMainView === 'ai-chat' ? 'page' : undefined}
+                className={cn(
+                  'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
+                  activeMainView === 'ai-chat'
+                    ? 'bg-surface-hover text-ink-primary font-medium'
+                    : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <MessageSquare
+                    size={14}
+                    aria-hidden="true"
+                    className={activeMainView === 'ai-chat' ? 'text-accent-cobalt' : 'text-ink-muted'}
+                  />
+                  <span>AI Chat</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveMainView(activeMainView === 'learn' ? 'workbench' : 'learn')
+                }
+                aria-current={activeMainView === 'learn' ? 'page' : undefined}
+                className={cn(
+                  'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
+                  activeMainView === 'learn'
+                    ? 'bg-surface-hover text-ink-primary font-medium'
+                    : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <GraduationCap
+                    size={14}
+                    aria-hidden="true"
+                    className={activeMainView === 'learn' ? 'text-accent-cobalt' : 'text-ink-muted'}
+                  />
+                  <span>Learn</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveMainView(activeMainView === 'companion' ? 'workbench' : 'companion')
+                }
+                aria-current={activeMainView === 'companion' ? 'page' : undefined}
+                className={cn(
+                  'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
+                  activeMainView === 'companion'
+                    ? 'bg-surface-hover text-ink-primary font-medium'
+                    : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <AudioLines
+                    size={14}
+                    aria-hidden="true"
+                    className={activeMainView === 'companion' ? 'text-accent-cobalt' : 'text-ink-muted'}
+                  />
+                  <span>Companion</span>
+                </span>
+              </button>
+            </div>
           </nav>
 
           {favoritePages.length > 0 && (

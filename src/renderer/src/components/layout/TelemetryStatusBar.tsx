@@ -4,18 +4,28 @@ import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { useTerminalStore } from '@renderer/stores/useTerminalStore'
 import { cn } from '@renderer/components/ui'
 
+const VIEW_LABELS: Record<string, string> = {
+  'ai-chat': 'AI Chat',
+  learn: 'Learn',
+  companion: 'Companion',
+  'agent-board': 'Mission Control',
+  browser: 'Reference Web',
+  settings: 'Settings'
+}
+
 export const TelemetryStatusBar: React.FC = () => {
-  const { pages, activePageId, stats, telemetry } = useWorkspaceStore()
+  const { pages, activePageId, activeMainView, preferences, stats, telemetry } =
+    useWorkspaceStore()
   const { isOpen, toggleDrawer, tabs, activeTabId } = useTerminalStore()
   const activeTab = tabs.find((t) => t.id === activeTabId)
   const activePage = pages.find((p) => p.id === activePageId)
 
   const wordCount = React.useMemo(() => {
-    if (!activePage) return 0
+    if (!activePage || activeMainView !== 'workbench') return 0
     const allText = activePage.blocks.map((b) => b.content).join(' ')
     const words = allText.trim().split(/\s+/).filter(Boolean)
     return words.length
-  }, [activePage])
+  }, [activePage, activeMainView])
 
   return (
     <footer
@@ -47,30 +57,42 @@ export const TelemetryStatusBar: React.FC = () => {
           </span>
         </button>
 
-        {activePage && (
+        {activeMainView === 'workbench' ? (
+          activePage && (
+            <span className="hidden sm:inline text-ink-muted truncate">
+              {activePage.mode === 'canvas' ? 'Spatial canvas' : 'Document'}
+            </span>
+          )
+        ) : (
           <span className="hidden sm:inline text-ink-muted truncate">
-            {activePage.mode === 'canvas' ? 'Spatial canvas' : 'Document'}
+            {VIEW_LABELS[activeMainView] || activeMainView}
           </span>
         )}
       </div>
 
-      {/* Center: Quiet Document / Canvas Metrics */}
+      {/* Center: Quiet Contextual Metrics */}
       <div className="hidden md:flex items-center gap-2 text-ink-muted">
-        {activePage?.mode === 'canvas' ? (
-          <>
-            <span>Grid 20px</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-[10.5px]">
-              X {Math.round(telemetry.cursorX)} · Y {Math.round(telemetry.cursorY)}
+        {activeMainView === 'workbench' ? (
+          activePage?.mode === 'canvas' ? (
+            <>
+              <span>Grid 20px</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-[10.5px]">
+                X {Math.round(telemetry.cursorX)} · Y {Math.round(telemetry.cursorY)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-[10.5px]">{Math.round(telemetry.zoomPercent)}%</span>
+            </>
+          ) : (
+            <span>
+              {wordCount} words · {activePage?.blocks.length || 0} blocks
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-[10.5px]">{Math.round(telemetry.zoomPercent)}%</span>
-          </>
-        ) : (
-          <span>
-            {wordCount} words · {activePage?.blocks.length || 0} blocks
+          )
+        ) : activeMainView === 'ai-chat' ? (
+          <span className="font-mono text-[10.5px] truncate max-w-[220px]">
+            {preferences.aiModel}
           </span>
-        )}
+        ) : null}
       </div>
 
       {/* Right: Quiet Local Persistence Indicator */}

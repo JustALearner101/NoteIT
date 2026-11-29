@@ -406,7 +406,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
             type="button"
             onClick={() => toggleAiStudioSplitPane()}
             aria-pressed={rightSplitMode === 'ai-studio'}
-            title="Toggle AI Studio split pane (Ctrl+Alt+C)"
+            title="Toggle AI Chat split pane (Ctrl+Alt+C)"
             className={cn(
               'h-[26px] px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1.5 transition-colors',
               rightSplitMode === 'ai-studio'

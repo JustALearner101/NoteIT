@@ -27,7 +27,14 @@ import {
   type WorkbenchPreferences
 } from '@renderer/lib/themes'
 
-export type MainViewMode = 'workbench' | 'settings' | 'ai-chat' | 'browser' | 'agent-board' | 'learn'
+export type MainViewMode =
+  | 'workbench'
+  | 'settings'
+  | 'ai-chat'
+  | 'learn'
+  | 'companion'
+  | 'browser'
+  | 'agent-board'
 export type RightSplitMode = 'page' | 'browser' | 'repo-explorer' | 'diff' | 'ai-studio'
 
 export type BlockAIContextPreset = 'ask' | 'explain' | 'improve' | 'diagram'
@@ -773,24 +780,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     }),
 
   startLearnFromSource: (seed) =>
-    set((state) => {
-      // When launching Learn from a page inside Workbench, open side-by-side AI Studio split
-      // so the user keeps their note visible while studying.
-      if (seed.sourceType === 'page' && state.activeMainView === 'workbench') {
-        return {
-          pendingLearnSeed: seed,
-          aiStudioSubMode: 'learn',
-          activeMainView: 'workbench',
-          rightSplitMode: 'ai-studio',
-          isBrowserSplitOpen: false,
-          splitPageId: null
-        }
-      }
-      return {
-        pendingLearnSeed: seed,
-        aiStudioSubMode: 'learn',
-        activeMainView: 'ai-chat'
-      }
+    set({
+      pendingLearnSeed: seed,
+      activeMainView: 'learn'
     }),
 
   clearPendingLearnSeed: () => set({ pendingLearnSeed: null }),

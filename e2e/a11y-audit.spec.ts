@@ -49,15 +49,15 @@ test.describe('NoteIT WCAG 2.1 AA Accessibility Audit (@axe-core/playwright)', (
       await assertZeroAxeViolations(page, 'Mission Briefing Drawer')
       await page.keyboard.press('Escape')
 
-      // 4. AI Studio Chat (Ctrl+Shift+C)
+      // 4. AI Chat (Ctrl+Shift+C)
       await page.keyboard.press('Control+Shift+C')
-      await expect(page.getByRole('tablist', { name: 'AI Studio modes' })).toBeVisible()
-      await assertZeroAxeViolations(page, 'AI Studio Chat')
+      await expect(page.getByRole('main', { name: 'AI Chat' })).toBeVisible()
+      await assertZeroAxeViolations(page, 'AI Chat')
 
-      // 5. AI Studio Active Learn
-      await page.getByRole('tab', { name: /Active Learn|Learn/i }).click()
+      // 5. Learn & Knowledge Graph
+      await page.getByRole('navigation', { name: 'Primary views' }).getByRole('button', { name: /^Learn$/i }).click()
       await page.waitForTimeout(250)
-      await assertZeroAxeViolations(page, 'AI Studio Active Learn')
+      await assertZeroAxeViolations(page, 'Learn & Knowledge Graph')
 
       // 6. Agent Mission Control View (Ctrl+Shift+A)
       await page.keyboard.press('Control+Shift+A')

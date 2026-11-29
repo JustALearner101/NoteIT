@@ -32,9 +32,19 @@ const SettingsView = React.lazy(() =>
     default: m.SettingsView
   }))
 )
-const AIStudioView = React.lazy(() =>
-  import('@renderer/components/ai-studio/AIStudioView').then((m) => ({
-    default: m.AIStudioView
+const AIChatView = React.lazy(() =>
+  import('@renderer/components/chat/AIChatView').then((m) => ({
+    default: m.AIChatView
+  }))
+)
+const LearnWorkbenchView = React.lazy(() =>
+  import('@renderer/components/learn/LearnWorkbenchView').then((m) => ({
+    default: m.LearnWorkbenchView
+  }))
+)
+const CompanionView = React.lazy(() =>
+  import('@renderer/components/companion/CompanionView').then((m) => ({
+    default: m.CompanionView
   }))
 )
 const InAppBrowserView = React.lazy(() =>
@@ -454,9 +464,17 @@ export const App: React.FC = () => {
           <div className="flex-1 flex min-h-0 overflow-hidden">
             <IndexRailSidebar collapsed={isSidebarCollapsed} />
 
-            {activeMainView === 'ai-chat' || activeMainView === 'learn' ? (
-              <Suspense fallback={<LazyViewFallback label="Loading AI Studio…" />}>
-                <AIStudioView />
+            {activeMainView === 'ai-chat' ? (
+              <Suspense fallback={<LazyViewFallback label="Loading AI Chat…" />}>
+                <AIChatView />
+              </Suspense>
+            ) : activeMainView === 'learn' ? (
+              <Suspense fallback={<LazyViewFallback label="Loading Learn…" />}>
+                <LearnWorkbenchView />
+              </Suspense>
+            ) : activeMainView === 'companion' ? (
+              <Suspense fallback={<LazyViewFallback label="Loading Companion…" />}>
+                <CompanionView />
               </Suspense>
             ) : activeMainView === 'browser' ? (
               <Suspense fallback={<LazyViewFallback label="Loading Browser…" />}>
@@ -801,7 +819,7 @@ export const App: React.FC = () => {
                           {isBrowserSplitOpen ? (
                             <InAppBrowserView isSplitMode />
                           ) : rightSplitMode === 'ai-studio' ? (
-                            <AIStudioView isSplitMode />
+                            <AIChatView isSplitMode />
                           ) : rightSplitMode === 'repo-explorer' ? (
                             <RepoExplorerTree isSplitMode />
                           ) : rightSplitMode === 'diff' ? (

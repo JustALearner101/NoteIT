@@ -1,106 +1,91 @@
 import React from 'react'
-import { Clock, MessageSquarePlus, Trash2 } from 'lucide-react'
-import { Button, cn } from '@renderer/components/ui'
-import type { Page } from '@shared/types/domain'
+import { MessageSquarePlus, Trash2 } from 'lucide-react'
+import { cn } from '@renderer/components/ui'
 import type { ChatSession } from './chat-types'
 
 export interface ChatThreadSidebarProps {
   sessions: ChatSession[]
   activeSessionId: string
-  activePage?: Page
   onNewSession: () => void
   onSelectSession: (sessionId: string) => void
   onDeleteSession: (sessionId: string) => void
-  onToggleMentionPage: (pageId: string) => void
+}
+
+function formatThreadTime(updatedAt: number): string {
+  const diffMins = Math.max(0, Math.floor((Date.now() - updatedAt) / 60000))
+  if (diffMins < 1) return 'now'
+  if (diffMins < 60) return `${diffMins}m`
+  const diffHours = Math.floor(diffMins / 60)
+  if (diffHours < 24) return `${diffHours}h`
+  return `${Math.floor(diffHours / 24)}d`
 }
 
 export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = React.memo(
-  ({
-    sessions,
-    activeSessionId,
-    activePage,
-    onNewSession,
-    onSelectSession,
-    onDeleteSession,
-    onToggleMentionPage
-  }) => {
+  ({ sessions, activeSessionId, onNewSession, onSelectSession, onDeleteSession }) => {
+    const canDelete = sessions.length > 1
+
     return (
-      <div className="h-[34px] px-3.5 bg-surface-chrome/60 border-b border-border-hairline flex items-center justify-between shrink-0 select-none gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+      <aside
+        aria-label="Chat history"
+        className="w-[228px] shrink-0 bg-surface-chrome/70 border-r border-border-hairline flex flex-col h-full select-none"
+      >
+        <div className="p-2.5 border-b border-border-hairline shrink-0">
           <button
             type="button"
             onClick={onNewSession}
-            className="h-6 px-2 rounded-[6px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline text-[11.5px] text-ink-primary flex items-center gap-1.5 shrink-0 transition-colors"
+            className="w-full h-8 px-2.5 rounded-[7px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline text-xs font-medium text-ink-primary flex items-center gap-2 transition-colors"
           >
-            <MessageSquarePlus size={12} className="text-ink-muted" aria-hidden="true" />
+            <MessageSquarePlus size={13.5} className="text-ink-muted shrink-0" aria-hidden="true" />
             <span>New chat</span>
           </button>
-
-          <div className="h-3.5 w-[1px] bg-border-hairline mx-0.5 shrink-0" aria-hidden="true" />
-
-          <div role="tablist" aria-label="Chat sessions" className="contents">
-            {sessions.map((sess, idx) => {
-              const active = sess.id === activeSessionId
-              const hasDelete = sessions.length > 1
-              return (
-                <button
-                  key={sess.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  style={{ order: idx * 2 }}
-                  onClick={() => onSelectSession(sess.id)}
-                  className={cn(
-                    'h-6 pl-2 border-y border-l text-[11.5px] flex items-center gap-1.5 transition-colors shrink-0',
-                    hasDelete ? 'pr-1.5 rounded-l-[6px]' : 'pr-2 rounded-[6px] border-r mr-1',
-                    active
-                      ? 'bg-surface-elevated border-border-hairline text-ink-primary font-medium'
-                      : 'border-transparent text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
-                  )}
-                >
-                  <Clock size={10.5} className="text-ink-muted shrink-0" aria-hidden="true" />
-                  <span className="truncate max-w-[140px]">{sess.title}</span>
-                </button>
-              )
-            })}
-          </div>
-          {sessions.length > 1 &&
-            sessions.map((sess, idx) => {
-              const active = sess.id === activeSessionId
-              return (
-                <button
-                  key={`${sess.id}-del`}
-                  type="button"
-                  style={{ order: idx * 2 + 1 }}
-                  aria-label={`Delete chat session ${sess.title}`}
-                  title={`Delete ${sess.title}`}
-                  onClick={() => onDeleteSession(sess.id)}
-                  className={cn(
-                    'h-6 pr-1.5 pl-0.5 mr-1 rounded-r-[6px] border-y border-r flex items-center justify-center text-ink-muted hover:text-accent-rose transition-colors shrink-0',
-                    active
-                      ? 'bg-surface-elevated border-border-hairline'
-                      : 'border-transparent hover:bg-surface-hover/60'
-                  )}
-                >
-                  <Trash2 size={10.5} aria-hidden="true" />
-                </button>
-              )
-            })}
         </div>
 
-        {activePage && (
-          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={() => onToggleMentionPage(activePage.id)}
-              className="font-mono text-[10.5px] h-6"
-            >
-              + @{activePage.code}
-            </Button>
-          </div>
-        )}
-      </div>
+        <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
+          <div className="px-2 py-1 text-[10.5px] font-medium text-ink-muted">Threads</div>
+          <ul aria-label="Chat threads" className="space-y-0.5">
+            {sessions.map((sess) => {
+              const active = sess.id === activeSessionId
+              return (
+                <li
+                  key={sess.id}
+                  className={cn(
+                    'group flex items-center gap-1 rounded-[7px] pr-1 transition-colors',
+                    active
+                      ? 'bg-surface-hover text-ink-primary'
+                      : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-current={active ? 'true' : undefined}
+                    onClick={() => onSelectSession(sess.id)}
+                    className={cn(
+                      'flex-1 min-w-0 text-left px-2 py-1.5 text-[12px] flex items-center justify-between gap-2 rounded-[7px]',
+                      active ? 'font-medium' : 'font-normal'
+                    )}
+                  >
+                    <span className="truncate">{sess.title}</span>
+                    <span className="font-mono text-[10px] text-ink-muted tabular-nums shrink-0 group-hover:hidden">
+                      {formatThreadTime(sess.updatedAt)}
+                    </span>
+                  </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      aria-label={`Delete chat thread ${sess.title}`}
+                      title={`Delete ${sess.title}`}
+                      onClick={() => onDeleteSession(sess.id)}
+                      className="hidden group-hover:flex group-focus-within:flex focus-visible:flex w-6 h-6 rounded-[5px] items-center justify-center text-ink-muted hover:text-accent-rose hover:bg-surface-elevated shrink-0 transition-colors"
+                    >
+                      <Trash2 size={11.5} aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </aside>
     )
   }
 )

@@ -78,7 +78,6 @@ export const CommandPalette: React.FC = () => {
     toggleTheme,
     theme,
     setActiveMainView,
-    setAiStudioSubMode,
     toggleAiStudioSplitPane,
     openHelpCenter,
     showToast
@@ -371,7 +370,7 @@ export const CommandPalette: React.FC = () => {
       },
       {
         id: 'open-ai-chat',
-        label: 'Open AI Studio',
+        label: 'Open AI Chat',
         keywords: 'ai chat assistant llm prompt',
         shortcut: SHORTCUT_BY_ID['toggle-ai-chat'].keys,
         transfersFocus: true,
@@ -380,8 +379,8 @@ export const CommandPalette: React.FC = () => {
       },
       {
         id: 'toggle-ai-split',
-        label: 'Toggle AI Studio Split Pane',
-        keywords: 'ai studio split pane copilot side by side chat learn',
+        label: 'Toggle AI Chat Split Pane',
+        keywords: 'ai chat split pane copilot side by side',
         shortcut: SHORTCUT_BY_ID['toggle-ai-split'].keys,
         transfersFocus: true,
         icon: <PanelRight size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
@@ -398,25 +397,19 @@ export const CommandPalette: React.FC = () => {
       },
       {
         id: 'open-learn',
-        label: 'Open Active Learn & Knowledge Graph',
-        keywords: 'learn study tutor quiz practice knowledge graph ai studio',
+        label: 'Open Learn & Knowledge Graph',
+        keywords: 'learn study tutor quiz practice knowledge graph',
         transfersFocus: true,
         icon: <GraduationCap size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
-        run: () => {
-          setAiStudioSubMode('learn')
-          setActiveMainView('ai-chat')
-        }
+        run: () => setActiveMainView('learn')
       },
       {
         id: 'open-voice-companion',
-        label: 'Open Voice Companion',
+        label: 'Open Companion',
         keywords: 'voice companion assistant hermes airi talk mic tts',
         transfersFocus: true,
         icon: <AudioLines size={13} className="text-ink-muted shrink-0" aria-hidden="true" />,
-        run: () => {
-          setAiStudioSubMode('companion')
-          setActiveMainView('ai-chat')
-        }
+        run: () => setActiveMainView('companion')
       },
       {
         id: 'open-ai-providers',

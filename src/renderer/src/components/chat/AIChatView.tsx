@@ -1,12 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, CornerDownRight } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  CornerDownRight,
+  Maximize2,
+  MessageSquarePlus,
+  PanelLeft,
+  X
+} from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  cn
 } from '@renderer/components/ui'
 import { applyBlocksInsertion, parseMarkdownToBlocks } from '@shared/markdown-to-blocks'
 import type { AIApprovalProposal, AIChatStreamEvent } from '@shared/ipc-channels'
@@ -18,7 +27,6 @@ import type {
   WebSourceCitation
 } from '@shared/types/domain'
 import {
-  CHAT_MODES,
   STARTER_PROMPTS,
   type ChatMessage,
   type ChatSession
@@ -49,6 +57,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
     blockContextForAI,
     setBlockContextForAI,
     setActiveMainView,
+    setRightSplitMode,
     openUrlInBrowser,
     showToast
   } = useWorkspaceStore(
@@ -69,6 +78,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
       blockContextForAI: s.blockContextForAI,
       setBlockContextForAI: s.setBlockContextForAI,
       setActiveMainView: s.setActiveMainView,
+      setRightSplitMode: s.setRightSplitMode,
       openUrlInBrowser: s.openUrlInBrowser,
       showToast: s.showToast
     }))
@@ -77,7 +87,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
   const [sessions, setSessions] = useState<ChatSession[]>([
     {
       id: 'session-default',
-      title: 'New Free Chat Session',
+      title: 'New chat',
       mode: 'Free chat',
       messages: [],
       updatedAt: Date.now()
@@ -85,8 +95,8 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
   ])
   const [activeSessionId, setActiveSessionId] = useState('session-default')
   const [chatMode, setChatMode] = useState('Free chat')
-  const [isModeMenuOpen, setIsModeMenuOpen] = useState(false)
-  const [isApprovalMenuOpen, setIsApprovalMenuOpen] = useState(false)
+  const [isThreadRailOpen, setIsThreadRailOpen] = useState(!isSplitMode)
+  const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState(false)
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false)
   const [isMentionMenuOpen, setIsMentionMenuOpen] = useState(false)
 
@@ -504,7 +514,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
     let newId = `session-${Date.now()}`
     if (window.noteitAPI?.createAiThread) {
       const created = await window.noteitAPI.createAiThread({
-        title: 'New AI Studio Thread',
+        title: 'New chat',
         chatMode,
         uiMode,
         providerId: preferences.aiProfileId || preferences.aiProvider,
@@ -514,7 +524,7 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
     }
     const next: ChatSession = {
       id: newId,
-      title: 'New AI Studio Thread',
+      title: 'New chat',
       mode: chatMode,
       uiMode,
       messages: [],
@@ -1059,19 +1069,21 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
       blockContextForAI={blockContextForAI}
       attachments={attachments}
       promptText={promptText}
+      chatMode={chatMode}
       uiMode={uiMode}
       isStreamingReply={isStreamingReply}
       isMentionMenuOpen={isMentionMenuOpen}
-      isApprovalMenuOpen={isApprovalMenuOpen}
+      isOptionsMenuOpen={isOptionsMenuOpen}
       isModelMenuOpen={isModelMenuOpen}
       preferences={preferences}
       customProfiles={customProfiles}
       textareaRef={textareaRef}
       fileInputRef={fileInputRef}
       onPromptChange={setPromptText}
+      onSetChatMode={setChatMode}
       onSetUiMode={setUiMode}
       onSetMentionMenuOpen={setIsMentionMenuOpen}
-      onSetApprovalMenuOpen={setIsApprovalMenuOpen}
+      onSetOptionsMenuOpen={setIsOptionsMenuOpen}
       onSetModelMenuOpen={setIsModelMenuOpen}
       onAttachFileList={(files) => void handleAttachFileList(files)}
       onRemoveAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
@@ -1085,102 +1097,219 @@ export const AIChatView: React.FC<AIChatViewProps> = ({ isSplitMode = false }) =
     />
   )
 
+  const isActivePageMentioned = Boolean(activePage && mentionedPageIds.includes(activePage.id))
+
+  const contextualStarterPrompts = useMemo(() => {
+    if (!activePage) return STARTER_PROMPTS
+    return [
+      {
+        label: `Review ${activePage.code}`,
+        prompt: `Review the active specification "${activePage.title}" (${activePage.code}) and highlight edge cases or missing contracts.`
+      },
+      ...STARTER_PROMPTS.slice(1)
+    ]
+  }, [activePage])
+
   return (
     <main
       aria-label="AI Chat"
-      className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-canvas-primary ambient-aurora-host animate-view-enter"
+      className="flex-1 flex min-w-0 h-full overflow-hidden bg-canvas-primary ambient-aurora-host animate-view-enter"
     >
-      <ChatThreadSidebar
-        sessions={sessions}
-        activeSessionId={activeSession.id}
-        activePage={activePage}
-        onNewSession={() => void handleNewSession()}
-        onSelectSession={handleSelectSession}
-        onDeleteSession={handleDeleteSession}
-        onToggleMentionPage={handleToggleMentionPage}
-      />
+      {!isSplitMode && isThreadRailOpen && (
+        <ChatThreadSidebar
+          sessions={sessions}
+          activeSessionId={activeSession.id}
+          onNewSession={() => void handleNewSession()}
+          onSelectSession={handleSelectSession}
+          onDeleteSession={handleDeleteSession}
+        />
+      )}
 
-      {activeSession.messages.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center px-6 pb-12 select-none">
-          <div className="text-center mb-6">
-            <div className="text-xs text-ink-muted font-medium mb-1">Workspace mode</div>
-            <DropdownMenu open={isModeMenuOpen} onOpenChange={setIsModeMenuOpen}>
-              <DropdownMenuTrigger asChild>
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {/* Single clean header */}
+        <header className="h-[38px] px-3 bg-surface-chrome/80 border-b border-border-hairline flex items-center justify-between gap-2 shrink-0 select-none">
+          <div className="flex items-center gap-2 min-w-0">
+            {!isSplitMode ? (
+              <>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 font-display text-[26px] tracking-[-0.025em] font-bold text-ink-primary hover:opacity-90 transition-opacity rounded-[8px] px-2 py-0.5"
+                  onClick={() => setIsThreadRailOpen((v) => !v)}
+                  aria-expanded={isThreadRailOpen}
+                  aria-label="Toggle chat history"
+                  title="Toggle chat history"
+                  className={cn(
+                    'w-7 h-7 rounded-[7px] flex items-center justify-center transition-colors shrink-0',
+                    isThreadRailOpen
+                      ? 'bg-surface-hover text-ink-primary'
+                      : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+                  )}
                 >
-                  <span>{chatMode}</span>
-                  <ChevronDown size={18} className="text-ink-muted mt-0.5" aria-hidden="true" />
+                  <PanelLeft size={14} aria-hidden="true" />
                 </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" sideOffset={6} className="w-56">
-                {CHAT_MODES.map((m) => (
-                  <DropdownMenuItem
-                    key={m}
-                    onSelect={() => setChatMode(m)}
-                    className={
-                      chatMode === m
-                        ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] font-medium'
-                        : undefined
-                    }
-                  >
-                    <span>{m}</span>
-                    {chatMode === m && (
-                      <Check size={12} className="text-accent-cobalt" aria-hidden="true" />
-                    )}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <span className="text-xs font-medium text-ink-primary truncate">
+                  {activeSession.title}
+                </span>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void handleNewSession()}
+                  title="New chat"
+                  aria-label="New chat"
+                  className="w-7 h-7 rounded-[7px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover flex items-center justify-center transition-colors shrink-0"
+                >
+                  <MessageSquarePlus size={13.5} aria-hidden="true" />
+                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="h-7 px-2 rounded-[7px] hover:bg-surface-hover text-xs font-medium text-ink-primary flex items-center gap-1.5 min-w-0 transition-colors"
+                    >
+                      <span className="truncate max-w-[160px]">{activeSession.title}</span>
+                      <ChevronDown size={12} className="text-ink-muted shrink-0" aria-hidden="true" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" sideOffset={6} className="w-60 max-h-64 overflow-y-auto">
+                    {sessions.map((sess) => (
+                      <DropdownMenuItem
+                        key={sess.id}
+                        onSelect={() => handleSelectSession(sess.id)}
+                        className={
+                          sess.id === activeSession.id
+                            ? 'bg-surface-hover text-ink-primary font-medium'
+                            : undefined
+                        }
+                      >
+                        <span className="truncate flex-1">{sess.title}</span>
+                        {sess.id === activeSession.id && (
+                          <Check size={12} className="text-accent-cobalt shrink-0" aria-hidden="true" />
+                        )}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            )}
           </div>
 
-          {composerElement}
-
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 max-w-2xl">
-            {STARTER_PROMPTS.map((sp) => (
+          <div className="flex items-center gap-1 shrink-0">
+            {activePage && (
               <button
-                key={sp.label}
                 type="button"
-                onClick={() => void handleSendMessage(sp.prompt)}
-                className="px-3 py-1.5 rounded-[8px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline text-xs text-ink-secondary hover:text-ink-primary transition-colors flex items-center gap-1.5"
+                onClick={() => handleToggleMentionPage(activePage.id)}
+                aria-pressed={isActivePageMentioned}
+                title={
+                  isActivePageMentioned
+                    ? `Detach ${activePage.title} (${activePage.code})`
+                    : `Attach active page ${activePage.title} (${activePage.code})`
+                }
+                className={cn(
+                  'h-6 px-2 rounded-[6px] border font-mono text-[10.5px] flex items-center gap-1 transition-colors',
+                  isActivePageMentioned
+                    ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)] font-medium'
+                    : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+                )}
               >
-                <CornerDownRight size={11.5} className="text-ink-muted" aria-hidden="true" />
-                <span>{sp.label}</span>
+                <span>@{activePage.code}</span>
               </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="flex-1 flex flex-col min-h-0">
-          <ChatMessageList
-            messages={activeSession.messages}
-            chatMode={chatMode}
-            isSplitMode={isSplitMode}
-            activePage={activePage}
-            blockContextForAI={blockContextForAI}
-            expandedReasoningIds={expandedReasoningIds}
-            isStreamingReply={isStreamingReply}
-            onToggleReasoning={handleToggleReasoning}
-            onSendMessage={(p) => void handleSendMessage(p)}
-            onSaveWidgetToPage={(t, md) => void handleSaveWidgetToPage(t, md)}
-            onApproveProposal={(msgId, prop) => void handleApproveProposal(msgId, prop)}
-            onRejectProposal={handleRejectProposal}
-            onOpenCodeInDiffInspector={openCodeInDiffInspector}
-            onApplyAssistantToPage={(msg, mode) => void handleApplyAssistantToPage(msg, mode)}
-            onCreateSpecFromMessage={(msg) => void handleCreateSpecFromMessage(msg)}
-            onOpenSourceInBrowser={openUrlInBrowser}
-            onOpenSourceExternal={handleOpenSourceExternal}
-            onInsertSourcesToPage={(msg) => void handleInsertSourcesToPage(msg)}
-            onCopyMessage={handleCopyMessage}
-            onRegenerateMessage={(id) => void handleRegenerateMessage(id)}
-          />
+            )}
 
-          <div className="p-4 border-t border-border-hairline bg-surface-chrome/60 flex justify-center">
-            {composerElement}
+            {isSplitMode && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRightSplitMode('page')
+                    setActiveMainView('ai-chat')
+                  }}
+                  title="Open AI Chat in full view"
+                  aria-label="Open AI Chat in full view"
+                  className="p-1.5 rounded-[6px] text-ink-muted hover:text-ink-primary hover:bg-surface-hover transition-colors"
+                >
+                  <Maximize2 size={12} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightSplitMode('page')}
+                  title="Close AI Chat split pane (Ctrl+Alt+C)"
+                  aria-label="Close AI Chat split pane"
+                  className="p-1.5 rounded-[6px] text-ink-muted hover:text-ink-primary hover:bg-surface-hover transition-colors"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </>
+            )}
           </div>
-        </div>
-      )}
+        </header>
+
+        {activeSession.messages.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center px-5 pb-10 select-none">
+            <div className="w-full max-w-[680px] flex flex-col items-center">
+              <div className="text-center mb-5">
+                <h1 className="font-display text-[22px] tracking-[-0.02em] font-semibold text-ink-primary">
+                  What are we building?
+                </h1>
+                {activePage && (
+                  <p className="mt-1 text-xs text-ink-muted flex items-center justify-center gap-1.5">
+                    <span>Active note:</span>
+                    <span className="font-mono text-[11px] text-ink-secondary">{activePage.code}</span>
+                    <span className="truncate max-w-[260px] text-ink-secondary">
+                      {activePage.title}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              {composerElement}
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3.5">
+                {contextualStarterPrompts.map((sp) => (
+                  <button
+                    key={sp.label}
+                    type="button"
+                    onClick={() => void handleSendMessage(sp.prompt)}
+                    className="px-2.5 py-1.5 rounded-[7px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <CornerDownRight size={11} className="text-ink-muted shrink-0" aria-hidden="true" />
+                    <span>{sp.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col min-h-0">
+            <ChatMessageList
+              messages={activeSession.messages}
+              chatMode={chatMode}
+              isSplitMode={isSplitMode}
+              activePage={activePage}
+              blockContextForAI={blockContextForAI}
+              expandedReasoningIds={expandedReasoningIds}
+              isStreamingReply={isStreamingReply}
+              onToggleReasoning={handleToggleReasoning}
+              onSendMessage={(p) => void handleSendMessage(p)}
+              onSaveWidgetToPage={(t, md) => void handleSaveWidgetToPage(t, md)}
+              onApproveProposal={(msgId, prop) => void handleApproveProposal(msgId, prop)}
+              onRejectProposal={handleRejectProposal}
+              onOpenCodeInDiffInspector={openCodeInDiffInspector}
+              onApplyAssistantToPage={(msg, mode) => void handleApplyAssistantToPage(msg, mode)}
+              onCreateSpecFromMessage={(msg) => void handleCreateSpecFromMessage(msg)}
+              onOpenSourceInBrowser={openUrlInBrowser}
+              onOpenSourceExternal={handleOpenSourceExternal}
+              onInsertSourcesToPage={(msg) => void handleInsertSourcesToPage(msg)}
+              onCopyMessage={handleCopyMessage}
+              onRegenerateMessage={(id) => void handleRegenerateMessage(id)}
+            />
+
+            <div className="p-3.5 border-t border-border-hairline bg-surface-chrome/60 flex justify-center">
+              {composerElement}
+            </div>
+          </div>
+        )}
+      </div>
     </main>
   )
 }
