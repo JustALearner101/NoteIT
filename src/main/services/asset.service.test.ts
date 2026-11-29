@@ -4,7 +4,14 @@ import os from 'os'
 import path from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { closeDb, getDb, initDatabase, seedInitialWorkspace } from '../db/client'
-import { createPage, deletePage, searchWorkspace, updatePage } from './workspace.service'
+import {
+  createPage,
+  createPageSnapshot,
+  deletePage,
+  deletePageSnapshot,
+  searchWorkspace,
+  updatePage
+} from './workspace.service'
 import {
   MAX_ASSET_BYTES,
   collectReferencedAssetIds,
@@ -259,5 +266,47 @@ describe('asset.service — hapus dan GC', () => {
     gcOrphanAssets()
 
     expect(fs.existsSync(path.join(getAssetsDir(), orphanName))).toBe(false)
+  })
+
+  it('retains asset referenced only in page_versions snapshot when removed from live page, then deletes after snapshot is removed', () => {
+    const asset = importAsset({ data: Buffer.from('snapshot-protected-png'), name: 'snap-ref.png' })
+    const page = createPage({ sectionId, title: 'Snapshot Asset Page', template: 'blank' })
+
+    updatePage({
+      id: page.id,
+      blocks: [
+        {
+          id: 'blk-snap-img',
+          type: 'image',
+          content: 'snap-ref.png',
+          assetId: asset.id,
+          assetExt: 'png',
+          assetMime: 'image/png',
+          assetName: 'snap-ref.png'
+        }
+      ]
+    })
+
+    const snap = createPageSnapshot(page.id, 'Has image block')
+
+    // Remove image block from live page; snapshot still references asset.id
+    updatePage({
+      id: page.id,
+      blocks: [{ id: 'blk-plain', type: 'paragraph', content: 'Image removed' }]
+    })
+
+    const firstGc = gcOrphanAssets()
+    expect(firstGc.deleted).not.toContain(asset.id)
+    expect(getAsset(asset.id)).not.toBeNull()
+    expect(fs.existsSync(path.join(getAssetsDir(), `${asset.id}.png`))).toBe(true)
+
+    // Delete the snapshot that held the reference; now GC must reclaim it
+    deletePageSnapshot(page.id, snap.id)
+    const secondGc = gcOrphanAssets()
+    expect(secondGc.deleted).toContain(asset.id)
+    expect(getAsset(asset.id)).toBeNull()
+    expect(fs.existsSync(path.join(getAssetsDir(), `${asset.id}.png`))).toBe(false)
+
+    deletePage(page.id)
   })
 })

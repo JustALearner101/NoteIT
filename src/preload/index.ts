@@ -3,6 +3,7 @@ import type { IpcRendererEvent } from 'electron'
 import type {
   NoteItAPI,
   CreatePageInput,
+  ReorderPagesInput,
   UpdatePageInput,
   AIChatStreamRequest,
   AIChatStreamEvent
@@ -17,6 +18,7 @@ const noteitAPI: NoteItAPI = {
     ipcRenderer.invoke('workspace:createSection', input),
   createPage: (input: CreatePageInput) => ipcRenderer.invoke('workspace:createPage', input),
   updatePage: (input: UpdatePageInput) => ipcRenderer.invoke('workspace:updatePage', input),
+  reorderPages: (input: ReorderPagesInput) => ipcRenderer.invoke('workspace:reorderPages', input),
   deletePage: (pageId: string) => ipcRenderer.invoke('workspace:deletePage', pageId),
 
   getBacklinks: (pageId: string) => ipcRenderer.invoke('workspace:getBacklinks', pageId),

@@ -15,6 +15,7 @@ import {
   getPageVersions,
   getWorkspaceSnapshot,
   renamePageSnapshot,
+  reorderPages,
   resetWorkspace,
   restorePageSnapshot,
   searchWorkspace,
@@ -671,6 +672,53 @@ describe('migrasi page_versions.tags_json', () => {
     initDatabase(tempDir)
 
     expect(versionColumns().filter((name) => name === 'tags_json')).toHaveLength(1)
+  })
+})
+
+describe('reorderPages (within-section & cross-section atomic reorder)', () => {
+  it('reorders pages within the same section with contiguous 0-based sortOrder', () => {
+    const sec = createSection({ notebookId, name: 'Reorder Sec A', color: 'cobalt' })
+    const p1 = createPage({ sectionId: sec.id, title: 'Page One', mode: 'block' })
+    const p2 = createPage({ sectionId: sec.id, title: 'Page Two', mode: 'block' })
+    const p3 = createPage({ sectionId: sec.id, title: 'Page Three', mode: 'block' })
+
+    const res = reorderPages({ pageId: p3.id, targetSectionId: sec.id, targetIndex: 0 })
+    const ordered = getWorkspaceSnapshot()
+      .pages.filter((p) => p.sectionId === sec.id)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+
+    expect(ordered.map((p) => p.id)).toEqual([p3.id, p1.id, p2.id])
+    expect(ordered.map((p) => p.sortOrder)).toEqual([0, 1, 2])
+    expect(res.pages.map((p) => p.id)).toEqual([p3.id, p1.id, p2.id])
+  })
+
+  it('moves a page across sections, normalizes both sections, and supports empty target sections', () => {
+    const srcSec = createSection({ notebookId, name: 'Move Src', color: 'teal' })
+    const emptySec = createSection({ notebookId, name: 'Move Empty Target', color: 'amber' })
+    const a = createPage({ sectionId: srcSec.id, title: 'Src A', mode: 'block' })
+    const b = createPage({ sectionId: srcSec.id, title: 'Src B', mode: 'block' })
+
+    reorderPages({ pageId: a.id, targetSectionId: emptySec.id, targetIndex: 0 })
+
+    const snap = getWorkspaceSnapshot()
+    const srcPages = snap.pages
+      .filter((p) => p.sectionId === srcSec.id)
+      .sort((x, y) => x.sortOrder - y.sortOrder)
+    const dstPages = snap.pages
+      .filter((p) => p.sectionId === emptySec.id)
+      .sort((x, y) => x.sortOrder - y.sortOrder)
+
+    expect(srcPages.map((p) => [p.id, p.sortOrder])).toEqual([[b.id, 0]])
+    expect(dstPages.map((p) => [p.id, p.sortOrder])).toEqual([[a.id, 0]])
+  })
+
+  it('throws when pageId or targetSectionId does not exist', () => {
+    expect(() =>
+      reorderPages({ pageId: 'pg-missing', targetSectionId: sectionId, targetIndex: 0 })
+    ).toThrow()
+    expect(() =>
+      reorderPages({ pageId, targetSectionId: 'sec-missing', targetIndex: 0 })
+    ).toThrow()
   })
 })
 

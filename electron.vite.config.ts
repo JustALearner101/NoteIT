@@ -31,17 +31,27 @@ export default defineConfig({
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (id.includes('node_modules')) {
+            const normalized = id.replace(/\\/g, '/')
+            if (normalized.includes('node_modules')) {
+              if (normalized.includes('/@openuidev/')) {
+                return 'vendor-openui'
+              }
+              if (normalized.includes('/@xyflow/')) {
+                return 'vendor-xyflow'
+              }
+              if (normalized.includes('/recharts/')) {
+                return 'vendor-recharts'
+              }
               if (
-                id.includes('/react/') ||
-                id.includes('/react-dom/') ||
-                id.includes('/scheduler/') ||
-                id.includes('/zustand/') ||
-                id.includes('/@radix-ui/') ||
-                id.includes('/lucide-react/') ||
-                id.includes('/class-variance-authority/') ||
-                id.includes('/clsx/') ||
-                id.includes('/tailwind-merge/')
+                normalized.includes('/react/') ||
+                normalized.includes('/react-dom/') ||
+                normalized.includes('/scheduler/') ||
+                normalized.includes('/zustand/') ||
+                normalized.includes('/@radix-ui/') ||
+                normalized.includes('/lucide-react/') ||
+                normalized.includes('/class-variance-authority/') ||
+                normalized.includes('/clsx/') ||
+                normalized.includes('/tailwind-merge/')
               ) {
                 return 'vendor-ui'
               }

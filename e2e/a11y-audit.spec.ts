@@ -1,32 +1,12 @@
-import { _electron as electron, expect, test, type Page } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-
-async function assertZeroCriticalOrSeriousViolations(page: Page, contextName: string): Promise<void> {
-  const results = await new AxeBuilder({ page })
-    .setLegacyMode(true)
-    .withTags(['wcag2a', 'wcag2aa'])
-    // Exclude 3rd-party canvas internals that use custom SVG/Canvas coordinates if needed, while auditing all application chrome & controls
-    .exclude('.react-flow__renderer')
-    .exclude('.xterm')
-    .analyze()
-
-  const blocking = results.violations.filter(
-    (v) => v.impact === 'critical' || v.impact === 'serious'
-  )
-
-  if (blocking.length > 0) {
-    const details = blocking
-      .map(
-        (v) =>
-          `[${v.impact}] ${v.id}: ${v.help} -> ${v.nodes.map((n) => n.html).join(' | ')}`
-      )
-      .join('\n')
-    expect(blocking, `WCAG 2.1 AA audit failed on ${contextName}:\n${details}`).toEqual([])
-  }
-}
+import {
+  assertZeroAxeViolations,
+  bootstrapCleanWorkspace,
+  launchIsolatedNoteIT
+} from './helpers/bootstrap'
 
 test.describe('NoteIT WCAG 2.1 AA Accessibility Audit (@axe-core/playwright)', () => {
   let tempUserDataDir: string
@@ -43,48 +23,68 @@ test.describe('NoteIT WCAG 2.1 AA Accessibility Audit (@axe-core/playwright)', (
     }
   })
 
-  test('passes WCAG 2.1 AA with 0 critical/serious violations across Workbench, Command Palette, Settings, AI Chat, Mission Control, and Mission Briefing Drawer', async () => {
-    const app = await electron.launch({
-      args: [path.resolve(__dirname, '../out/main/index.js')],
-      env: {
-        ...process.env,
-        NOTEIT_USER_DATA_DIR: tempUserDataDir
-      }
-    })
+  test('passes WCAG 2.1 AA with 0 critical/serious violations across Clean-Slate and 9 core workbench/theme views', async () => {
+    const { app, page, consoleErrors } = await launchIsolatedNoteIT(tempUserDataDir)
 
     try {
-      const page = await app.firstWindow()
-      await page.waitForSelector('[role="tablist"][aria-label="Open pages"]', { timeout: 25000 })
+      // 0. Clean-Slate Empty State
+      await expect(page.getByRole('button', { name: 'Create First Notebook' })).toBeVisible()
+      await assertZeroAxeViolations(page, 'Clean-Slate Empty State')
 
-      // 1. Workbench (Block Document Mode)
-      await assertZeroCriticalOrSeriousViolations(page, 'Workbench (Block Document)')
+      // Bootstrap 1 notebook/section/page via real UI CTA
+      await bootstrapCleanWorkspace(page, { pageCount: 1 })
+
+      // 1. Workbench Dark (Default)
+      await assertZeroAxeViolations(page, 'Workbench Dark (Default)')
 
       // 2. Command Palette Modal (Ctrl+K)
       await page.keyboard.press('Control+k')
       await expect(page.getByRole('dialog')).toBeVisible()
-      await assertZeroCriticalOrSeriousViolations(page, 'Command Palette Modal')
+      await assertZeroAxeViolations(page, 'Command Palette Modal')
       await page.keyboard.press('Escape')
 
       // 3. Mission Briefing Drawer (Ctrl+Shift+D)
       await page.keyboard.press('Control+Shift+D')
       await expect(page.getByRole('dialog')).toBeVisible()
-      await assertZeroCriticalOrSeriousViolations(page, 'Mission Briefing Drawer')
+      await assertZeroAxeViolations(page, 'Mission Briefing Drawer')
       await page.keyboard.press('Escape')
 
-      // 4. Settings View (Ctrl+,)
-      await page.keyboard.press('Control+Comma')
-      await expect(page.getByRole('navigation', { name: /settings/i })).toBeVisible()
-      await assertZeroCriticalOrSeriousViolations(page, 'Settings View')
-
-      // 5. AI Chat View (Ctrl+Shift+C)
+      // 4. AI Studio Chat (Ctrl+Shift+C)
       await page.keyboard.press('Control+Shift+C')
-      await expect(page.getByRole('main', { name: 'AI Chat' })).toBeVisible()
-      await assertZeroCriticalOrSeriousViolations(page, 'AI Chat View')
+      await expect(page.getByRole('tablist', { name: 'AI Studio modes' })).toBeVisible()
+      await assertZeroAxeViolations(page, 'AI Studio Chat')
+
+      // 5. AI Studio Active Learn
+      await page.getByRole('tab', { name: /Active Learn|Learn/i }).click()
+      await page.waitForTimeout(250)
+      await assertZeroAxeViolations(page, 'AI Studio Active Learn')
 
       // 6. Agent Mission Control View (Ctrl+Shift+A)
       await page.keyboard.press('Control+Shift+A')
       await expect(page.getByRole('heading', { name: 'Mission Control' })).toBeVisible()
-      await assertZeroCriticalOrSeriousViolations(page, 'Agent Mission Control View')
+      await assertZeroAxeViolations(page, 'Agent Mission Control View')
+
+      // 7. Settings View (Ctrl+,)
+      await page.keyboard.press('Control+Comma')
+      await expect(page.getByRole('navigation', { name: /settings/i })).toBeVisible()
+      await assertZeroAxeViolations(page, 'Settings View')
+
+      // 8. Workbench Light (Archival Vellum)
+      await page.getByRole('button', { name: /Appearance/i }).first().click()
+      await page.getByRole('button', { name: /Archival Vellum/i }).first().click()
+      await page.keyboard.press('Control+Comma')
+      await expect(page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]').first()).toBeVisible()
+      await assertZeroAxeViolations(page, 'Workbench Light (Archival Vellum)')
+
+      // 9. Workbench Dark (Orca Carbon dynamic CTA contrast)
+      await page.keyboard.press('Control+Comma')
+      await page.getByRole('button', { name: /Appearance/i }).first().click()
+      await page.getByRole('button', { name: /Orca Carbon/i }).first().click()
+      await page.keyboard.press('Control+Comma')
+      await expect(page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]').first()).toBeVisible()
+      await assertZeroAxeViolations(page, 'Workbench Dark (Orca Carbon)')
+
+      expect(consoleErrors).toEqual([])
     } finally {
       await app.close()
     }

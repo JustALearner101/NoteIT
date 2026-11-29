@@ -261,27 +261,68 @@ export function deleteAsset(assetId: string): { ok: boolean } {
   return { ok: true }
 }
 
-/** Semua assetId yang masih dipakai blok di halaman mana pun. */
-export function collectReferencedAssetIds(): Set<string> {
-  const rows = getDb().prepare('SELECT blocks_json FROM pages').all() as Array<{
-    blocks_json: string
-  }>
-
-  const referenced = new Set<string>()
-  for (const row of rows) {
-    let blocks: unknown
-    try {
-      blocks = JSON.parse(row.blocks_json || '[]')
-    } catch {
-      continue
-    }
-    if (!Array.isArray(blocks)) continue
-    for (const block of blocks) {
-      const assetId = (block as { assetId?: unknown })?.assetId
-      if (typeof assetId === 'string' && assetId.length > 0) referenced.add(assetId)
-    }
+function extractAssetIdsFromBlocksJson(blocksJson: string | null | undefined, out: Set<string>): void {
+  if (!blocksJson || blocksJson.length < 4) return
+  let blocks: unknown
+  try {
+    blocks = JSON.parse(blocksJson)
+  } catch {
+    return
   }
+  if (!Array.isArray(blocks)) return
+  for (const block of blocks) {
+    const assetId = (block as { assetId?: unknown })?.assetId
+    if (typeof assetId === 'string' && assetId.length > 0) out.add(assetId)
+  }
+}
+
+/** Semua assetId yang masih dipakai blok di halaman live maupun snapshot page_versions. */
+export function collectReferencedAssetIds(): Set<string> {
+  const db = getDb()
+  const referenced = new Set<string>()
+
+  const pagesStmt = db.prepare('SELECT blocks_json FROM pages')
+  for (const row of pagesStmt.iterate() as Iterable<{ blocks_json: string }>) {
+    extractAssetIdsFromBlocksJson(row.blocks_json, referenced)
+  }
+
+  const versionsStmt = db.prepare('SELECT blocks_json FROM page_versions')
+  for (const row of versionsStmt.iterate() as Iterable<{ blocks_json: string }>) {
+    extractAssetIdsFromBlocksJson(row.blocks_json, referenced)
+  }
+
   return referenced
+}
+
+let idleGcTimer: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * Jadwalkan sweep GC aset yatim secara tertunda agar 0ms overhead saat cold boot.
+ */
+export function scheduleIdleAssetGc(
+  delayMs = 15_000,
+  log?: (level: 'INFO' | 'WARN' | 'ERROR', message: string, detail?: unknown) => void
+): void {
+  cancelIdleAssetGc()
+  idleGcTimer = setTimeout(() => {
+    idleGcTimer = null
+    try {
+      const { deleted } = gcOrphanAssets()
+      if (deleted.length > 0) {
+        log?.('INFO', `Idle orphan asset GC reclaimed ${deleted.length} asset(s)`)
+      }
+    } catch (error) {
+      log?.('WARN', 'Idle orphan asset GC failed', error)
+    }
+  }, delayMs)
+  idleGcTimer.unref?.()
+}
+
+export function cancelIdleAssetGc(): void {
+  if (idleGcTimer) {
+    clearTimeout(idleGcTimer)
+    idleGcTimer = null
+  }
 }
 
 /**

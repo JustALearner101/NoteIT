@@ -1,10 +1,14 @@
-import React, { useState } from 'react'
-import { Renderer } from '@openuidev/react-lang'
-import { Code2, FilePlus2, Sparkles } from 'lucide-react'
+import React, { Suspense, useState } from 'react'
+import { Code2, FilePlus2, Layers } from 'lucide-react'
 import { Button } from '@renderer/components/ui'
 import type { AIUiArtifact } from '@shared/types/domain'
-import { noteitOpenUiLibrary } from './noteit-openui-library'
 import { SandboxedWidgetFrame } from './SandboxedWidgetFrame'
+
+const OpenUiArtifactRenderer = React.lazy(() =>
+  import('./OpenUiArtifactRenderer').then((m) => ({
+    default: m.OpenUiArtifactRenderer
+  }))
+)
 
 interface IntelligentUiCardProps {
   artifact: AIUiArtifact
@@ -14,8 +18,8 @@ interface IntelligentUiCardProps {
 }
 
 /**
- * Unified Intelligent UI renderer: dispatches either OpenUI Lang 1.0 (`@openuidev/react-lang`)
- * or a CopilotKit-style Sandboxed HTML/CSS/JS interactive widget.
+ * Unified Intelligent UI renderer: dispatches either lazy-loaded OpenUI Lang 1.0
+ * (`@openuidev/react-lang`) or a Sandboxed HTML/CSS/JS interactive widget.
  */
 export const IntelligentUiCard: React.FC<IntelligentUiCardProps> = ({
   artifact,
@@ -40,7 +44,7 @@ export const IntelligentUiCard: React.FC<IntelligentUiCardProps> = ({
       <div className="my-3 rounded-xl bg-surface-chrome border border-border-hairline overflow-hidden shadow-card">
         <div className="px-3 py-1.5 bg-surface-elevated/80 border-b border-border-subtle flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles size={12} className="text-[var(--marker-teal)] shrink-0" />
+            <Layers size={12} className="text-ink-muted shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium text-ink-primary truncate">
               {artifact.title || 'Interactive UI'}
             </span>
@@ -49,12 +53,8 @@ export const IntelligentUiCard: React.FC<IntelligentUiCardProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => setShowOpenUiSource((v) => !v)}
-            >
-              <Code2 size={11} />
+            <Button variant="ghost" size="xs" onClick={() => setShowOpenUiSource((v) => !v)}>
+              <Code2 size={11} aria-hidden="true" />
               <span>{showOpenUiSource ? 'UI' : 'OpenUI'}</span>
             </Button>
             {onSaveToPage && (
@@ -68,7 +68,7 @@ export const IntelligentUiCard: React.FC<IntelligentUiCardProps> = ({
                   )
                 }
               >
-                <FilePlus2 size={11} />
+                <FilePlus2 size={11} aria-hidden="true" />
                 <span>Save</span>
               </Button>
             )}
@@ -81,16 +81,19 @@ export const IntelligentUiCard: React.FC<IntelligentUiCardProps> = ({
           </pre>
         ) : (
           <div className="p-4">
-            <Renderer
-              response={artifact.openuiSource}
-              library={noteitOpenUiLibrary}
-              isStreaming={isStreaming}
-              onAction={(event: any) => {
-                if (event?.type === 'continue_conversation' && event?.humanFriendlyMessage) {
-                  onFollowUp?.(String(event.humanFriendlyMessage))
-                }
-              }}
-            />
+            <Suspense
+              fallback={
+                <div className="py-4 text-center font-mono text-[11px] text-ink-muted">
+                  Loading interactive UI…
+                </div>
+              }
+            >
+              <OpenUiArtifactRenderer
+                source={artifact.openuiSource}
+                isStreaming={isStreaming}
+                onFollowUp={onFollowUp}
+              />
+            </Suspense>
           </div>
         )}
       </div>

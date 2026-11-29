@@ -13,13 +13,15 @@ import path from 'path'
 import { pathToFileURL } from 'url'
 import { initDatabase } from './db/client'
 import {
+  cancelIdleAssetGc,
   copyAssetFile,
   gcOrphanAssets,
   getAsset,
   getAssetFilePath,
   importAsset,
   importAssetFromPath,
-  resolveAssetRequestPath
+  resolveAssetRequestPath,
+  scheduleIdleAssetGc
 } from './services/asset.service'
 import { mimeForExtension, parseRangeHeader } from '@shared/assets'
 import { runBackup, startBackupScheduler, stopBackupScheduler } from './services/backup.service'
@@ -43,6 +45,7 @@ import {
   getPageVersions,
   getWorkspaceSnapshot,
   renamePageSnapshot,
+  reorderPages,
   openOrCreateDailyNote,
   restorePageSnapshot,
   searchWorkspace,
@@ -434,6 +437,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('workspace:createSection', (_e, input) => createSection(input))
   ipcMain.handle('workspace:createPage', (_e, input) => createPage(input))
   ipcMain.handle('workspace:updatePage', (_e, input) => updatePage(input))
+  ipcMain.handle('workspace:reorderPages', (_e, input) => reorderPages(input))
   ipcMain.handle('workspace:deletePage', (_e, pageId) => {
     const result = deletePage(pageId)
     // Halaman terhapus bisa jadi satu-satunya pemakai aset: bersihkan setelah commit.
@@ -1002,6 +1006,7 @@ app.whenReady().then(() => {
   registerIpcHandlers()
   createWindow()
   registerGlobalShortcuts()
+  scheduleIdleAssetGc(15_000, writeLog)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -1009,10 +1014,17 @@ app.whenReady().then(() => {
 })
 
 app.on('before-quit', () => {
+  cancelIdleAssetGc()
   stopBackupScheduler()
   closeAllSpecWatchers()
   killAllTerminalSessions()
   void disconnectAllMcpServers()
+
+  try {
+    gcOrphanAssets()
+  } catch (error) {
+    writeLog('WARN', 'Orphan asset GC before quit failed', error)
+  }
 
   try {
     const result = runBackup()

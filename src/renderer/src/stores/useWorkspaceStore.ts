@@ -9,7 +9,12 @@ import type {
   Section,
   WorkspaceSnapshot
 } from '@shared/types/domain'
-import type { BlockContextForAI, CreatePageInput, UpdatePageInput } from '@shared/ipc-channels'
+import type {
+  BlockContextForAI,
+  CreatePageInput,
+  ReorderPagesInput,
+  UpdatePageInput
+} from '@shared/ipc-channels'
 import { createSaveQueue } from '@renderer/lib/save-queue'
 import { createUndoStack } from '@renderer/lib/undo-stack'
 import * as tabRules from '@renderer/lib/tabs'
@@ -141,6 +146,7 @@ interface WorkspaceStore {
   createSection: (input: { notebookId: string; name: string; color: MarkerColor }) => Promise<void>
   createPage: (input: CreatePageInput) => Promise<Page>
   updatePage: (input: UpdatePageInput) => Promise<void>
+  reorderPages: (input: ReorderPagesInput) => Promise<void>
   switchPageMode: (pageId: string, mode: PageMode) => Promise<void>
   deletePage: (pageId: string) => Promise<void>
 
@@ -959,6 +965,62 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     // bukan setelah flush, supaya UI tidak pernah menunggu disk.
     const { id: _pageId, ...patch } = input
     queuePagePatch(input.id, patch)
+  },
+
+  reorderPages: async (input) => {
+    const prevPages = get().pages
+    const moving = prevPages.find((p) => p.id === input.pageId)
+    if (!moving) return
+
+    const sourceSectionId = moving.sectionId
+    const sourceWithout = prevPages
+      .filter((p) => p.sectionId === sourceSectionId && p.id !== input.pageId)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+    const targetBase =
+      sourceSectionId === input.targetSectionId
+        ? sourceWithout
+        : prevPages
+            .filter((p) => p.sectionId === input.targetSectionId && p.id !== input.pageId)
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+
+    const clampedIndex = Math.max(0, Math.min(Math.floor(input.targetIndex), targetBase.length))
+    const nextTarget = [...targetBase]
+    nextTarget.splice(clampedIndex, 0, { ...moving, sectionId: input.targetSectionId })
+
+    const orderMap = new Map<string, { sectionId: string; sortOrder: number }>()
+    if (sourceSectionId !== input.targetSectionId) {
+      sourceWithout.forEach((p, idx) =>
+        orderMap.set(p.id, { sectionId: sourceSectionId, sortOrder: idx })
+      )
+    }
+    nextTarget.forEach((p, idx) =>
+      orderMap.set(p.id, { sectionId: input.targetSectionId, sortOrder: idx })
+    )
+
+    set((state) => ({
+      pages: state.pages
+        .map((p) => {
+          const patch = orderMap.get(p.id)
+          return patch ? { ...p, sectionId: patch.sectionId, sortOrder: patch.sortOrder } : p
+        })
+        .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt)
+    }))
+
+    try {
+      const res = await window.noteitAPI.reorderPages(input)
+      const persistedMap = new Map(res.pages.map((item) => [item.id, item]))
+      set((state) => ({
+        pages: state.pages
+          .map((p) => {
+            const patch = persistedMap.get(p.id)
+            return patch ? { ...p, sectionId: patch.sectionId, sortOrder: patch.sortOrder } : p
+          })
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt)
+      }))
+    } catch {
+      set({ pages: prevPages })
+      get().showToast('Failed to reorder page', 'error')
+    }
   },
 
   switchPageMode: async (pageId, mode) => {

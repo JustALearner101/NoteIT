@@ -1,11 +1,25 @@
 import React, { Suspense } from 'react'
-import { GraduationCap, Maximize2, MessageSquare, Network, Sparkles, X } from 'lucide-react'
+import { GraduationCap, Layers, Maximize2, MessageSquare, Network, X } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { cn } from '@renderer/components/ui'
 import type { AIStudioSubMode } from '@shared/types/domain'
-import { AIChatView } from '@renderer/components/chat/AIChatView'
-import { LearnWorkbenchView } from '@renderer/components/learn/LearnWorkbenchView'
-import { KnowledgeGraphView } from '@renderer/components/learn/KnowledgeGraphView'
+
+const AIChatView = React.lazy(() =>
+  import('@renderer/components/chat/AIChatView').then((m) => ({
+    default: m.AIChatView
+  }))
+)
+const LearnWorkbenchView = React.lazy(() =>
+  import('@renderer/components/learn/LearnWorkbenchView').then((m) => ({
+    default: m.LearnWorkbenchView
+  }))
+)
+const KnowledgeGraphView = React.lazy(() =>
+  import('@renderer/components/learn/KnowledgeGraphView').then((m) => ({
+    default: m.KnowledgeGraphView
+  }))
+)
 
 interface AIStudioViewProps {
   isSplitMode?: boolean
@@ -16,55 +30,58 @@ const STUDIO_MODES: Array<{
   label: string
   compactLabel: string
   icon: React.ReactNode
-  activeCls: string
 }> = [
   {
     id: 'chat',
     label: 'Chat & Build',
     compactLabel: 'Chat',
-    icon: <MessageSquare size={12.5} aria-hidden="true" />,
-    activeCls: 'bg-[var(--pill-violet-bg)] text-[var(--pill-violet-text)] border-[var(--pill-violet-border)]'
+    icon: <MessageSquare size={12.5} aria-hidden="true" />
   },
   {
     id: 'learn',
     label: 'Active Learn',
     compactLabel: 'Learn',
-    icon: <GraduationCap size={12.5} aria-hidden="true" />,
-    activeCls: 'bg-[var(--pill-teal-bg)] text-[var(--pill-teal-text)] border-[var(--pill-teal-border)]'
+    icon: <GraduationCap size={12.5} aria-hidden="true" />
   },
   {
     id: 'graph',
     label: 'Knowledge Graph',
     compactLabel: 'Graph',
-    icon: <Network size={12.5} aria-hidden="true" />,
-    activeCls: 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
+    icon: <Network size={12.5} aria-hidden="true" />
   }
 ]
 
 /**
- * Unified AI Studio v2.4:
- * Combines Agentic Chat & Hybrid Intelligent UI, Active Learn (Measure->Plan->Teach->Practice),
- * and the Propositional Knowledge Graph under one cohesive studio shell.
+ * Unified AI Studio:
+ * Combines Agentic Chat, Active Learn (Measure -> Plan -> Teach -> Practice),
+ * and the Propositional Knowledge Graph under one compact studio bar.
  */
 export const AIStudioView: React.FC<AIStudioViewProps> = ({ isSplitMode = false }) => {
   const { aiStudioSubMode, setAiStudioSubMode, setRightSplitMode, setActiveMainView } =
-    useWorkspaceStore()
+    useWorkspaceStore(
+      useShallow((s) => ({
+        aiStudioSubMode: s.aiStudioSubMode,
+        setAiStudioSubMode: s.setAiStudioSubMode,
+        setRightSplitMode: s.setRightSplitMode,
+        setActiveMainView: s.setActiveMainView
+      }))
+    )
 
   return (
     <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-canvas-primary">
       {/* Unified AI Studio Mode Switcher Bar */}
       <div
         className={cn(
-          'h-[38px] bg-surface-chrome border-b border-border-hairline flex items-center justify-between gap-2 shrink-0 select-none',
+          'h-[36px] bg-surface-chrome border-b border-border-hairline flex items-center justify-between gap-2 shrink-0 select-none',
           isSplitMode ? 'px-2.5' : 'px-4'
         )}
       >
         <div className="flex items-center gap-1.5 min-w-0">
-          <Sparkles size={14} className="text-[var(--marker-violet)] shrink-0" aria-hidden="true" />
+          <Layers size={13.5} className="text-ink-muted shrink-0" aria-hidden="true" />
           {!isSplitMode && (
             <>
               <span className="font-display text-xs font-semibold text-ink-primary">AI Studio</span>
-              <div className="h-3.5 w-[1px] bg-border-hairline mx-1" />
+              <div className="h-3.5 w-[1px] bg-border-hairline mx-1" aria-hidden="true" />
             </>
           )}
           <div role="tablist" aria-label="AI Studio modes" className="flex items-center gap-1">
@@ -78,10 +95,10 @@ export const AIStudioView: React.FC<AIStudioViewProps> = ({ isSplitMode = false 
                   aria-selected={active}
                   onClick={() => setAiStudioSubMode(m.id)}
                   className={cn(
-                    'h-7 rounded-[7px] border text-xs flex items-center gap-1.5 transition-colors',
+                    'h-[26px] rounded-[7px] border text-xs flex items-center gap-1.5 transition-colors',
                     isSplitMode ? 'px-2' : 'px-2.5',
                     active
-                      ? `${m.activeCls} font-medium`
+                      ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)] font-medium'
                       : 'border-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                   )}
                 >
@@ -93,7 +110,7 @@ export const AIStudioView: React.FC<AIStudioViewProps> = ({ isSplitMode = false 
           </div>
         </div>
 
-        {isSplitMode ? (
+        {isSplitMode && (
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
@@ -117,10 +134,6 @@ export const AIStudioView: React.FC<AIStudioViewProps> = ({ isSplitMode = false 
               <X size={13} aria-hidden="true" />
             </button>
           </div>
-        ) : (
-          <span className="hidden md:inline font-mono text-[10px] text-ink-muted">
-            Vercel AI SDK v7 · Hybrid Intelligent UI
-          </span>
         )}
       </div>
 
@@ -129,7 +142,7 @@ export const AIStudioView: React.FC<AIStudioViewProps> = ({ isSplitMode = false 
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center text-xs font-mono text-ink-muted">
-              Loading AI Studio...
+              Loading AI Studio…
             </div>
           }
         >

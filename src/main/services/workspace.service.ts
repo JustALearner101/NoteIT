@@ -36,6 +36,7 @@ import {
   getPageCodeState,
   insertPage,
   listPages,
+  updatePageOrderAndSection,
   updatePageRow,
   updatePageVersionCount
 } from '../db/repository/page.repository'
@@ -553,6 +554,59 @@ export function updatePage(input: UpdatePageInput): Page {
       rebuildPageLinksForPage(getDb(), updated.id)
     }
     return updated
+  })
+}
+
+export function reorderPages(input: {
+  pageId: string
+  targetSectionId: string
+  targetIndex: number
+}): { pages: Array<{ id: string; sectionId: string; sortOrder: number }> } {
+  return withTransaction(() => {
+    const movingRow = findPageById(input.pageId)
+    if (!movingRow) {
+      throw new Error(`Halaman dengan ID '${input.pageId}' tidak ditemukan di SQLite.`)
+    }
+
+    const targetSection = findSectionById(input.targetSectionId)
+    if (!targetSection) {
+      throw new Error(`Section dengan ID '${input.targetSectionId}' tidak ditemukan di SQLite.`)
+    }
+
+    const now = Date.now()
+    const sourceSectionId = movingRow.section_id
+    const allPages = listPages()
+
+    const sourceList = allPages
+      .filter((p) => p.section_id === sourceSectionId && p.id !== input.pageId)
+      .map((p) => p.id)
+
+    const targetBase =
+      sourceSectionId === input.targetSectionId
+        ? sourceList
+        : allPages
+            .filter((p) => p.section_id === input.targetSectionId && p.id !== input.pageId)
+            .map((p) => p.id)
+
+    const clampedIndex = Math.max(0, Math.min(Math.floor(input.targetIndex), targetBase.length))
+    const nextTargetList = [...targetBase]
+    nextTargetList.splice(clampedIndex, 0, input.pageId)
+
+    const updated: Array<{ id: string; sectionId: string; sortOrder: number }> = []
+
+    if (sourceSectionId !== input.targetSectionId) {
+      sourceList.forEach((id, idx) => {
+        updatePageOrderAndSection(id, sourceSectionId, idx, now)
+        updated.push({ id, sectionId: sourceSectionId, sortOrder: idx })
+      })
+    }
+
+    nextTargetList.forEach((id, idx) => {
+      updatePageOrderAndSection(id, input.targetSectionId, idx, now)
+      updated.push({ id, sectionId: input.targetSectionId, sortOrder: idx })
+    })
+
+    return { pages: updated }
   })
 }
 

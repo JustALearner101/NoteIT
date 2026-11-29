@@ -121,3 +121,14 @@ export function deletePageById(id: string): void {
 export function updatePageVersionCount(id: string, versionCount: number): void {
   getDb().prepare('UPDATE pages SET version_count = ? WHERE id = ?').run(versionCount, id)
 }
+
+export function updatePageOrderAndSection(
+  id: string,
+  sectionId: string,
+  sortOrder: number,
+  updatedAt: number
+): void {
+  getDb()
+    .prepare('UPDATE pages SET section_id = ?, sort_order = ?, updated_at = ? WHERE id = ?')
+    .run(sectionId, sortOrder, updatedAt, id)
+}

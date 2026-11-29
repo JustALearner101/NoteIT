@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
   Check,
-  Clock,
   Download,
   FileText,
   FolderGit2,
@@ -10,22 +9,37 @@ import {
   GraduationCap,
   History,
   LayoutGrid,
+  ListTree,
   Loader2,
+  MoreHorizontal,
+  PanelRight,
   Pencil,
-  Plus,
   RotateCcw,
-  Sparkles,
+  Send,
   Star,
-  Tag,
-  Terminal as TerminalIcon,
   Trash2,
-  X,
-  Zap
+  X
 } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
-import { useTerminalStore } from '@renderer/stores/useTerminalStore'
 import { MARKER_META } from '@renderer/lib/marker-colors'
-import { Badge, Button, SegmentedControl, cn } from '@renderer/components/ui'
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  EntityIcon,
+  IconPickerPopover,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  SegmentedControl,
+  cn
+} from '@renderer/components/ui'
+import { extractDocumentOutline } from '@renderer/lib/document-outline'
 import { formatRelativeTime } from '@shared/date'
 import { diffBlockSets } from '@shared/version-diff'
 import type { BlockDiff } from '@shared/version-diff'
@@ -49,7 +63,6 @@ function errorMessage(error: unknown): string {
   return error.message.split('Error: ').pop() || error.message
 }
 
-/** Potongan 80 karakter pertama supaya daftar diff tetap terbaca. */
 function previewText(block: DocumentBlock | undefined): string {
   if (!block) return ''
   const text =
@@ -98,9 +111,23 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
     openPageInTab,
     startLearnFromSource,
     showToast
-  } = useWorkspaceStore()
-
-  const toggleTerminalDrawer = useTerminalStore((s) => s.toggleDrawer)
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      notebooks: s.notebooks,
+      activeNotebookId: s.activeNotebookId,
+      sections: s.sections,
+      rightSplitMode: s.rightSplitMode,
+      setRightSplitMode: s.setRightSplitMode,
+      toggleAiStudioSplitPane: s.toggleAiStudioSplitPane,
+      missionBriefingPageId: s.missionBriefingPageId,
+      openMissionBriefing: s.openMissionBriefing,
+      updatePage: s.updatePage,
+      switchPageMode: s.switchPageMode,
+      openPageInTab: s.openPageInTab,
+      startLearnFromSource: s.startLearnFromSource,
+      showToast: s.showToast
+    }))
+  )
 
   const currentNotebook = notebooks.find((nb) => nb.id === activeNotebookId) || notebooks[0]
   const currentSection = sections.find((s) => s.id === page.sectionId)
@@ -112,9 +139,23 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
   const [versions, setVersions] = useState<PageVersionSummary[]>([])
   const [versionsLoading, setVersionsLoading] = useState(false)
   const [activeDrawer, setActiveDrawer] = useState<'backlinks' | 'versions' | null>(null)
-  const [newTagInput, setNewTagInput] = useState('')
-  const [isAddingTag, setIsAddingTag] = useState(false)
+  const [outlineOpen, setOutlineOpen] = useState(false)
   const [snapshotLabel, setSnapshotLabel] = useState('')
+  const outlineEntries = useMemo(
+    () => (page.mode === 'block' ? extractDocumentOutline(page.blocks) : []),
+    [page.mode, page.blocks]
+  )
+
+  const scrollToHeading = (blockId: string): void => {
+    setOutlineOpen(false)
+    if (typeof document === 'undefined') return
+    const target = document.querySelector(`[data-block-id="${CSS.escape(blockId)}"]`)
+    if (!target) return
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' })
+  }
   const [pendingRestoreId, setPendingRestoreId] = useState<string | null>(null)
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -138,7 +179,6 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
     return items
   }
 
-  // Fetch saat halaman berganti dan saat drawer dibuka — bukan tiap save.
   useEffect(() => {
     let mounted = true
     setVersionsLoading(true)
@@ -172,7 +212,6 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
     []
   )
 
-  /** Satu timer untuk restore/hapus: hanya satu tombol yang bisa dalam mode konfirmasi. */
   const armConfirm = (kind: 'restore' | 'delete', versionId: string): void => {
     if (confirmTimer.current) clearTimeout(confirmTimer.current)
     setPendingRestoreId(kind === 'restore' ? versionId : null)
@@ -200,7 +239,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
       )
       await refreshVersions()
       setSnapshotLabel('')
-      showToast(`${created.label} saved to SQLite`)
+      showToast(`${created.label} saved`)
     } catch (error) {
       showToast(errorMessage(error))
     }
@@ -212,7 +251,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
       await useWorkspaceStore.getState().loadWorkspace()
       await refreshVersions()
       setDiffView(null)
-      showToast(`Restored to v${ver.versionNumber} — ${ver.label}`)
+      showToast(`Restored to v${ver.versionNumber}: ${ver.label}`)
     } catch (error) {
       showToast(errorMessage(error))
     }
@@ -297,27 +336,6 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
     }
   }
 
-  const handleAddTag = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    const clean = newTagInput.trim().toLowerCase().replace(/^#/, '')
-    if (!clean) return
-    if (!page.tags.includes(clean)) {
-      await updatePage({ id: page.id, tags: [...page.tags, clean] })
-    }
-    setNewTagInput('')
-    setIsAddingTag(false)
-  }
-
-  const handleRemoveTag = async (tagToRemove: string): Promise<void> => {
-    await updatePage({
-      id: page.id,
-      tags: page.tags.filter((t) => t !== tagToRemove)
-    })
-  }
-
-  // Satu sumber ekspor: main process (export.service.ts) yang paham blok
-  // graphviz/database/canvas. Builder lokal dulu menghasilkan file berbeda
-  // dari CommandPalette — jangan dihidupkan lagi di renderer.
   const handleExportMarkdown = async (): Promise<void> => {
     const result = await window.noteitAPI.exportMarkdown({ scope: 'page', pageId: page.id })
     showToast(
@@ -329,68 +347,154 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
 
   return (
     <div className="bg-canvas-primary border-b border-border-hairline shrink-0 select-none">
-      {/* Top Breadcrumb & Context Bar (Calm Sentence-Case Rhythm matching Image 3) */}
-      <div className="h-[36px] px-5 border-b border-border-subtle flex items-center justify-between text-xs">
+      {/* Compact Single-Row Page Action Bar */}
+      <div className="h-[38px] px-4 flex items-center justify-between gap-3 text-xs">
+        {/* Left: Breadcrumb + Indexed Spec Stamp (+ Inline Canvas Title when in canvas mode) */}
         <div className="flex items-center gap-1.5 min-w-0 text-ink-secondary">
-          <span className={cn('w-2 h-2 rounded-[3px] shrink-0', marker.dotBg)} />
-          <span className="truncate">{notebook?.name}</span>
-          <span className="text-ink-muted">/</span>
-          <span className="truncate font-medium text-ink-primary">{section?.name}</span>
-          <span className="text-ink-muted">/</span>
-          <Badge tone={section?.color || 'cobalt'} className="font-mono text-[10.5px]">
+          <span aria-hidden="true" className={cn('w-2 h-2 rounded-[3px] shrink-0', marker.dotBg)} />
+          <span className="truncate hidden xl:inline">{notebook?.name}</span>
+          <span className="text-ink-muted hidden xl:inline" aria-hidden="true">
+            /
+          </span>
+          <span className="truncate font-medium text-ink-primary max-w-[140px]">
+            {section?.name}
+          </span>
+          <span className="text-ink-muted" aria-hidden="true">
+            /
+          </span>
+          <Badge tone={section?.color || 'cobalt'} className="font-mono text-[10px] tabular-nums">
             {page.code}
           </Badge>
+
+          {page.mode === 'canvas' && (
+            <div className="flex items-center gap-1.5 ml-1.5 pl-2 border-l border-border-hairline min-w-0">
+              <IconPickerPopover
+                value={page.icon}
+                kind="page"
+                page={page}
+                onChange={(nextIcon) => void updatePage({ id: page.id, icon: nextIcon })}
+                iconSize={14}
+                triggerClassName="h-6 w-6"
+                ariaLabel="Change canvas icon"
+              />
+              <input
+                type="text"
+                aria-label="Page title"
+                value={page.title}
+                onChange={(e) => updatePage({ id: page.id, title: e.target.value })}
+                placeholder="Canvas title…"
+                className="bg-transparent font-display font-semibold text-[13px] text-ink-primary placeholder:text-ink-muted min-w-[110px] max-w-[260px] px-1 py-0.5 rounded-[5px] border border-transparent hover:border-border-hairline focus:border-accent-cobalt"
+              />
+            </div>
+          )}
         </div>
 
-        {/* Utility Metadata Controls: AI Split, Learn, Backlinks, Snapshots, Favorite, Export */}
+        {/* Right: Mode Switcher + Calm Monochrome Utilities + Overflow Menu + One Primary CTA */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <SegmentedControl
+            size="xs"
+            ariaLabel="Page editor mode"
+            value={page.mode}
+            onChange={(mode) => void switchPageMode(page.id, mode)}
+            options={[
+              { value: 'block', label: 'Doc', icon: <FileText size={11.5} /> },
+              { value: 'canvas', label: 'Canvas', icon: <LayoutGrid size={11.5} /> }
+            ]}
+          />
+
           <button
             type="button"
             onClick={() => toggleAiStudioSplitPane()}
             aria-pressed={rightSplitMode === 'ai-studio'}
-            title="Toggle AI Studio side-by-side split pane (Ctrl+Alt+C)"
+            title="Toggle AI Studio split pane (Ctrl+Alt+C)"
             className={cn(
-              'h-6 px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1 transition-colors',
+              'h-[26px] px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1.5 transition-colors',
               rightSplitMode === 'ai-studio'
-                ? 'bg-[var(--pill-violet-bg)] border-[var(--pill-violet-border)] text-[var(--pill-violet-text)]'
-                : 'bg-surface-elevated/80 hover:bg-surface-hover border-border-hairline text-[var(--marker-violet)]'
+                ? 'bg-[var(--pill-cobalt-bg)] border-[var(--pill-cobalt-border)] text-[var(--pill-cobalt-text)]'
+                : 'bg-transparent hover:bg-surface-hover border-transparent hover:border-border-hairline text-ink-secondary hover:text-ink-primary'
             )}
           >
-            <Sparkles size={11.5} aria-hidden="true" />
-            <span>AI Split</span>
+            <PanelRight size={12.5} aria-hidden="true" />
+            <span className="hidden lg:inline">AI Split</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              startLearnFromSource({
-                title: page.title,
-                goal: `Understand and practice the concepts in "${page.title}"`,
-                sourceType: 'page',
-                pageId: page.id
-              })
-            }
-            title="Start a Learn Workbench session from this page (opens side-by-side)"
-            className="h-6 px-2 rounded-[6px] border bg-surface-elevated/80 hover:bg-surface-hover border-border-hairline text-[11.5px] font-medium text-accent-teal flex items-center gap-1 transition-colors"
-          >
-            <GraduationCap size={11.5} aria-hidden="true" />
-            <span>Learn</span>
-          </button>
+          {page.mode === 'block' && (
+            <Popover open={outlineOpen} onOpenChange={setOutlineOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  title="Document outline"
+                  aria-label="Document outline"
+                  className={cn(
+                    'h-[26px] px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1 transition-colors',
+                    outlineOpen
+                      ? 'bg-[var(--pill-cobalt-bg)] border-[var(--pill-cobalt-border)] text-[var(--pill-cobalt-text)]'
+                      : 'bg-transparent hover:bg-surface-hover border-transparent hover:border-border-hairline text-ink-secondary hover:text-ink-primary'
+                  )}
+                >
+                  <ListTree size={12.5} aria-hidden="true" />
+                  {outlineEntries.length > 0 && (
+                    <span className="font-mono text-[10.5px] tabular-nums">
+                      {outlineEntries.length}
+                    </span>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                sideOffset={6}
+                className="w-[260px] p-2 max-h-[340px] overflow-y-auto overscroll-contain"
+              >
+                <div className="px-2 py-1 text-[11px] font-medium text-ink-muted border-b border-border-subtle mb-1 flex items-center justify-between">
+                  <span>Document outline</span>
+                  <span className="font-mono text-[10px] tabular-nums">{outlineEntries.length}</span>
+                </div>
+                {outlineEntries.length === 0 ? (
+                  <p className="px-2 py-3 text-xs text-ink-muted">
+                    Add Heading 1–3 blocks to build an outline for this page.
+                  </p>
+                ) : (
+                  <nav aria-label="Document outline">
+                    <ul className="space-y-0.5">
+                      {outlineEntries.map((entry) => (
+                        <li key={entry.blockId}>
+                          <button
+                            type="button"
+                            onClick={() => scrollToHeading(entry.blockId)}
+                            className={cn(
+                              'w-full text-left py-1.5 pr-2 rounded-[6px] text-xs text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors truncate block',
+                              entry.level === 1 && 'pl-2 font-medium text-ink-primary',
+                              entry.level === 2 && 'pl-5',
+                              entry.level === 3 && 'pl-8 text-[11.5px]'
+                            )}
+                          >
+                            {entry.text}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
+              </PopoverContent>
+            </Popover>
+          )}
 
           <button
             type="button"
             aria-expanded={activeDrawer === 'backlinks'}
             aria-controls="spec-backlinks-drawer"
             onClick={() => setActiveDrawer(activeDrawer === 'backlinks' ? null : 'backlinks')}
+            title="Inspect bi-directional backlinks"
+            aria-label={`${backlinks.length} backlinks`}
             className={cn(
-              'h-6 px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1.5 transition-colors',
+              'h-[26px] px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1 transition-colors',
               activeDrawer === 'backlinks'
                 ? 'bg-[var(--pill-cobalt-bg)] border-[var(--pill-cobalt-border)] text-[var(--pill-cobalt-text)]'
-                : 'bg-surface-elevated/80 hover:bg-surface-hover border-border-hairline text-ink-secondary hover:text-ink-primary'
+                : 'bg-transparent hover:bg-surface-hover border-transparent hover:border-border-hairline text-ink-secondary hover:text-ink-primary'
             )}
           >
-            <ArrowLeftRight size={11.5} aria-hidden="true" />
-            <span className="tabular-nums">{backlinks.length} Backlinks</span>
+            <ArrowLeftRight size={12} aria-hidden="true" />
+            <span className="font-mono text-[11px] tabular-nums">{backlinks.length}</span>
           </button>
 
           <button
@@ -398,15 +502,19 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
             aria-expanded={activeDrawer === 'versions'}
             aria-controls="spec-versions-drawer"
             onClick={() => setActiveDrawer(activeDrawer === 'versions' ? null : 'versions')}
+            title="Snapshot version history"
+            aria-label={`Version history (v${versions.length || page.versionCount})`}
             className={cn(
-              'h-6 px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1.5 transition-colors',
+              'h-[26px] px-2 rounded-[6px] border text-[11.5px] font-medium flex items-center gap-1 transition-colors',
               activeDrawer === 'versions'
-                ? 'bg-[var(--pill-amber-bg)] border-[var(--pill-amber-border)] text-[var(--pill-amber-text)]'
-                : 'bg-surface-elevated/80 hover:bg-surface-hover border-border-hairline text-ink-secondary hover:text-ink-primary'
+                ? 'bg-[var(--pill-cobalt-bg)] border-[var(--pill-cobalt-border)] text-[var(--pill-cobalt-text)]'
+                : 'bg-transparent hover:bg-surface-hover border-transparent hover:border-border-hairline text-ink-secondary hover:text-ink-primary'
             )}
           >
-            <History size={11.5} aria-hidden="true" />
-            <span className="tabular-nums">v{versions.length || page.versionCount}</span>
+            <History size={12} aria-hidden="true" />
+            <span className="font-mono text-[11px] tabular-nums">
+              v{versions.length || page.versionCount}
+            </span>
           </button>
 
           <button
@@ -416,160 +524,90 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
             aria-label={page.isFavorite ? 'Remove from favorites' : 'Pin to favorites'}
             aria-pressed={page.isFavorite}
             className={cn(
-              'h-6 w-6 rounded-[6px] border flex items-center justify-center transition-colors',
+              'h-[26px] w-[26px] rounded-[6px] border flex items-center justify-center transition-colors',
               page.isFavorite
                 ? 'bg-[var(--pill-amber-bg)] border-[var(--pill-amber-border)] text-accent-amber'
-                : 'bg-surface-elevated/80 hover:bg-surface-hover border-border-hairline text-ink-muted hover:text-ink-primary'
+                : 'bg-transparent hover:bg-surface-hover border-transparent hover:border-border-hairline text-ink-secondary hover:text-ink-primary'
             )}
           >
-            <Star size={11.5} fill={page.isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Star size={12.5} fill={page.isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={handleExportMarkdown}
-            title="Export to Markdown (.md)"
-            className="h-6 px-2 rounded-[6px] bg-surface-elevated/80 hover:bg-surface-hover border border-border-hairline text-[11.5px] font-medium text-ink-secondary hover:text-ink-primary flex items-center gap-1 transition-colors"
-          >
-            <Download size={11.5} aria-hidden="true" />
-            <span>Export</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Title Bar + Recessed Doc|Canvas Switcher + Primary Periwinkle CTA */}
-      <div className="px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex-1 min-w-[260px]">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[22px] leading-none" aria-hidden="true">{page.icon}</span>
-            <input
-              type="text"
-              aria-label="Page title"
-              value={page.title}
-              onChange={(e) => updatePage({ id: page.id, title: e.target.value })}
-              placeholder="Specification title..."
-              className="w-full bg-transparent font-display font-bold text-[22px] tracking-[-0.02em] text-ink-primary placeholder:text-ink-muted focus:outline-none border-b border-transparent focus:border-accent-cobalt"
-            />
-          </div>
-
-          {/* Tags & Timestamp Metadata Row */}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-            <Tag size={11.5} className="text-ink-muted mr-0.5" aria-hidden="true" />
-            {page.tags.map((t) => (
-              <span
-                key={t}
-                className="px-2 py-[2px] rounded-[6px] bg-surface-elevated border border-border-hairline text-ink-secondary inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <span>#{t}</span>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveTag(t)}
-                  aria-label={`Remove tag ${t}`}
-                  className="hover:text-accent-rose text-ink-muted ml-0.5"
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-
-            {isAddingTag ? (
-              <form onSubmit={handleAddTag} className="inline-flex items-center">
-                <input
-                  type="text"
-                  aria-label="New tag name"
-                  value={newTagInput}
-                  onChange={(e) => setNewTagInput(e.target.value)}
-                  onBlur={() => setIsAddingTag(false)}
-                  placeholder="new-tag..."
-                  autoFocus
-                  className="w-24 px-2 py-[2px] rounded-[6px] bg-surface-elevated border border-accent-cobalt text-[11.5px] text-ink-primary focus:outline-none"
-                />
-              </form>
-            ) : (
+          {/* Overflow Menu: Secondary Page Actions (Learn, Repo Tree, Export) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                onClick={() => setIsAddingTag(true)}
-                className="px-2 py-[2px] rounded-[6px] border border-dashed border-border-hairline text-ink-muted hover:text-ink-primary hover:border-border-strong inline-flex items-center gap-0.5 transition-colors"
+                title="More page actions"
+                aria-label="More page actions"
+                className="h-[26px] w-[26px] rounded-[6px] border border-transparent hover:border-border-hairline hover:bg-surface-hover text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors data-[state=open]:bg-surface-hover data-[state=open]:text-ink-primary"
               >
-                <Plus size={10.5} aria-hidden="true" /> Add tag
+                <MoreHorizontal size={14} aria-hidden="true" />
               </button>
-            )}
-
-            <span className="text-ink-muted mx-1">·</span>
-            <span className="text-ink-muted inline-flex items-center gap-1 tabular-nums">
-              <Clock size={11.5} aria-hidden="true" />
-              Updated{' '}
-              {new Date(page.updatedAt).toLocaleTimeString('en-US', {
-                hour: '2-digit',
-                minute: '2-digit'
-              })}
-            </span>
-          </div>
-        </div>
-
-        {/* Right Controls: Recessed Mode Switcher + Utility Actions + Single Primary Periwinkle CTA */}
-        <div className="flex items-center gap-2 shrink-0">
-          <SegmentedControl
-            ariaLabel="Page editor mode"
-            value={page.mode}
-            onChange={(mode) => void switchPageMode(page.id, mode)}
-            options={[
-              { value: 'block', label: 'Doc', icon: <FileText size={12.5} /> },
-              { value: 'canvas', label: 'Canvas', icon: <LayoutGrid size={12.5} /> }
-            ]}
-          />
-
-          <Button
-            variant={rightSplitMode === 'repo-explorer' ? 'subtle' : 'secondary'}
-            size="md"
-            aria-pressed={rightSplitMode === 'repo-explorer'}
-            onClick={() =>
-              setRightSplitMode(rightSplitMode === 'repo-explorer' ? 'page' : 'repo-explorer')
-            }
-            title={
-              currentRepoPath
-                ? `Repository: ${currentRepoPath} (Click to toggle file tree)`
-                : 'Connect a git repository folder to this notebook'
-            }
-          >
-            <FolderGit2
-              size={13}
-              aria-hidden="true"
-              className={currentRepoPath ? 'text-accent-cobalt' : 'text-ink-muted'}
-            />
-            <span className="truncate max-w-[120px]">{repoBasename || 'Bind repo'}</span>
-          </Button>
-
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => toggleTerminalDrawer()}
-            title="Toggle ADE Terminal Drawer (Ctrl+`)"
-          >
-            <TerminalIcon size={13} className="text-ink-secondary" aria-hidden="true" />
-            <span>Terminal</span>
-          </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={6} className="w-52">
+              <DropdownMenuItem
+                onSelect={() =>
+                  startLearnFromSource({
+                    title: page.title,
+                    goal: `Understand and practice the concepts in "${page.title}"`,
+                    sourceType: 'page',
+                    pageId: page.id
+                  })
+                }
+              >
+                <span className="flex items-center gap-2">
+                  <GraduationCap size={13} className="text-ink-muted" aria-hidden="true" />
+                  <span>Study in Active Learn</span>
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() =>
+                  setRightSplitMode(rightSplitMode === 'repo-explorer' ? 'page' : 'repo-explorer')
+                }
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <FolderGit2
+                    size={13}
+                    className={currentRepoPath ? 'text-accent-cobalt shrink-0' : 'text-ink-muted shrink-0'}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">
+                    {repoBasename ? `Repo: ${repoBasename}` : 'Bind git repository'}
+                  </span>
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => void handleExportMarkdown()}>
+                <span className="flex items-center gap-2">
+                  <Download size={13} className="text-ink-muted" aria-hidden="true" />
+                  <span>Export Markdown (.md)</span>
+                </span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <Button
             variant="primary"
-            size="md"
+            size="xs"
             aria-expanded={isMissionDrawerOpen}
             onClick={() => openMissionBriefing(page.id)}
-            title="Compile spec & open Mission Briefing (Ctrl+Shift+D)"
+            title="Compile spec and open Mission Briefing (Ctrl+Shift+D)"
+            className="h-[26px] px-2.5 ml-0.5"
           >
-            <Zap size={13} aria-hidden="true" />
+            <Send size={11.5} aria-hidden="true" />
             <span>Dispatch Spec</span>
           </Button>
         </div>
       </div>
 
-      {/* Expandable Drawer: Bi-directional Backlinks or Local Version Snapshots */}
+      {/* Expandable Drawer: Bi-directional Backlinks */}
       {activeDrawer === 'backlinks' && (
         <div
           id="spec-backlinks-drawer"
           role="region"
           aria-label={`Backlinks to ${page.code}`}
-          className="px-6 py-3.5 bg-surface-chrome/70 border-t border-border-hairline animate-popover-enter"
+          className="px-5 py-3.5 bg-surface-chrome/70 border-t border-border-hairline animate-popover-enter"
         >
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-semibold text-ink-primary flex items-center gap-2">
@@ -580,7 +618,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
               type="button"
               onClick={() => setActiveDrawer(null)}
               aria-label="Close backlinks drawer"
-              className="p-1 rounded-[6px] hover:bg-surface-hover text-ink-muted hover:text-ink-primary"
+              className="p-1 rounded-[6px] hover:bg-surface-hover text-ink-muted hover:text-ink-primary transition-colors"
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -599,12 +637,12 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                   key={bl.sourcePageId}
                   type="button"
                   onClick={() => openPageInTab(bl.sourcePageId)}
-                  className="w-full text-left p-3 rounded-[10px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline cursor-pointer transition-colors"
+                  className="w-full text-left p-3 rounded-[10px] bg-surface-elevated hover:bg-surface-hover border border-border-hairline transition-colors"
                 >
-                  <span className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-medium text-ink-primary flex items-center gap-1.5">
-                      <span>{bl.sourcePageIcon}</span>
-                      <span>{bl.sourcePageTitle}</span>
+                  <span className="flex items-center justify-between mb-1 gap-2">
+                    <span className="text-xs font-medium text-ink-primary flex items-center gap-1.5 min-w-0">
+                      <EntityIcon icon={bl.sourcePageIcon} kind="page" size={12.5} className="text-ink-muted" />
+                      <span className="truncate">{bl.sourcePageTitle}</span>
                     </span>
                     <Badge tone="cobalt" className="font-mono text-[10px]">
                       {bl.sourcePageCode}
@@ -620,23 +658,24 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
         </div>
       )}
 
+      {/* Expandable Drawer: Snapshot History */}
       {activeDrawer === 'versions' && (
         <div
           id="spec-versions-drawer"
           role="region"
-          aria-label="Local snapshot history"
-          className="px-6 py-3.5 bg-surface-chrome/70 border-t border-border-hairline animate-popover-enter"
+          aria-label="Snapshot history"
+          className="px-5 py-3.5 bg-surface-chrome/70 border-t border-border-hairline animate-popover-enter"
         >
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-semibold text-ink-primary flex items-center gap-2">
               <History size={13} className="text-accent-amber" aria-hidden="true" />
-              <span>Local snapshot history</span>
+              <span>Snapshot history</span>
             </span>
             <button
               type="button"
               onClick={() => setActiveDrawer(null)}
               aria-label="Close snapshot history drawer"
-              className="p-1 rounded-[6px] hover:bg-surface-hover text-ink-muted hover:text-ink-primary"
+              className="p-1 rounded-[6px] hover:bg-surface-hover text-ink-muted hover:text-ink-primary transition-colors"
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -648,7 +687,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
               aria-label="Snapshot label"
               value={snapshotLabel}
               onChange={(e) => setSnapshotLabel(e.target.value)}
-              placeholder="Snapshot label (e.g. Before order schema refactor)..."
+              placeholder="Snapshot label (e.g. Before order schema refactor)…"
               className="flex-1 h-8 px-3 rounded-[7px] bg-surface-elevated border border-border-hairline text-xs text-ink-primary placeholder:text-ink-muted focus:border-accent-cobalt"
             />
             <Button type="submit" variant="primary" size="md">
@@ -659,8 +698,8 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
           <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
             {versionsLoading && versions.length === 0 ? (
               <div className="flex items-center gap-2 py-3 text-xs text-ink-muted">
-                <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-                <span>Loading snapshot history...</span>
+                <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                <span>Loading snapshot history…</span>
               </div>
             ) : versions.length === 0 ? (
               <p className="py-2 text-xs text-ink-secondary">
@@ -700,7 +739,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                           type="submit"
                           title="Save label"
                           aria-label="Save snapshot label"
-                          className="p-1 text-accent-cobalt hover:text-ink-primary"
+                          className="p-1 text-accent-cobalt hover:text-ink-primary transition-colors"
                         >
                           <Check size={12} aria-hidden="true" />
                         </button>
@@ -709,11 +748,11 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                       <button
                         type="button"
                         onClick={() => startRename(ver)}
-                        title="Click to rename label"
-                        className="flex items-center gap-1.5 min-w-0 font-medium text-ink-primary hover:text-accent-cobalt"
+                        title="Rename snapshot label"
+                        className="flex items-center gap-1.5 min-w-0 font-medium text-ink-primary hover:text-accent-cobalt transition-colors"
                       >
                         <span className="truncate max-w-[220px]">{ver.label}</span>
-                        <Pencil size={10.5} className="opacity-40 shrink-0" aria-hidden="true" />
+                        <Pencil size={10.5} className="opacity-45 shrink-0" aria-hidden="true" />
                       </button>
                     )}
 
@@ -722,7 +761,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                     {ver.tags === null && (
                       <Badge
                         tone="neutral"
-                        title="Legacy snapshot: created before tags were saved, so page tags will not be restored"
+                        title="Created before tags were stored with snapshots"
                       >
                         no tags
                       </Badge>
@@ -743,7 +782,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                       onClick={() => handleRestoreClick(ver)}
                     >
                       <RotateCcw size={11} aria-hidden="true" />
-                      <span>{pendingRestoreId === ver.id ? 'Sure? Click again' : 'Restore'}</span>
+                      <span>{pendingRestoreId === ver.id ? 'Confirm restore' : 'Restore'}</span>
                     </Button>
 
                     <Button
@@ -758,7 +797,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                       }
                     >
                       <Trash2 size={11} aria-hidden="true" />
-                      {pendingDeleteId === ver.id && <span>Confirm?</span>}
+                      {pendingDeleteId === ver.id && <span>Confirm</span>}
                     </Button>
                   </div>
                 </div>
@@ -766,7 +805,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
             )}
           </div>
 
-          {/* Inline diff panel */}
+          {/* Inline Diff Panel */}
           <div className="mt-3 pt-3 border-t border-border-subtle">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <GitCompare size={13} className="text-accent-amber" aria-hidden="true" />
@@ -777,14 +816,16 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                 onChange={(e) => setDiffBase(e.target.value)}
                 className="h-7 px-2 rounded-[6px] bg-surface-elevated border border-border-hairline text-xs text-ink-primary max-w-[220px]"
               >
-                <option value="">Select version...</option>
+                <option value="">Select version…</option>
                 {versions.map((ver) => (
                   <option key={ver.id} value={ver.id}>
-                    v{ver.versionNumber} — {ver.label}
+                    v{ver.versionNumber} · {ver.label}
                   </option>
                 ))}
               </select>
-              <span className="text-ink-muted">→</span>
+              <span className="text-ink-muted" aria-hidden="true">
+                to
+              </span>
               <select
                 aria-label="Target version"
                 value={diffTarget}
@@ -794,7 +835,7 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                 <option value="current">Current state</option>
                 {versions.map((ver) => (
                   <option key={ver.id} value={ver.id}>
-                    v{ver.versionNumber} — {ver.label}
+                    v{ver.versionNumber} · {ver.label}
                   </option>
                 ))}
               </select>
@@ -804,7 +845,9 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                 onClick={() => void handleCompare()}
                 disabled={diffLoading || versions.length === 0}
               >
-                {diffLoading ? <Loader2 size={11} className="animate-spin" aria-hidden="true" /> : null}
+                {diffLoading ? (
+                  <Loader2 size={11} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                ) : null}
                 <span>Compare</span>
               </Button>
             </div>
@@ -815,7 +858,9 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
                   <Badge tone="teal">+{diffView.diff.added.length} added</Badge>
                   <Badge tone="red">-{diffView.diff.removed.length} removed</Badge>
                   <Badge tone="amber">~{diffView.diff.changed.length} changed</Badge>
-                  <span className="text-ink-muted text-[11px]">{diffView.diff.unchanged} unchanged</span>
+                  <span className="text-ink-muted text-[11px]">
+                    {diffView.diff.unchanged} unchanged
+                  </span>
                   {diffView.diff.titleChanged && <Badge tone="cobalt">Title changed</Badge>}
                 </div>
 

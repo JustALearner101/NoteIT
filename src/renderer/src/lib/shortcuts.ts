@@ -27,6 +27,7 @@ export type ShortcutId =
   | 'shortcut-cheatsheet'
   | 'toggle-settings'
   | 'settings-search'
+  | 'replace-in-document'
   | 'toggle-ai-chat'
   | 'toggle-ai-split'
   | 'toggle-browser'
@@ -107,13 +108,23 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = [
   },
   {
     id: 'settings-search',
-    label: 'Search Inside Settings',
-    description: 'Focus the filter input inside Settings',
+    label: 'Find in Document or Settings',
+    description: 'Open in-document Find bar in the editor, or filter Settings',
     keys: 'Ctrl+F',
     keyTokens: ['Ctrl', 'F'],
     category: 'navigation',
-    scope: 'settings',
+    scope: 'renderer',
     combo: { key: 'f', mod: true, shift: false, alt: false }
+  },
+  {
+    id: 'replace-in-document',
+    label: 'Find & Replace in Document',
+    description: 'Open Find & Replace inside the active document editor',
+    keys: 'Ctrl+H',
+    keyTokens: ['Ctrl', 'H'],
+    category: 'editor',
+    scope: 'workbench',
+    combo: { key: 'h', mod: true, shift: false, alt: false }
   },
   {
     id: 'toggle-ai-chat',

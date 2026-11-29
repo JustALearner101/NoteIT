@@ -1,8 +1,9 @@
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { bootstrapCleanWorkspace, launchIsolatedNoteIT } from './helpers/bootstrap'
 
 test.describe('NoteIT ADE Workflow Suite (Repo Binding, Spec Compiler, Diff Inspector, Mission Control)', () => {
   let tempUserDataDir: string
@@ -35,17 +36,11 @@ test.describe('NoteIT ADE Workflow Suite (Repo Binding, Spec Compiler, Diff Insp
   })
 
   test('binds git repository, compiles spec bundle + .git/info/exclude, opens CodeMirror Diff Inspector, and opens Terminal & Mission Control', async () => {
-    const app = await electron.launch({
-      args: [path.resolve(__dirname, '../out/main/index.js')],
-      env: {
-        ...process.env,
-        NOTEIT_USER_DATA_DIR: tempUserDataDir
-      }
-    })
+    const launched = await launchIsolatedNoteIT(tempUserDataDir)
 
     try {
-      const page = await app.firstWindow()
-      await page.waitForSelector('[role="tablist"][aria-label="Open pages"]', { timeout: 25000 })
+      const { page } = launched
+      await bootstrapCleanWorkspace(page, { pageCount: 1 })
 
       // 1. Bind tempRepoDir to the first notebook and compile spec bundle via NoteItAPI
       const compileRes = await page.evaluate(async (repoDir) => {
@@ -91,7 +86,7 @@ test.describe('NoteIT ADE Workflow Suite (Repo Binding, Spec Compiler, Diff Insp
       await page.keyboard.press('Control+Shift+A')
       await expect(page.getByRole('heading', { name: 'Mission Control' })).toBeVisible()
     } finally {
-      await app.close()
+      await launched.app.close()
     }
   })
 })

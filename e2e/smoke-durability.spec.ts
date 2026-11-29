@@ -1,35 +1,8 @@
-import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-
-async function launchIsolatedElectron(tempUserDataDir: string): Promise<{
-  app: ElectronApplication
-  page: Page
-  consoleErrors: string[]
-}> {
-  const consoleErrors: string[] = []
-  const app = await electron.launch({
-    args: [path.resolve(__dirname, '../out/main/index.js')],
-    env: {
-      ...process.env,
-      NOTEIT_USER_DATA_DIR: tempUserDataDir
-    }
-  })
-
-  const page = await app.firstWindow()
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      consoleErrors.push(msg.text())
-    }
-  })
-  page.on('pageerror', (err) => {
-    consoleErrors.push(err.message)
-  })
-
-  await page.waitForSelector('[role="tablist"][aria-label="Open pages"]', { timeout: 25000 })
-  return { app, page, consoleErrors }
-}
+import { bootstrapCleanWorkspace, launchIsolatedNoteIT } from './helpers/bootstrap'
 
 test.describe('NoteIT Electron Smoke & Durability Suite', () => {
   let tempUserDataDir: string
@@ -47,13 +20,15 @@ test.describe('NoteIT Electron Smoke & Durability Suite', () => {
   })
 
   test('boots cleanly with zero CSP/console errors, creates SQLite WAL, persists tab order & split ratio across restart, and imports assets', async () => {
-    const first = await launchIsolatedElectron(tempUserDataDir)
+    const first = await launchIsolatedNoteIT(tempUserDataDir)
     try {
       // 1. Verify SQLite WAL database created in isolated userData
       const dbFile = path.join(tempUserDataDir, 'workspace', 'noteit-v2.db')
       expect(fs.existsSync(dbFile)).toBe(true)
 
-      // 2. Verify tabs exist and switch tabs
+      // 2. Bootstrap clean workspace with 2 pages and switch tabs
+      await bootstrapCleanWorkspace(first.page, { pageCount: 2 })
+
       const tabs = first.page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]')
       const tabCount = await tabs.count()
       expect(tabCount).toBeGreaterThanOrEqual(2)
@@ -103,7 +78,7 @@ test.describe('NoteIT Electron Smoke & Durability Suite', () => {
     const backupsDir = path.join(tempUserDataDir, 'workspace', 'backups')
     expect(fs.existsSync(backupsDir)).toBe(true)
 
-    const second = await launchIsolatedElectron(tempUserDataDir)
+    const second = await launchIsolatedNoteIT(tempUserDataDir)
     try {
       const restoredState = await second.page.evaluate(() => window.noteitAPI.getUiState())
       expect(restoredState?.splitRatio).toBe(0.64)

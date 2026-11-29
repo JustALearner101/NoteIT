@@ -191,6 +191,20 @@ export interface UpdatePageInput {
   isPinned?: boolean
 }
 
+export interface ReorderPagesInput {
+  pageId: string
+  targetSectionId: string
+  targetIndex: number
+}
+
+export interface ReorderPagesResult {
+  pages: Array<{
+    id: string
+    sectionId: string
+    sortOrder: number
+  }>
+}
+
 export interface AssetImportResult {
   assets: AssetRecord[]
   rejected: { name: string; reason: string }[]
@@ -226,6 +240,7 @@ export interface NoteItAPI {
   createSection(input: { notebookId: string; name: string; color: MarkerColor }): Promise<Section>
   createPage(input: CreatePageInput): Promise<Page>
   updatePage(input: UpdatePageInput): Promise<Page>
+  reorderPages(input: ReorderPagesInput): Promise<ReorderPagesResult>
   deletePage(pageId: string): Promise<{ ok: boolean }>
 
   // Backlinks & Version History (Snapshots)
