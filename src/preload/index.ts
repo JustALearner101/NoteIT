@@ -289,7 +289,14 @@ const noteitAPI: NoteItAPI = {
     listRules: (projectId) => ipcRenderer.invoke('migration:listRules', projectId),
     saveRule: (projectId, rule) => ipcRenderer.invoke('migration:saveRule', { projectId, rule }),
     deleteRule: (ruleId) => ipcRenderer.invoke('migration:deleteRule', ruleId),
-    runConversion: (input) => ipcRenderer.invoke('migration:runConversion', input)
+    runConversion: (input) => ipcRenderer.invoke('migration:runConversion', input),
+    listTargetUnits: (projectId) => ipcRenderer.invoke('migration:listTargetUnits', projectId),
+    saveReviewedTargetUnit: (input) => ipcRenderer.invoke('migration:saveReviewedTargetUnit', input),
+    acknowledgeWarning: (input) => ipcRenderer.invoke('migration:acknowledgeWarning', input),
+    validateProject: (input) => ipcRenderer.invoke('migration:validateProject', input),
+    getAssessmentReport: (projectId) => ipcRenderer.invoke('migration:getAssessmentReport', projectId),
+    exportDeliverables: (projectId, targetDir) =>
+      ipcRenderer.invoke('migration:exportDeliverables', { projectId, targetDir })
   }
 }
 

@@ -6,7 +6,7 @@ import { closeDb, initDatabase } from '../../db/client'
 import { upsertProject } from '../../db/repository/workbench.repository'
 import { saveDatabaseConnection } from '../db-workbench/connection-manager.service'
 import { validateMigrationUnits } from './migration-validator.service'
-import type { ConvertedUnitResult } from './types'
+import type { ConvertedUnitResult } from '../../../shared/migration-studio/types'
 
 describe('Migration Validation Service (PGlite / Live PG Guard)', () => {
   let tempDir: string

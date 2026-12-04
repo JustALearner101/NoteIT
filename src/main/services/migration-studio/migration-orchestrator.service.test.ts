@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -7,9 +7,13 @@ import { listArtifactRows, upsertProject } from '../../db/repository/workbench.r
 import { readArtifactContent } from '../artifact.service'
 import { detectMigrationEngines, runCliMigrationAdapter } from './cli-adapters'
 import {
+  acknowledgeCompatibilityWarning,
+  exportMigrationDeliverables,
   importMigrationSources,
   runMigrationConversion,
-  saveProjectConversionRule
+  saveProjectConversionRule,
+  saveReviewedTargetUnit,
+  validateMigrationProject
 } from './migration-orchestrator.service'
 
 describe('Migration Orchestrator Service & CLI Adapters', () => {
@@ -125,4 +129,53 @@ describe('Migration Orchestrator Service & CLI Adapters', () => {
       expect(cliRun.diagnostic).toBeTruthy()
     }
   })
+
+  it('protects manually reviewed units across re-conversions and exports complete Migration Deliverables Bundle', async () => {
+    writeFileSync(
+      join(srcDir, 'events.sql'),
+      'CREATE TABLE events (id NUMBER(10) PRIMARY KEY, happened_at DATE);'
+    )
+    await importMigrationSources('proj-ora-1', [srcDir])
+    const run1 = await runMigrationConversion({ projectId: 'proj-ora-1', engineId: 'builtin-ts' })
+    const eventsUnit = run1.results[0]!
+
+    // Manually edit the target SQL
+    const edited = saveReviewedTargetUnit({
+      projectId: 'proj-ora-1',
+      objectId: eventsUnit.objectId,
+      editedTargetSql: 'CREATE TABLE events (id BIGINT PRIMARY KEY, happened_at TIMESTAMPTZ);'
+    })
+    expect(edited.targetSql).toContain('TIMESTAMPTZ')
+
+    // Re-running conversion without forceOverwriteManualEdits must preserve manual edit!
+    const run2 = await runMigrationConversion({ projectId: 'proj-ora-1', engineId: 'builtin-ts' })
+    expect(run2.results[0]?.targetSql).toContain('TIMESTAMPTZ')
+
+    // Acknowledge DATE semantic warning and validate on PGlite
+    for (const w of eventsUnit.warnings) {
+      acknowledgeCompatibilityWarning({
+        projectId: 'proj-ora-1',
+        warningId: `${w.objectId}:${w.ruleId}:${w.line}`,
+        acknowledged: true
+      })
+    }
+
+    const validation = await validateMigrationProject({
+      projectId: 'proj-ora-1',
+      targetMode: 'pglite'
+    })
+    expect(validation.passedObjects).toBe(1)
+
+    const outDir = join(tempDir, 'bundle-export')
+    const exported = exportMigrationDeliverables('proj-ora-1', outDir)
+    expect(exported.filesWritten.length).toBeGreaterThanOrEqual(5)
+    expect(existsSync(join(outDir, 'reports', 'assessment-report.md'))).toBe(true)
+    expect(existsSync(join(outDir, 'reports', 'compatibility-findings.json'))).toBe(true)
+    expect(existsSync(join(outDir, 'reports', 'unresolved-objects.md'))).toBe(true)
+    expect(existsSync(join(outDir, 'rules', 'custom-rules.json'))).toBe(true)
+    expect(existsSync(join(outDir, 'noteit-project.json'))).toBe(true)
+    expect(readFileSync(join(outDir, 'reports', 'assessment-report.md'), 'utf8')).toContain(
+      'validated_and_reviewed'
+    )
+  }, 15_000)
 })
