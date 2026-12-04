@@ -9,6 +9,15 @@ import type {
 } from './db-workbench/types'
 import type { GridRowMutation } from './db-workbench/grid-mutations-export'
 import type {
+  CompatibilityFinding,
+  ConversionStatus,
+  MigrationConversionRule,
+  MigrationEngineId,
+  MigrationEngineStatus,
+  MigrationRunSummary,
+  SourceInventoryObject
+} from './migration-studio/types'
+import type {
   AgentSessionRecord,
   AIAttachment,
   AIMessageRecord,
@@ -742,5 +751,35 @@ export interface NoteItAPI {
       sql: string
     }): Promise<SqlSnippetRecord>
     deleteSnippet(id: string): Promise<{ ok: boolean }>
+  }
+
+  migration: {
+    detectEngines(
+      customPaths?: Partial<Record<MigrationEngineId, string>>
+    ): Promise<MigrationEngineStatus[]>
+    importSources(
+      projectId: string,
+      paths: string[]
+    ): Promise<{ importedFiles: number; inventoryCount: number }>
+    extractFromConnection(
+      projectId: string,
+      connectionId: string,
+      schema?: string
+    ): Promise<{ importedObjects: number }>
+    getInventory(projectId: string): Promise<SourceInventoryObject[]>
+    analyzeCompatibility(projectId: string): Promise<{
+      findings: CompatibilityFinding[]
+      summaryByRule: Record<string, number>
+      statusBreakdown: Record<ConversionStatus, number>
+    }>
+    listRules(projectId: string): Promise<MigrationConversionRule[]>
+    saveRule(projectId: string, rule: MigrationConversionRule): Promise<MigrationConversionRule>
+    deleteRule(ruleId: string): Promise<{ ok: boolean }>
+    runConversion(input: {
+      projectId: string
+      engineId: MigrationEngineId
+      objectIds?: string[]
+      executableOverride?: string
+    }): Promise<MigrationRunSummary>
   }
 }
