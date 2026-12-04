@@ -261,7 +261,11 @@ export function deleteAsset(assetId: string): { ok: boolean } {
   return { ok: true }
 }
 
-function extractAssetIdsFromBlocksJson(blocksJson: string | null | undefined, out: Set<string>): void {
+function extractAssetIdsFromBlocksJson(
+  blocksJson: string | null | undefined,
+  out: Set<string>,
+  artifactAssetStmt?: ReturnType<ReturnType<typeof getDb>['prepare']>
+): void {
   if (!blocksJson || blocksJson.length < 4) return
   let blocks: unknown
   try {
@@ -271,24 +275,44 @@ function extractAssetIdsFromBlocksJson(blocksJson: string | null | undefined, ou
   }
   if (!Array.isArray(blocks)) return
   for (const block of blocks) {
-    const assetId = (block as { assetId?: unknown })?.assetId
-    if (typeof assetId === 'string' && assetId.length > 0) out.add(assetId)
+    const candidate = block as { type?: unknown; assetId?: unknown; artifactId?: unknown }
+    if (typeof candidate?.assetId === 'string' && candidate.assetId.length > 0) {
+      out.add(candidate.assetId)
+    }
+    if (
+      candidate?.type === 'artifact' &&
+      typeof candidate.artifactId === 'string' &&
+      candidate.artifactId.length > 0 &&
+      artifactAssetStmt
+    ) {
+      const row = artifactAssetStmt.get(candidate.artifactId) as { asset_id: string | null } | undefined
+      if (row?.asset_id) out.add(row.asset_id)
+    }
   }
 }
 
-/** Semua assetId yang masih dipakai blok di halaman live maupun snapshot page_versions. */
+/** Semua assetId yang masih dipakai blok di halaman live, snapshot page_versions, dan workbench_artifacts. */
 export function collectReferencedAssetIds(): Set<string> {
   const db = getDb()
   const referenced = new Set<string>()
 
+  const artifactAssetStmt = db.prepare('SELECT asset_id FROM workbench_artifacts WHERE id = ?')
+
   const pagesStmt = db.prepare('SELECT blocks_json FROM pages')
   for (const row of pagesStmt.iterate() as Iterable<{ blocks_json: string }>) {
-    extractAssetIdsFromBlocksJson(row.blocks_json, referenced)
+    extractAssetIdsFromBlocksJson(row.blocks_json, referenced, artifactAssetStmt)
   }
 
   const versionsStmt = db.prepare('SELECT blocks_json FROM page_versions')
   for (const row of versionsStmt.iterate() as Iterable<{ blocks_json: string }>) {
-    extractAssetIdsFromBlocksJson(row.blocks_json, referenced)
+    extractAssetIdsFromBlocksJson(row.blocks_json, referenced, artifactAssetStmt)
+  }
+
+  const artifactsStmt = db.prepare(
+    'SELECT asset_id FROM workbench_artifacts WHERE asset_id IS NOT NULL'
+  )
+  for (const row of artifactsStmt.iterate() as Iterable<{ asset_id: string }>) {
+    if (row.asset_id) referenced.add(row.asset_id)
   }
 
   return referenced
