@@ -308,7 +308,27 @@ const noteitAPI: NoteItAPI = {
     deleteEnvironment: (envId) => ipcRenderer.invoke('apiWorkbench:deleteEnvironment', envId),
     syncLinkedFolder: (projectId) => ipcRenderer.invoke('apiWorkbench:syncLinkedFolder', projectId),
     exchangeOAuth2ClientCredentials: (input) =>
-      ipcRenderer.invoke('apiWorkbench:exchangeOAuth2ClientCredentials', input)
+      ipcRenderer.invoke('apiWorkbench:exchangeOAuth2ClientCredentials', input),
+    startMockServer: (config) => ipcRenderer.invoke('apiWorkbench:startMockServer', config),
+    stopMockServer: (serverId) => ipcRenderer.invoke('apiWorkbench:stopMockServer', serverId),
+    listMockServers: () => ipcRenderer.invoke('apiWorkbench:listMockServers'),
+    onMockRequestLogged: (cb) => {
+      const listener = (_e: unknown, entry: Parameters<typeof cb>[0]) => cb(entry)
+      ipcRenderer.on('apiWorkbench:mockRequestLogged', listener)
+      return () => ipcRenderer.removeListener('apiWorkbench:mockRequestLogged', listener)
+    },
+    openWebSocket: (input) => ipcRenderer.invoke('apiWorkbench:openWebSocket', input),
+    sendWebSocketFrame: (sessionId, payload) =>
+      ipcRenderer.invoke('apiWorkbench:sendWebSocketFrame', { sessionId, payload }),
+    closeWebSocket: (sessionId) => ipcRenderer.invoke('apiWorkbench:closeWebSocket', sessionId),
+    startSseStream: (input) => ipcRenderer.invoke('apiWorkbench:startSseStream', input),
+    stopSseStream: (sessionId) => ipcRenderer.invoke('apiWorkbench:stopSseStream', sessionId),
+    onRealtimeFrame: (cb) => {
+      const listener = (_e: unknown, frame: Parameters<typeof cb>[0]) => cb(frame)
+      ipcRenderer.on('apiWorkbench:realtimeFrame', listener)
+      return () => ipcRenderer.removeListener('apiWorkbench:realtimeFrame', listener)
+    },
+    runTestCollection: (input) => ipcRenderer.invoke('apiWorkbench:runTestCollection', input)
   }
 }
 

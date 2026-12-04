@@ -57,6 +57,21 @@ import {
   syncCollectionWithLinkedFolder
 } from '../services/api-workbench/api-http.service'
 import { exchangeOAuth2ClientCredentials } from '../services/api-workbench/oauth2-helper.service'
+import type { MockRouteDefinition } from '@shared/api-workbench/openapi-studio'
+import {
+  closeWebSocketSession,
+  listRunningMockServers,
+  openWebSocketSession,
+  sendWebSocketFrame,
+  startLoopbackMockServer,
+  startSseStream,
+  stopLoopbackMockServer,
+  stopSseStream
+} from '../services/api-workbench/mock-and-realtime.service'
+import {
+  runApiTestCollection,
+  type DeclarativeAssertion
+} from '../services/api-workbench/api-test-runner.service'
 import { detectMigrationEngines } from '../services/migration-studio/cli-adapters'
 import {
   acknowledgeCompatibilityWarning,
@@ -709,5 +724,122 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
       })
       .parse(raw)
     return exchangeOAuth2ClientCredentials(parsed)
+  })
+
+  ipcMain.handle('apiWorkbench:startMockServer', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        serverId: IdSchema,
+        port: z.number().int().min(0).max(65535).optional(),
+        routes: z.array(z.any()).max(200)
+      })
+      .parse(raw)
+    return startLoopbackMockServer({
+      serverId: parsed.serverId,
+      port: parsed.port,
+      routes: parsed.routes as MockRouteDefinition[],
+      onRequestLogged: (entry) => {
+        if (!event.sender.isDestroyed()) {
+          event.sender.send('apiWorkbench:mockRequestLogged', {
+            serverId: parsed.serverId,
+            ...entry
+          })
+        }
+      }
+    })
+  })
+
+  ipcMain.handle('apiWorkbench:stopMockServer', async (event, rawId) => {
+    assertLocalRendererFrame(event)
+    await stopLoopbackMockServer(IdSchema.parse(rawId))
+    return { ok: true }
+  })
+
+  ipcMain.handle('apiWorkbench:listMockServers', (event) => {
+    assertLocalRendererFrame(event)
+    return listRunningMockServers()
+  })
+
+  ipcMain.handle('apiWorkbench:openWebSocket', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        sessionId: IdSchema,
+        url: z.string().min(1),
+        headers: z.record(z.string(), z.string()).optional()
+      })
+      .parse(raw)
+    return openWebSocketSession({
+      ...parsed,
+      onFrame: (frame) => {
+        if (!event.sender.isDestroyed()) {
+          event.sender.send('apiWorkbench:realtimeFrame', frame)
+        }
+      }
+    })
+  })
+
+  ipcMain.handle('apiWorkbench:sendWebSocketFrame', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        sessionId: IdSchema,
+        payload: z.string().max(1_000_000)
+      })
+      .parse(raw)
+    return sendWebSocketFrame(parsed.sessionId, parsed.payload)
+  })
+
+  ipcMain.handle('apiWorkbench:closeWebSocket', async (event, rawId) => {
+    assertLocalRendererFrame(event)
+    await closeWebSocketSession(IdSchema.parse(rawId))
+    return { ok: true }
+  })
+
+  ipcMain.handle('apiWorkbench:startSseStream', async (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        sessionId: IdSchema,
+        url: z.string().url(),
+        headers: z.record(z.string(), z.string()).optional()
+      })
+      .parse(raw)
+    await startSseStream({
+      ...parsed,
+      onFrame: (frame) => {
+        if (!event.sender.isDestroyed()) {
+          event.sender.send('apiWorkbench:realtimeFrame', frame)
+        }
+      }
+    })
+    return { ok: true }
+  })
+
+  ipcMain.handle('apiWorkbench:stopSseStream', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    stopSseStream(IdSchema.parse(rawId))
+    return { ok: true }
+  })
+
+  ipcMain.handle('apiWorkbench:runTestCollection', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        projectId: IdSchema.nullable(),
+        requests: z.array(z.any()).min(1).max(200),
+        environment: z.any().optional(),
+        assertionsByRequestId: z.record(z.string(), z.array(z.any())).optional(),
+        executionMode: z.enum(['sequential', 'parallel'])
+      })
+      .parse(raw)
+    return runApiTestCollection({
+      projectId: parsed.projectId,
+      requests: parsed.requests as ApiRequestSpec[],
+      environment: parsed.environment as ApiEnvironment | undefined,
+      assertionsByRequestId: parsed.assertionsByRequestId as Record<string, DeclarativeAssertion[]> | undefined,
+      executionMode: parsed.executionMode
+    })
   })
 }
