@@ -4,8 +4,10 @@ import type {
   DatabaseQueryResult,
   DatabaseTestConnectionResult,
   SaveDbConnectionInput,
+  SqlSnippetRecord,
   WorkbenchDatabaseConnection
 } from './db-workbench/types'
+import type { GridRowMutation } from './db-workbench/grid-mutations-export'
 import type {
   AgentSessionRecord,
   AIAttachment,
@@ -722,5 +724,23 @@ export interface NoteItAPI {
     ): Promise<DatabaseQueryResult>
     cancelQuery(queryRunId: string): Promise<{ cancelled: boolean }>
     explainQuery(connectionId: string, sql: string): Promise<DatabaseExplainResult>
+    applyMutationBatch(
+      connectionId: string,
+      input: {
+        schema?: string
+        table: string
+        primaryKeyColumns: string[]
+        edits: GridRowMutation[]
+      }
+    ): Promise<{ appliedCount: number; previewSql: string }>
+    listSnippets(): Promise<SqlSnippetRecord[]>
+    saveSnippet(input: {
+      id?: string
+      name: string
+      description?: string
+      dialect?: SqlSnippetRecord['dialect']
+      sql: string
+    }): Promise<SqlSnippetRecord>
+    deleteSnippet(id: string): Promise<{ ok: boolean }>
   }
 }
