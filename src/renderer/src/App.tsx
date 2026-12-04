@@ -247,7 +247,15 @@ export const App: React.FC = () => {
         if (hasBlockingDialogOpen) return
         e.preventDefault()
         setShortcutCheatsheetOpen(false)
-        setCommandPaletteOpen(!isCommandPaletteOpen)
+        setCommandPaletteOpen(!isCommandPaletteOpen, 'search')
+        return
+      }
+
+      if (matchesShortcutEvent(e, 'command-palette-actions')) {
+        if (hasBlockingDialogOpen) return
+        e.preventDefault()
+        setShortcutCheatsheetOpen(false)
+        setCommandPaletteOpen(true, 'command')
         return
       }
 

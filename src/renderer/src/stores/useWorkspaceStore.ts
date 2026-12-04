@@ -91,6 +91,7 @@ interface WorkspaceStore {
   // UI Chrome State
   isSidebarCollapsed: boolean
   isCommandPaletteOpen: boolean
+  commandPaletteInitialMode: 'search' | 'command'
   isShortcutCheatsheetOpen: boolean
   missionBriefingPageId: string | null
   activeMainView: MainViewMode
@@ -132,7 +133,7 @@ interface WorkspaceStore {
   setSelectedTagFilter: (tag: string | null) => void
 
   toggleSidebar: () => void
-  setCommandPaletteOpen: (open: boolean) => void
+  setCommandPaletteOpen: (open: boolean, mode?: 'search' | 'command') => void
   setShortcutCheatsheetOpen: (open: boolean) => void
   openMissionBriefing: (pageId?: string) => void
   closeMissionBriefing: () => void
@@ -371,6 +372,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   isSidebarCollapsed: false,
   isCommandPaletteOpen: false,
+  commandPaletteInitialMode: 'search',
   isShortcutCheatsheetOpen: false,
   missionBriefingPageId: null,
   activeMainView: 'workspace',
@@ -785,7 +787,11 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   toggleSidebar: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
 
-  setCommandPaletteOpen: (open) => set({ isCommandPaletteOpen: open }),
+  setCommandPaletteOpen: (open, mode) =>
+    set({
+      isCommandPaletteOpen: open,
+      commandPaletteInitialMode: open ? (mode ?? 'search') : 'search'
+    }),
 
   setShortcutCheatsheetOpen: (open) => set({ isShortcutCheatsheetOpen: open }),
 

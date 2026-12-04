@@ -14,16 +14,19 @@ import {
 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
+import { useWorkbenchStore, type SidebarSegment } from '@renderer/stores/useWorkbenchStore'
 import { useAgentStore } from '@renderer/stores/useAgentStore'
 import {
   SIDEBAR_PAGE_MIME,
   computePageDropTarget,
   type PageDropPosition
 } from '@renderer/lib/sidebar-dnd'
-import { EntityIcon, Kbd, cn } from '@renderer/components/ui'
+import { EntityIcon, Kbd, SegmentedControl, cn } from '@renderer/components/ui'
 import type { MarkerColor } from '@shared/types/domain'
 import { SidebarNotebookHeader } from './SidebarNotebookHeader'
 import { SidebarSectionTree, type SidebarDropIndicator } from './SidebarSectionTree'
+import { SidebarWorkbenchesPane } from './SidebarWorkbenchesPane'
+import { SidebarQuickToolsPane } from './SidebarQuickToolsPane'
 
 interface IndexRailSidebarProps {
   collapsed?: boolean
@@ -76,6 +79,8 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
     )
 
     const sessions = useAgentStore((s) => s.sessions)
+    const sidebarSegment = useWorkbenchStore((s) => s.sidebarSegment)
+    const setSidebarSegment = useWorkbenchStore((s) => s.setSidebarSegment)
     const activeMissionCount = useMemo(
       () =>
         sessions.filter((s) =>
@@ -400,8 +405,28 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
           onCreateNotebookSubmit={(e) => void handleCreateNotebookSubmit(e)}
         />
 
+        <div className="px-2 py-1.5 border-b border-border-hairline">
+          <SegmentedControl<SidebarSegment>
+            value={sidebarSegment}
+            onChange={setSidebarSegment}
+            size="xs"
+            ariaLabel="Sidebar mode"
+            options={[
+              { value: 'notes', label: 'Notes' },
+              { value: 'workbenches', label: 'Workbenches' },
+              { value: 'tools', label: 'Tools' }
+            ]}
+          />
+        </div>
+
         <div className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
-          <nav aria-label="Primary views" className="space-y-3">
+          {sidebarSegment === 'workbenches' ? (
+            <SidebarWorkbenchesPane />
+          ) : sidebarSegment === 'tools' ? (
+            <SidebarQuickToolsPane />
+          ) : (
+            <>
+              <nav aria-label="Primary views" className="space-y-3">
             <div className="space-y-0.5">
               <div className="px-2 pb-0.5 text-[10.5px] font-medium text-ink-muted">
                 Workspace
@@ -691,6 +716,8 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
                 })}
               </div>
             </div>
+          )}
+            </>
           )}
         </div>
 
