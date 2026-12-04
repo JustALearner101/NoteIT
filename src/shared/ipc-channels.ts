@@ -15,6 +15,12 @@ import type {
   AssetRecord,
   BacklinkItem,
   BlockType,
+  ArtifactType,
+  WorkbenchProject,
+  WorkbenchSession,
+  WorkbenchArtifact,
+  WorkbenchExecution,
+  ExecutionOperationType,
   BrowserBookmark,
   CliBridgeStatus,
   CompanionMemory,
@@ -607,4 +613,56 @@ export interface NoteItAPI {
   saveVoiceConfig(input: VoiceConfigInput): Promise<VoiceConfig>
   transcribeVoiceAudio(input: VoiceTranscribeInput): Promise<VoiceTranscribeResult>
   synthesizeVoiceAudio(input: VoiceSynthesizeInput): Promise<VoiceSynthesizeResult>
+
+  // v3.0: Extensible Workbench Platform
+  workbench: {
+    listProjects(workbenchId?: string): Promise<WorkbenchProject[]>
+    upsertProject(input: Partial<WorkbenchProject> & { name: string; workbenchId: string }): Promise<WorkbenchProject>
+    deleteProject(id: string): Promise<{ ok: boolean }>
+    setProjectTrust(id: string, isTrusted: boolean): Promise<WorkbenchProject>
+    linkProjectFolder(id: string, folderPath: string | null): Promise<WorkbenchProject>
+    exportProject(id: string, targetDir: string): Promise<{ manifestPath: string; artifactCount: number }>
+    importProject(sourceDir: string): Promise<WorkbenchProject>
+
+    listSessions(filter?: { workbenchId?: string; projectId?: string }): Promise<WorkbenchSession[]>
+    upsertSession(input: Partial<WorkbenchSession> & { workbenchId: string; title: string }): Promise<WorkbenchSession>
+    deleteSession(id: string): Promise<{ ok: boolean }>
+
+    saveArtifact(input: {
+      id?: string
+      projectId?: string | null
+      workbenchId: string
+      type: ArtifactType
+      name: string
+      description?: string
+      contentType: string
+      content: string
+      extension?: string
+      plainTextSummary?: string
+      metadata?: Record<string, unknown>
+    }): Promise<WorkbenchArtifact>
+    readArtifact(id: string): Promise<{ artifact: WorkbenchArtifact; text: string | null; byteLength: number }>
+    listArtifacts(filter?: { projectId?: string; workbenchId?: string; type?: ArtifactType; limit?: number }): Promise<WorkbenchArtifact[]>
+    searchArtifacts(query: string, limit?: number): Promise<WorkbenchArtifact[]>
+    exportArtifact(id: string, targetPath: string): Promise<{ filePath: string; bytesWritten: number }>
+    deleteArtifact(id: string): Promise<{ ok: boolean }>
+
+    runExecution(input: {
+      projectId?: string | null
+      workbenchId: string
+      operationType: ExecutionOperationType
+      executable: string
+      args: string[]
+      cwd?: string
+      envOverrides?: Record<string, string>
+      stdinText?: string
+      timeoutMs?: number
+      requireTrustedProject?: boolean
+    }): Promise<WorkbenchExecution>
+    cancelExecution(executionId: string): Promise<boolean>
+    listExecutions(filter?: { projectId?: string; workbenchId?: string; limit?: number }): Promise<WorkbenchExecution[]>
+    onExecutionChunk(
+      callback: (event: { executionId: string; stream: 'stdout' | 'stderr'; text: string }) => void
+    ): () => void
+  }
 }

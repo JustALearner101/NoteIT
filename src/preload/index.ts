@@ -213,6 +213,45 @@ const noteitAPI: NoteItAPI = {
     const listener = (_event: IpcRendererEvent, payload: any): void => callback(payload)
     ipcRenderer.on('agent:sessionUpdated', listener)
     return () => ipcRenderer.removeListener('agent:sessionUpdated', listener)
+  },
+
+  // v3.0: Extensible Workbench Platform
+  workbench: {
+    listProjects: (workbenchId) => ipcRenderer.invoke('workbench:listProjects', workbenchId),
+    upsertProject: (input) => ipcRenderer.invoke('workbench:upsertProject', input),
+    deleteProject: (id) => ipcRenderer.invoke('workbench:deleteProject', id),
+    setProjectTrust: (id, isTrusted) =>
+      ipcRenderer.invoke('workbench:setProjectTrust', { id, isTrusted }),
+    linkProjectFolder: (id, folderPath) =>
+      ipcRenderer.invoke('workbench:linkProjectFolder', { id, folderPath }),
+    exportProject: (id, targetDir) =>
+      ipcRenderer.invoke('workbench:exportProject', { id, targetDir }),
+    importProject: (sourceDir) => ipcRenderer.invoke('workbench:importProject', sourceDir),
+
+    listSessions: (filter) => ipcRenderer.invoke('workbench:listSessions', filter),
+    upsertSession: (input) => ipcRenderer.invoke('workbench:upsertSession', input),
+    deleteSession: (id) => ipcRenderer.invoke('workbench:deleteSession', id),
+
+    saveArtifact: (input) => ipcRenderer.invoke('workbench:saveArtifact', input),
+    readArtifact: (id) => ipcRenderer.invoke('workbench:readArtifact', id),
+    listArtifacts: (filter) => ipcRenderer.invoke('workbench:listArtifacts', filter),
+    searchArtifacts: (query, limit) =>
+      ipcRenderer.invoke('workbench:searchArtifacts', { query, limit }),
+    exportArtifact: (id, targetPath) =>
+      ipcRenderer.invoke('workbench:exportArtifact', { id, targetPath }),
+    deleteArtifact: (id) => ipcRenderer.invoke('workbench:deleteArtifact', id),
+
+    runExecution: (input) => ipcRenderer.invoke('workbench:runExecution', input),
+    cancelExecution: (executionId) => ipcRenderer.invoke('workbench:cancelExecution', executionId),
+    listExecutions: (filter) => ipcRenderer.invoke('workbench:listExecutions', filter),
+    onExecutionChunk: (callback) => {
+      const listener = (
+        _event: IpcRendererEvent,
+        payload: { executionId: string; stream: 'stdout' | 'stderr'; text: string }
+      ): void => callback(payload)
+      ipcRenderer.on('workbench:executionChunk', listener)
+      return () => ipcRenderer.removeListener('workbench:executionChunk', listener)
+    }
   }
 }
 
