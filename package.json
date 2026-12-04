@@ -1,6 +1,6 @@
 {
   "name": "noteit-workbench",
-  "version": "3.0.0-rc.0",
+  "version": "3.0.0-rc.1",
   "author": "NoteIT",
   "description": "NoteIT v3.0 — Extensible Local-First Desktop Engineering Workbench",
   "main": "./out/main/index.js",
@@ -74,6 +74,7 @@
     "sql-formatter": "^15.10.0",
     "tailwind-merge": "^3.0.1",
     "tedious": "^20.4.3",
+    "undici": "^8.14.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.7",
     "zustand": "^5.0.3"

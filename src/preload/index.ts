@@ -297,6 +297,18 @@ const noteitAPI: NoteItAPI = {
     getAssessmentReport: (projectId) => ipcRenderer.invoke('migration:getAssessmentReport', projectId),
     exportDeliverables: (projectId, targetDir) =>
       ipcRenderer.invoke('migration:exportDeliverables', { projectId, targetDir })
+  },
+
+  apiWorkbench: {
+    sendHttpRequest: (input) => ipcRenderer.invoke('apiWorkbench:sendHttpRequest', input),
+    cancelHttpRequest: (requestRunId) =>
+      ipcRenderer.invoke('apiWorkbench:cancelHttpRequest', requestRunId),
+    listEnvironments: () => ipcRenderer.invoke('apiWorkbench:listEnvironments'),
+    saveEnvironment: (env) => ipcRenderer.invoke('apiWorkbench:saveEnvironment', env),
+    deleteEnvironment: (envId) => ipcRenderer.invoke('apiWorkbench:deleteEnvironment', envId),
+    syncLinkedFolder: (projectId) => ipcRenderer.invoke('apiWorkbench:syncLinkedFolder', projectId),
+    exchangeOAuth2ClientCredentials: (input) =>
+      ipcRenderer.invoke('apiWorkbench:exchangeOAuth2ClientCredentials', input)
   }
 }
 

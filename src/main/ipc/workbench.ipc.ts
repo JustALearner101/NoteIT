@@ -43,6 +43,20 @@ import {
 } from '../services/db-workbench/connection-manager.service'
 import type { GridRowMutation } from '@shared/db-workbench/grid-mutations-export'
 import type { MigrationConversionRule } from '@shared/migration-studio/types'
+import type {
+  ApiAuthConfig,
+  ApiEnvironment,
+  ApiRequestSpec
+} from '@shared/api-workbench/types'
+import {
+  cancelApiHttpRequest,
+  deleteApiEnvironment,
+  listApiEnvironments,
+  saveApiEnvironment,
+  sendApiHttpRequest,
+  syncCollectionWithLinkedFolder
+} from '../services/api-workbench/api-http.service'
+import { exchangeOAuth2ClientCredentials } from '../services/api-workbench/oauth2-helper.service'
 import { detectMigrationEngines } from '../services/migration-studio/cli-adapters'
 import {
   acknowledgeCompatibilityWarning,
@@ -636,5 +650,64 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
       })
       .parse(raw)
     return exportMigrationDeliverables(parsed.projectId, parsed.targetDir)
+  })
+
+  ipcMain.handle('apiWorkbench:sendHttpRequest', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        requestRunId: IdSchema.optional(),
+        projectId: IdSchema.nullable().optional(),
+        request: z.any(),
+        authChain: z.array(z.any()).optional(),
+        environmentId: IdSchema.nullable().optional()
+      })
+      .parse(raw)
+    return sendApiHttpRequest({
+      requestRunId: parsed.requestRunId,
+      projectId: parsed.projectId,
+      request: parsed.request as ApiRequestSpec,
+      authChain: parsed.authChain as ApiAuthConfig[] | undefined,
+      environmentId: parsed.environmentId
+    })
+  })
+
+  ipcMain.handle('apiWorkbench:cancelHttpRequest', (event, rawRunId) => {
+    assertLocalRendererFrame(event)
+    return cancelApiHttpRequest(IdSchema.parse(rawRunId))
+  })
+
+  ipcMain.handle('apiWorkbench:listEnvironments', (event) => {
+    assertLocalRendererFrame(event)
+    return listApiEnvironments()
+  })
+
+  ipcMain.handle('apiWorkbench:saveEnvironment', (event, rawEnv) => {
+    assertLocalRendererFrame(event)
+    return saveApiEnvironment(rawEnv as ApiEnvironment)
+  })
+
+  ipcMain.handle('apiWorkbench:deleteEnvironment', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    return deleteApiEnvironment(IdSchema.parse(rawId))
+  })
+
+  ipcMain.handle('apiWorkbench:syncLinkedFolder', (event, rawProjectId) => {
+    assertLocalRendererFrame(event)
+    return syncCollectionWithLinkedFolder(IdSchema.parse(rawProjectId))
+  })
+
+  ipcMain.handle('apiWorkbench:exchangeOAuth2ClientCredentials', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        tokenUrl: z.string().url(),
+        clientId: z.string().min(1),
+        clientSecret: z.string().min(1),
+        scope: z.string().optional(),
+        secretRefKey: z.string().min(1)
+      })
+      .parse(raw)
+    return exchangeOAuth2ClientCredentials(parsed)
   })
 }
