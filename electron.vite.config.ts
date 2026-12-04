@@ -36,6 +36,9 @@ export default defineConfig({
               if (normalized.includes('/prettier/')) {
                 return 'prettier'
               }
+              if (normalized.includes('/graphql/')) {
+                return 'graphql'
+              }
               if (normalized.includes('/@openuidev/')) {
                 return 'vendor-openui'
               }
