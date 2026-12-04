@@ -176,8 +176,10 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
   ): void => {
     if (generatedRequests.length > 0) {
       setRequests((prev) => {
+        const base =
+          prev.length === 1 && prev[0]?.id === DEFAULT_REQUEST.id ? [] : prev
         const existingIds = new Set(generatedRequests.map((r) => r.id))
-        return [...generatedRequests, ...prev.filter((r) => !existingIds.has(r.id))]
+        return [...generatedRequests, ...base.filter((r) => !existingIds.has(r.id))]
       })
       setActiveRequestId(generatedRequests[0]!.id)
     }
@@ -190,7 +192,7 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
     title: string,
     tsCode: string
   ): Promise<void> => {
-    await window.noteitAPI.workbench.saveArtifact({
+    const art = await window.noteitAPI.workbench.saveArtifact({
       projectId: activeProject?.id ?? null,
       workbenchId: API_WORKBENCH_MANIFEST.id,
       type: 'code.source',
@@ -198,7 +200,10 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
       content: tsCode,
       contentType: 'text/typescript'
     })
-    useWorkspaceStore.getState().activateTabUri('wb://code.workbench')
+    await useWorkspaceStore.getState().openWorkbenchTab('code.workbench', {
+      projectId: activeProject?.id ?? undefined,
+      artifactId: art.id
+    })
   }
 
   const handleSendGraphql = async (
@@ -410,15 +415,17 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
 
           {mode === 'graphql' && <GraphqlExplorerPane onSendGraphql={handleSendGraphql} />}
 
-          {mode === 'realtime' && <RealtimeWsSsePane />}
+          <div className={mode === 'realtime' ? 'h-full' : 'hidden'}>
+            <RealtimeWsSsePane />
+          </div>
 
-          {mode === 'mock' && (
+          <div className={mode === 'mock' ? 'h-full' : 'hidden'}>
             <MockServerPane
               routes={mockRoutes}
               onChangeRoutes={setMockRoutes}
               onMockBaseUrlChanged={setMockBaseUrl}
             />
-          )}
+          </div>
 
           {mode === 'runner' && (
             <ApiTestRunnerPane
