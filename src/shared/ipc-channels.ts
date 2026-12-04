@@ -28,6 +28,7 @@ import type {
   ApiHttpResponse,
   ApiRequestSpec
 } from './api-workbench/types'
+import type { MockRouteDefinition } from './api-workbench/openapi-studio'
 import type {
   AgentSessionRecord,
   AIAttachment,
@@ -846,5 +847,53 @@ export interface NoteItAPI {
       scope?: string
       secretRefKey: string
     }): Promise<{ ok: boolean; expiresIn?: number; error?: string }>
+
+    startMockServer(config: {
+      serverId: string
+      port?: number
+      routes: MockRouteDefinition[]
+    }): Promise<{ serverId: string; host: '127.0.0.1'; port: number }>
+    stopMockServer(serverId: string): Promise<{ ok: boolean }>
+    listMockServers(): Promise<Array<{ serverId: string; host: '127.0.0.1'; port: number }>>
+    onMockRequestLogged(
+      cb: (entry: { serverId: string; id: string; timestamp: number; method: string; path: string; statusCode: number }) => void
+    ): () => void
+
+    openWebSocket(input: { sessionId: string; url: string; headers?: Record<string, string> }): Promise<{ ok: boolean }>
+    sendWebSocketFrame(sessionId: string, payload: string): Promise<{ ok: boolean }>
+    closeWebSocket(sessionId: string): Promise<{ ok: boolean }>
+    startSseStream(input: { sessionId: string; url: string; headers?: Record<string, string> }): Promise<{ ok: boolean }>
+    stopSseStream(sessionId: string): Promise<{ ok: boolean }>
+    onRealtimeFrame(
+      cb: (frame: { sessionId: string; direction: 'in' | 'out' | 'system'; timestamp: number; payload: string }) => void
+    ): () => void
+
+    runTestCollection(input: {
+      projectId: string | null
+      requests: ApiRequestSpec[]
+      environment?: ApiEnvironment
+      assertionsByRequestId?: Record<string, unknown[]>
+      executionMode: 'sequential' | 'parallel'
+    }): Promise<{
+      reportId: string
+      projectId: string | null
+      startedAt: number
+      finishedAt: number
+      totalRequests: number
+      passedRequests: number
+      failedRequests: number
+      results: Array<{
+        requestId: string
+        requestName: string
+        status: number
+        durationMs: number
+        passed: boolean
+        assertions: Array<{ id: string; kind: string; passed: boolean; message?: string }>
+        scriptStatus?: string
+        scriptBlockedReason?: string
+        scriptError?: string
+      }>
+      artifactId: string
+    }>
   }
 }

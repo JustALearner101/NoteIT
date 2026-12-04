@@ -134,3 +134,17 @@ Status test: **420 test / 43 berkas** hijau, typecheck & build produksi hijau.
 | v2.4 ✅ | **Unified AI Studio & Hybrid Intelligent UI** | Menyatukan Chat & Build, Active Learn, dan Knowledge Graph dalam satu shell `AIStudioView`, upgrade Vercel AI SDK v7, serta dukungan OpenUI + sandboxed interactive widgets. |
 | v2.5A ✅ | **AI Studio Split Pane & Block-to-AI Loop** | `RightSplitMode = 'ai-studio'` (`Ctrl+Alt+C`, tombol **AI Split** & auto-split **Learn**), menu aksi AI di tiap blok + selection toolbar + `/ai` slash command, pinned Block Context Chip + auto-synced Active Page badge, serta **Insert after block / Replace block / Append to page** dengan parser `markdown-to-blocks.ts` (1 langkah undo). |
 | v2.5B ✅ | **Writing Experience Upgrade (3 Wave)** | Pure Live Preview ala Obsidian (`InlineRichText.tsx`), keyboard flow ala Notion (Markdown auto-shortcuts, `Enter`/`Backspace`/`Arrow` antar-blok, auto-grow textarea, Turn Into, `Ctrl+D`, Smart Markdown Paste), Offline KaTeX Math (`math` block + inline `$...$`, lazy-loaded on-demand), Interactive GFM Table (`table` block + `markdown-table.ts`), CodeMirror 6 syntax-highlighted code blocks, serta optimasi clean-slate startup (`BlockEditor` idle preload). |
+
+---
+
+## v3.0.0 — Extensible Workbench (selesai)
+
+Arsitektur workbench terpadu offline-first yang menghubungkan Quick Tools, Code & Script Workbench, Database Workbench, Oracle-to-PostgreSQL Migration Studio, dan API Workbench dalam satu aplikasi desktop NoteIT.
+
+| Plan | Fitur | Ringkasan |
+|---|---|---|
+| 0A & 0B ✅ | **Foundation, Shell, Registry & Artifact Contract** | `WorkbenchRegistry`, `WorkbenchProject`, `Artifact` (content-addressed + spillover), SQLite WAL/FTS5 persistence, permission model, `StandardWorkbenchShell`, `wb://` tab routing, serta Artifact Embed Block di Note Editor. |
+| 1A & 1B ✅ | **Quick Tools & Code/Script Workbench** | 12+ Quick Tools deterministik (JSON, YAML, JWT, Regex, Base64, Hash, Timestamp, Cron, SQL Formatter, Text Diff), serta `CodeWorkbenchView` (`wb://code.workbench`) dengan CodeMirror 6 multi-file tabs, local script runner, dan output inspector. |
+| 2A & 2B ✅ | **Database Workbench (`WB-DB`)** | Koneksi multi-engine (`PGlite` embedded, `pg`, `oracledb`, `mysql2`, `tedious`, `node:sqlite`), Catalog Explorer, SQL Editor + autocomplete, Virtualized Data Grid, Schema Diff / DBML export, dan Explain Plan. |
+| 3A & 3B ✅ | **Database Migration Studio (`WB-MIG`)** | Oracle Q-Quote Lexer, 15-class Inventory, 18-rule Compatibility Analyzer, 4-status Oracle-to-PostgreSQL Transpiler, Rule Engine, CLI Adapters (`ora2pg` / `transqlate` / `sqlglot`), Topological DDL Sorter, `PGlite`/PG Validation Runner, dan Deliverables Export Bundle. |
+| 4A & 4B ✅ | **API Workbench (`WB-API`)** | HTTP Client (`undici`) dengan spillover 5 MB, OAuth2 Client Credentials, Env & `safeStorage` Secrets, cURL/Postman v2.1/YAML codecs, zero-eval JSONPath, OpenAPI 3.0/3.1 Studio (validasi `ajv`, generator koleksi + mock + TypeScript client), GraphQL Explorer, WebSocket & SSE client, Loopback Mock Server (`127.0.0.1`), dan Isolated Worker Collection Test Runner (`vm.createContext` + timeout guard). |
