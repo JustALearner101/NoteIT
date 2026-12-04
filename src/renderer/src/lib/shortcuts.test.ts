@@ -34,8 +34,8 @@ function comboSignature(c: ShortcutCombo): string {
 }
 
 describe('shortcuts registry', () => {
-  it('defines all 22 required shortcuts with unique IDs and non-empty English metadata', () => {
-    expect(APP_SHORTCUTS.length).toBe(22)
+  it('defines all 23 required shortcuts with unique IDs and non-empty English metadata', () => {
+    expect(APP_SHORTCUTS.length).toBe(23)
     const ids = new Set(APP_SHORTCUTS.map((s) => s.id))
     expect(ids.size).toBe(APP_SHORTCUTS.length)
 

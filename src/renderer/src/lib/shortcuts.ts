@@ -1,6 +1,6 @@
 export type ShortcutCategory = 'navigation' | 'workspace' | 'ade' | 'editor' | 'global'
 
-export type ShortcutScope = 'global' | 'renderer' | 'workbench' | 'settings' | 'drawer'
+export type ShortcutScope = 'global' | 'renderer' | 'workspace' | 'settings' | 'drawer'
 
 export interface ShortcutCombo {
   key: string
@@ -24,6 +24,7 @@ export interface ShortcutKeyEventLike {
 
 export type ShortcutId =
   | 'command-palette'
+  | 'command-palette-actions'
   | 'shortcut-cheatsheet'
   | 'toggle-settings'
   | 'settings-search'
@@ -87,6 +88,16 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = [
     combo: { key: 'k', mod: true, shift: false, alt: false }
   },
   {
+    id: 'command-palette-actions',
+    label: 'Command & Tool Launcher',
+    description: 'Open Command Palette directly in > command and quick-tool mode',
+    keys: 'Ctrl+Shift+P',
+    keyTokens: ['Ctrl', 'Shift', 'P'],
+    category: 'navigation',
+    scope: 'renderer',
+    combo: { key: 'p', mod: true, shift: true, alt: false }
+  },
+  {
     id: 'shortcut-cheatsheet',
     label: 'Keyboard Shortcuts Cheatsheet',
     description: 'Open or close the keyboard shortcuts reference modal',
@@ -123,7 +134,7 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: 'Ctrl+H',
     keyTokens: ['Ctrl', 'H'],
     category: 'editor',
-    scope: 'workbench',
+    scope: 'workspace',
     combo: { key: 'h', mod: true, shift: false, alt: false }
   },
   {
@@ -223,7 +234,7 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: 'Ctrl+Shift+D',
     keyTokens: ['Ctrl', 'Shift', 'D'],
     category: 'ade',
-    scope: 'workbench',
+    scope: 'workspace',
     combo: { key: 'd', mod: true, shift: true, alt: false }
   },
   {
@@ -264,7 +275,7 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: 'Ctrl+Z',
     keyTokens: ['Ctrl', 'Z'],
     category: 'editor',
-    scope: 'workbench',
+    scope: 'workspace',
     combo: { key: 'z', mod: true, shift: false, alt: false }
   },
   {
@@ -274,7 +285,7 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: 'Ctrl+Shift+Z / Ctrl+Y',
     keyTokens: ['Ctrl', 'Shift', 'Z'],
     category: 'editor',
-    scope: 'workbench',
+    scope: 'workspace',
     combo: { key: 'z', mod: true, shift: true, alt: false },
     altCombos: [{ key: 'y', mod: true, shift: false, alt: false }]
   },

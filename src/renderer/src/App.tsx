@@ -264,7 +264,7 @@ export const App: React.FC = () => {
       }
 
       if (matchesShortcutEvent(e, 'dispatch-spec')) {
-        if (activeMainView === 'workbench') {
+        if (activeMainView === 'workspace') {
           e.preventDefault()
           const targetId = resolveUndoTarget({ focusedPane, activePageId, splitPageId })
           toggleMissionBriefing(targetId)
@@ -310,19 +310,19 @@ export const App: React.FC = () => {
 
       if (matchesShortcutEvent(e, 'toggle-settings')) {
         e.preventDefault()
-        setActiveMainView(activeMainView === 'settings' ? 'workbench' : 'settings')
+        setActiveMainView(activeMainView === 'settings' ? 'workspace' : 'settings')
       } else if (matchesShortcutEvent(e, 'toggle-ai-chat')) {
         e.preventDefault()
-        setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
+        setActiveMainView(activeMainView === 'ai-chat' ? 'workspace' : 'ai-chat')
       } else if (matchesShortcutEvent(e, 'toggle-ai-split')) {
         e.preventDefault()
         toggleAiStudioSplitPane()
       } else if (matchesShortcutEvent(e, 'toggle-browser')) {
         e.preventDefault()
-        setActiveMainView(activeMainView === 'browser' ? 'workbench' : 'browser')
+        setActiveMainView(activeMainView === 'browser' ? 'workspace' : 'browser')
       } else if (matchesShortcutEvent(e, 'toggle-mission-control')) {
         e.preventDefault()
-        setActiveMainView(activeMainView === 'agent-board' ? 'workbench' : 'agent-board')
+        setActiveMainView(activeMainView === 'agent-board' ? 'workspace' : 'agent-board')
       } else if (matchesShortcutEvent(e, 'toggle-terminal')) {
         e.preventDefault()
         toggleTerminalDrawer()

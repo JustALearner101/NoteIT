@@ -21,7 +21,7 @@ export const TelemetryStatusBar: React.FC = () => {
   const activePage = pages.find((p) => p.id === activePageId)
 
   const wordCount = React.useMemo(() => {
-    if (!activePage || activeMainView !== 'workbench') return 0
+    if (!activePage || activeMainView !== 'workspace') return 0
     const allText = activePage.blocks.map((b) => b.content).join(' ')
     const words = allText.trim().split(/\s+/).filter(Boolean)
     return words.length
@@ -57,7 +57,7 @@ export const TelemetryStatusBar: React.FC = () => {
           </span>
         </button>
 
-        {activeMainView === 'workbench' ? (
+        {activeMainView === 'workspace' ? (
           activePage && (
             <span className="hidden sm:inline text-ink-muted truncate">
               {activePage.mode === 'canvas' ? 'Spatial canvas' : 'Document'}
@@ -72,7 +72,7 @@ export const TelemetryStatusBar: React.FC = () => {
 
       {/* Center: Quiet Contextual Metrics */}
       <div className="hidden md:flex items-center gap-2 text-ink-muted">
-        {activeMainView === 'workbench' ? (
+        {activeMainView === 'workspace' ? (
           activePage?.mode === 'canvas' ? (
             <>
               <span>Grid 20px</span>

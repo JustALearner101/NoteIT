@@ -31,7 +31,7 @@ export const StorageBackupTab: React.FC = () => {
           ? 'Factory reset complete. Workspace, providers, and encrypted API keys cleared.'
           : 'Workspace content cleared. Your encrypted API keys and provider profiles were preserved.'
       )
-      setActiveMainView('workbench')
+      setActiveMainView('workspace')
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to reset workspace', 'error')
     } finally {

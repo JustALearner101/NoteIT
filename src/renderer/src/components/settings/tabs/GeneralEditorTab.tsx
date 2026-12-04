@@ -8,7 +8,7 @@ interface OnboardingStep {
   title: string
   desc: string
   actionLabel: string
-  targetView?: 'workbench' | 'ai-chat'
+  targetView?: 'workspace' | 'ai-chat'
   targetSection?: string
   splitAction?: boolean
   helpAction?: boolean
@@ -20,14 +20,14 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
     title: 'Create or explore a project notebook',
     desc: 'Organize system specs into notebooks and color-coded sections.',
     actionLabel: 'Open workbench',
-    targetView: 'workbench'
+    targetView: 'workspace'
   },
   {
     id: 'block-editor',
     title: 'Write specs with the block editor and DBML',
     desc: 'Use text, code, DBML schema, Mermaid, and Graphviz DOT blocks.',
     actionLabel: 'Open editor',
-    targetView: 'workbench'
+    targetView: 'workspace'
   },
   {
     id: 'try-themes',
@@ -187,7 +187,7 @@ export const GeneralEditorTab: React.FC = () => {
                     if (step.targetSection) setActiveSettingsSection(step.targetSection)
                     else if (step.targetView) setActiveMainView(step.targetView)
                     else if (step.splitAction) {
-                      setActiveMainView('workbench')
+                      setActiveMainView('workspace')
                       toggleSplitPane()
                     } else if (step.helpAction) void openHelpCenter()
                   }}

@@ -1,17 +1,12 @@
 /**
- * Aturan murni untuk multi-tab workbench.
+ * Aturan murni untuk multi-tab workspace (polymorphic: page, workbench, quick-tool).
  *
  * Modul MURNI: tanpa React, DOM, atau window — bisa dites di node.
- *
- * Semua fungsi mengembalikan array/objek BARU hanya kalau ada perubahan.
- * Operasi no-op (id sama, id tidak dikenal, tab terakhir) mengembalikan
- * referensi array yang sama supaya pemanggil bisa mendeteksi "tidak ada
- * perubahan" tanpa deep-compare.
  */
 
 /** Key localStorage untuk state tab. Naikkan versi kalau bentuknya berubah. */
-export const TABS_STORAGE_KEY = 'noteit:tabs:v1'
-export const TABS_STORAGE_VERSION = 1
+export const TABS_STORAGE_KEY = 'noteit:tabs:v2'
+export const TABS_STORAGE_VERSION = 2
 
 /** Batas riwayat tab yang ditutup (Ctrl/Cmd+Shift+T). */
 export const MAX_REOPEN_STACK = 10
@@ -19,6 +14,58 @@ export const MAX_REOPEN_STACK = 10
 export const SPLIT_RATIO_MIN = 0.2
 export const SPLIT_RATIO_MAX = 0.8
 export const SPLIT_RATIO_DEFAULT = 0.5
+
+export type TabUri = `page:${string}` | `wb:${string}:${string}` | `tool:${string}:${string}`
+
+export type ParsedTabTarget =
+  | { kind: 'page'; uri: string; pageId: string }
+  | { kind: 'workbench'; uri: string; workbenchId: string; sessionId: string }
+  | { kind: 'quick-tool'; uri: string; toolId: string; instanceId: string }
+
+export function toPageTabUri(pageId: string): TabUri {
+  return pageId.startsWith('page:') ? (pageId as TabUri) : `page:${pageId}`
+}
+
+export function toWorkbenchTabUri(workbenchId: string, sessionId: string): TabUri {
+  return `wb:${workbenchId}:${sessionId}`
+}
+
+export function toQuickToolTabUri(toolId: string, instanceId: string): TabUri {
+  return `tool:${toolId}:${instanceId}`
+}
+
+export function parseTabUri(raw: string): ParsedTabTarget {
+  if (raw.startsWith('wb:')) {
+    const rest = raw.slice(3)
+    const sep = rest.indexOf(':')
+    if (sep > 0) {
+      return {
+        kind: 'workbench',
+        uri: raw,
+        workbenchId: rest.slice(0, sep),
+        sessionId: rest.slice(sep + 1)
+      }
+    }
+  }
+  if (raw.startsWith('tool:')) {
+    const rest = raw.slice(5)
+    const sep = rest.indexOf(':')
+    if (sep > 0) {
+      return {
+        kind: 'quick-tool',
+        uri: raw,
+        toolId: rest.slice(0, sep),
+        instanceId: rest.slice(sep + 1)
+      }
+    }
+  }
+  const pageId = raw.startsWith('page:') ? raw.slice(5) : raw
+  return {
+    kind: 'page',
+    uri: `page:${pageId}`,
+    pageId
+  }
+}
 
 export interface TabPersistState {
   openTabIds: string[]
@@ -45,8 +92,7 @@ export function reorderTabs(ids: string[], fromId: string, toId: string): string
  * Tutup satu tab.
  *
  * Kalau tab yang ditutup adalah tab aktif, aktif pindah ke tetangga kanan,
- * lalu tetangga kiri, lalu tab pertama. Tab terakhir tidak pernah ditutup:
- * workbench harus selalu punya satu halaman aktif.
+ * lalu tetangga kiri, lalu tab pertama. Tab terakhir tidak pernah ditutup.
  */
 export function closeTabIds(
   ids: string[],
@@ -122,14 +168,15 @@ export function serializeTabs(state: TabPersistState): string {
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string')
 
+function normalizeToken(rawId: string, valid: Set<string>, isV1: boolean): string {
+  if (!isV1) return rawId
+  const canonical = toPageTabUri(rawId)
+  if (valid.has(canonical)) return canonical
+  return rawId
+}
+
 /**
- * Baca state tab yang dipersist.
- *
- * Mengembalikan null kalau data tidak bisa dipercaya sama sekali:
- * JSON rusak, versi beda, bentuk salah, atau tidak ada satu pun tab yang
- * masih valid di workspace. Id yang sebagian tidak valid dipangkas, dan
- * activePageId/splitPageId yang hilang jatuh ke tab pertama / null —
- * lebih baik pulih sebagian daripada membuang seluruh sesi.
+ * Baca state tab yang dipersist (v1 bare IDs otomatis di-upgrade ke v2 canonical URIs).
  */
 export function parseTabs(raw: string | null, validIds: Iterable<string>): TabPersistState | null {
   if (!raw) return null
@@ -144,24 +191,25 @@ export function parseTabs(raw: string | null, validIds: Iterable<string>): TabPe
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
   const record = parsed as Record<string, unknown>
 
-  if (record.v !== TABS_STORAGE_VERSION) return null
+  if (record.v !== 1 && record.v !== TABS_STORAGE_VERSION) return null
   if (!isStringArray(record.openTabIds)) return null
   if (typeof record.activePageId !== 'string') return null
   if (record.splitPageId !== null && typeof record.splitPageId !== 'string') return null
   if (typeof record.splitRatio !== 'number') return null
 
+  const isV1 = record.v === 1
   const valid = validIds instanceof Set ? validIds : new Set(validIds)
-  const openTabIds = pruneTabs(record.openTabIds, valid)
+  const normalizedOpen = record.openTabIds.map((id) => normalizeToken(id, valid, isV1))
+  const openTabIds = pruneTabs(normalizedOpen, valid)
   if (openTabIds.length === 0) return null
 
-  const activePageId = openTabIds.includes(record.activePageId)
-    ? record.activePageId
-    : openTabIds[0]
+  const normalizedActive = normalizeToken(record.activePageId, valid, isV1)
+  const activePageId = openTabIds.includes(normalizedActive) ? normalizedActive : openTabIds[0]
 
+  const normalizedSplit =
+    typeof record.splitPageId === 'string' ? normalizeToken(record.splitPageId, valid, isV1) : null
   const splitPageId =
-    typeof record.splitPageId === 'string' && valid.has(record.splitPageId)
-      ? record.splitPageId
-      : null
+    normalizedSplit && valid.has(normalizedSplit) ? normalizedSplit : null
 
   return {
     openTabIds: [...openTabIds],

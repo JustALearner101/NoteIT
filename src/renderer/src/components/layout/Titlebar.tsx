@@ -66,7 +66,7 @@ export const Titlebar: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setActiveMainView('workbench')}
+          onClick={() => setActiveMainView('workspace')}
           className="flex items-center gap-2 px-1.5 py-0.5 rounded-[6px] hover:bg-surface-hover/60 transition-colors"
           title="Return to workspace"
           aria-label="Return to workspace"
@@ -113,7 +113,7 @@ export const Titlebar: React.FC = () => {
         <button
           type="button"
           onClick={() => {
-            setActiveMainView('workbench')
+            setActiveMainView('workspace')
             toggleSplitPane()
           }}
           title="Toggle split pane"

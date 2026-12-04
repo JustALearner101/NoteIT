@@ -313,7 +313,7 @@ export const CommandPalette: React.FC = () => {
         transfersFocus: true,
         icon: <Send size={13} className="text-accent-cobalt shrink-0" aria-hidden="true" />,
         run: () => {
-          setActiveMainView('workbench')
+          setActiveMainView('workspace')
           openMissionBriefing()
         }
       },
@@ -529,7 +529,7 @@ export const CommandPalette: React.FC = () => {
       return
     }
     closePalette(false)
-    setActiveMainView('workbench')
+    setActiveMainView('workspace')
     openPageInTab(item.result.pageId, altKey)
     if (item.result.matchedBlockId) {
       requestScrollToBlock(item.result.pageId, item.result.matchedBlockId)

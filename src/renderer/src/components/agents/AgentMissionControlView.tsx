@@ -233,7 +233,7 @@ export const AgentMissionControlView: React.FC = () => {
   const handleNavigateToSpec = (pageId: string | null | undefined): void => {
     if (!pageId) return
     openPageInTab(pageId)
-    setActiveMainView('workbench')
+    setActiveMainView('workspace')
   }
 
   return (
@@ -369,7 +369,7 @@ export const AgentMissionControlView: React.FC = () => {
               <Button
                 variant="primary"
                 size="md"
-                onClick={() => setActiveMainView('workbench')}
+                onClick={() => setActiveMainView('workspace')}
               >
                 <FileCode2 size={14} aria-hidden="true" />
                 <span>Open Specification Workbench</span>
