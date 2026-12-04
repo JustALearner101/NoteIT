@@ -27,6 +27,16 @@ import {
   linkProjectFolder,
   setProjectTrust
 } from '../services/project-bundle.service'
+import {
+  cancelDatabaseQuery,
+  deleteDatabaseConnection,
+  executeDatabaseQuery,
+  explainDatabaseQuery,
+  introspectDatabaseCatalog,
+  listDatabaseConnections,
+  saveDatabaseConnection,
+  testDatabaseConnection
+} from '../services/db-workbench/connection-manager.service'
 
 function assertLocalRendererFrame(event: IpcMainInvokeEvent): void {
   const frameUrl = event.senderFrame?.url ?? ''
@@ -317,5 +327,106 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
       ...parsed,
       runtime: parsed.runtime as ScriptRuntimeId
     })
+  })
+
+  const DbEngineSchema = z.enum(['pglite', 'postgres', 'oracle', 'sqlite', 'mysql', 'mariadb', 'mssql'])
+  const DbConfigSchema = z.object({
+    host: z.string().max(500).optional(),
+    port: z.number().int().min(1).max(65535).optional(),
+    database: z.string().max(500).optional(),
+    serviceName: z.string().max(500).optional(),
+    username: z.string().max(500).optional(),
+    filePath: z.string().max(1500).optional(),
+    ssl: z.boolean().optional(),
+    oracleMode: z.enum(['thin', 'thick']).optional(),
+    instantClientDir: z.string().max(1000).optional(),
+    defaultSchema: z.string().max(200).optional()
+  })
+
+  ipcMain.handle('database:listConnections', (event, rawProjectId) => {
+    assertLocalRendererFrame(event)
+    const projectId = IdSchema.nullable().optional().parse(rawProjectId)
+    return listDatabaseConnections(projectId)
+  })
+
+  ipcMain.handle('database:saveConnection', (event, rawInput) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        id: IdSchema.optional(),
+        projectId: IdSchema.nullable().optional(),
+        name: z.string().min(1).max(200),
+        engine: DbEngineSchema,
+        config: DbConfigSchema,
+        password: z.string().max(4000).nullable().optional(),
+        readOnly: z.boolean().optional(),
+        ephemeralSecret: z.boolean().optional()
+      })
+      .parse(rawInput)
+    return saveDatabaseConnection(parsed)
+  })
+
+  ipcMain.handle('database:deleteConnection', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    const connectionId = IdSchema.parse(rawId)
+    return deleteDatabaseConnection(connectionId)
+  })
+
+  ipcMain.handle('database:testConnection', (event, rawInputOrId) => {
+    assertLocalRendererFrame(event)
+    if (typeof rawInputOrId === 'string') {
+      return testDatabaseConnection(IdSchema.parse(rawInputOrId))
+    }
+    const parsed = z
+      .object({
+        id: IdSchema.optional(),
+        projectId: IdSchema.nullable().optional(),
+        name: z.string().max(200).default('Test'),
+        engine: DbEngineSchema,
+        config: DbConfigSchema,
+        password: z.string().max(4000).nullable().optional(),
+        readOnly: z.boolean().optional(),
+        ephemeralSecret: z.boolean().optional()
+      })
+      .parse(rawInputOrId)
+    return testDatabaseConnection(parsed)
+  })
+
+  ipcMain.handle('database:introspectCatalog', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    return introspectDatabaseCatalog(IdSchema.parse(rawId))
+  })
+
+  ipcMain.handle('database:executeQuery', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        connectionId: IdSchema,
+        sql: z.string().min(1).max(2_000_000),
+        options: z
+          .object({
+            maxRows: z.number().int().min(1).max(50_000).optional(),
+            queryRunId: IdSchema.optional()
+          })
+          .optional()
+      })
+      .parse(raw)
+    return executeDatabaseQuery(parsed.connectionId, parsed.sql, parsed.options)
+  })
+
+  ipcMain.handle('database:cancelQuery', (event, rawRunId) => {
+    assertLocalRendererFrame(event)
+    return cancelDatabaseQuery(IdSchema.parse(rawRunId))
+  })
+
+  ipcMain.handle('database:explainQuery', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        connectionId: IdSchema,
+        sql: z.string().min(1).max(2_000_000)
+      })
+      .parse(raw)
+    return explainDatabaseQuery(parsed.connectionId, parsed.sql)
   })
 }

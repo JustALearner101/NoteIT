@@ -173,7 +173,8 @@ function execTediousSql(
     signal?.addEventListener('abort', onAbort, { once: true })
 
     request.on('columnMetadata', (cols) => {
-      columns = cols.map((c) => c.colName)
+      const list = Array.isArray(cols) ? cols : [cols]
+      columns = list.map((c) => String((c as { colName?: unknown }).colName ?? ''))
     })
 
     request.on('row', (rowCols) => {

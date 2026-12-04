@@ -71,6 +71,7 @@ import {
   testMcpConnection,
   upsertMcpServer
 } from './services/mcp.service'
+import { disposeAllDatabaseSessions } from './services/db-workbench/connection-manager.service'
 import {
   createTerminalSession,
   detectInstalledClis,
@@ -1105,6 +1106,7 @@ app.on('before-quit', () => {
   closeAllSpecWatchers()
   killAllTerminalSessions()
   void disconnectAllMcpServers()
+  void disposeAllDatabaseSessions()
 
   try {
     gcOrphanAssets()

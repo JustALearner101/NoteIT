@@ -169,7 +169,7 @@ export function assertReadOnlySafeSql(sql: string): { allowed: true } | { allowe
     return { allowed: false, reason: 'No executable SQL tokens found' }
   }
 
-  const first = tokens[0].toUpperCase()
+  const first = tokens[0]!.toUpperCase()
   if (first === 'BEGIN' || first === 'DECLARE') {
     return { allowed: false, reason: `Anonymous block (${first}) is blocked in Read-Only mode` }
   }

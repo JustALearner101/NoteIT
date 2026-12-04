@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import oracledb from 'oracledb'
+import oracledb, { type Connection as OracleConnection } from 'oracledb'
 import { assertReadOnlySafeSql, redactDatabaseSecrets } from '../../../../shared/db-workbench/connection-uri'
 import type {
   DatabaseCatalogSnapshot,
@@ -236,7 +236,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
   },
 
   async closeSession(session: DbDriverSession): Promise<void> {
-    const { connection } = session.handle as { connection: oracledb.Connection }
+    const { connection } = session.handle as { connection: OracleConnection }
     await connection.close()
   },
 
@@ -245,7 +245,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
     try {
       const session = await this.openSession(conn)
       try {
-        const { connection } = session.handle as { connection: oracledb.Connection }
+        const { connection } = session.handle as { connection: OracleConnection }
         const res = await connection.execute<{ BANNER?: string }>(
           'SELECT BANNER FROM V$VERSION WHERE ROWNUM = 1',
           [],
@@ -271,7 +271,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
 
   async introspectCatalog(session: DbDriverSession, connectionId: string): Promise<DatabaseCatalogSnapshot> {
     const { connection, serviceName } = session.handle as {
-      connection: oracledb.Connection
+      connection: OracleConnection
       serviceName: string
     }
     const opts = { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -353,7 +353,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
       if (!guard.allowed) throw new Error(guard.reason)
     }
 
-    const { connection } = session.handle as { connection: oracledb.Connection }
+    const { connection } = session.handle as { connection: OracleConnection }
     const maxRows = options?.maxRows ?? 1000
     const queryRunId = options?.queryRunId ?? randomUUID()
     const started = performance.now()
@@ -364,7 +364,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
     options?.signal?.addEventListener('abort', abortHandler, { once: true })
 
     try {
-      const bindParams = (options?.params ?? []) as oracledb.BindParameters
+      const bindParams = options?.params ?? []
       const res = await connection.execute<Record<string, unknown>>(sql, bindParams, {
         outFormat: oracledb.OUT_FORMAT_OBJECT,
         maxRows: maxRows + 1,
@@ -372,7 +372,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
         fetchInfo: undefined
       })
 
-      const colNames = (res.metaData ?? []).map((m) => m.name)
+      const colNames = (res.metaData ?? []).map((m: { name: string }) => m.name)
       const rawRows = res.rows ?? []
       const truncated = rawRows.length > maxRows
       const sliced = truncated ? rawRows.slice(0, maxRows) : rawRows
@@ -380,8 +380,8 @@ export const oracleAdapter: DatabaseDriverAdapter = {
       return {
         queryRunId,
         connectionId: session.connectionId,
-        columns: colNames.map((name) => ({ name })),
-        rows: sliced.map((r) => normalizeDbRow(r, colNames)),
+        columns: colNames.map((name: string) => ({ name })),
+        rows: sliced.map((r: Record<string, unknown>) => normalizeDbRow(r, colNames)),
         rowCount: res.rowsAffected ?? sliced.length,
         truncated,
         durationMs: Math.round(performance.now() - started),
@@ -400,7 +400,7 @@ export const oracleAdapter: DatabaseDriverAdapter = {
       const guard = assertReadOnlySafeSql(sql)
       if (!guard.allowed) throw new Error(guard.reason)
     }
-    const { connection } = session.handle as { connection: oracledb.Connection }
+    const { connection } = session.handle as { connection: OracleConnection }
     const started = performance.now()
     const stmtId = `NOTEIT_${Date.now()}`
     await connection.execute(`EXPLAIN PLAN SET STATEMENT_ID = '${stmtId}' FOR ${sql}`)
@@ -409,11 +409,11 @@ export const oracleAdapter: DatabaseDriverAdapter = {
       { id: stmtId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     )
-    const lines = (planRes.rows ?? []).map((r) => r.PLAN_TABLE_OUTPUT)
+    const lines = (planRes.rows ?? []).map((r: { PLAN_TABLE_OUTPUT: string }) => r.PLAN_TABLE_OUTPUT)
     return {
       engine: 'oracle',
       rawPlan: lines.join('\n'),
-      rootNodes: lines.map((line, i) => ({
+      rootNodes: lines.map((line: string, i: number) => ({
         id: `ora-${i}`,
         operation: line,
         children: []

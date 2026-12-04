@@ -562,7 +562,10 @@ export const postgresAdapter: DatabaseDriverAdapter = {
         const res = await client.query(sql)
         const arr = Array.isArray(res) ? res : [res]
         return arr.map((r) => ({
-          fields: r.fields.map((f) => ({ name: f.name, dataTypeID: f.dataTypeID })),
+          fields: r.fields.map((f: { name: string; dataTypeID?: number }) => ({
+            name: f.name,
+            dataTypeID: f.dataTypeID
+          })),
           rows: r.rows as Array<Record<string, unknown>>,
           rowCount: r.rowCount,
           command: r.command

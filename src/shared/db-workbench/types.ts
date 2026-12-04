@@ -30,8 +30,8 @@ export interface WorkbenchDatabaseConnection {
   hasSecret: boolean
   ephemeralSecret: boolean
   builtIn?: boolean
-  createdAt: string
-  updatedAt: string
+  createdAt: number
+  updatedAt: number
 }
 
 export interface SaveDbConnectionInput {
