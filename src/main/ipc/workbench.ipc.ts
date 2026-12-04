@@ -42,6 +42,18 @@ import {
   testDatabaseConnection
 } from '../services/db-workbench/connection-manager.service'
 import type { GridRowMutation } from '@shared/db-workbench/grid-mutations-export'
+import type { MigrationConversionRule } from '@shared/migration-studio/types'
+import { detectMigrationEngines } from '../services/migration-studio/cli-adapters'
+import {
+  analyzeProjectMigrationCompatibility,
+  deleteProjectConversionRule,
+  extractMigrationSourcesFromConnection,
+  getProjectMigrationInventory,
+  importMigrationSources,
+  listProjectConversionRules,
+  runMigrationConversion,
+  saveProjectConversionRule
+} from '../services/migration-studio/migration-orchestrator.service'
 
 function assertLocalRendererFrame(event: IpcMainInvokeEvent): void {
   const frameUrl = event.senderFrame?.url ?? ''
@@ -476,5 +488,83 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
   ipcMain.handle('database:deleteSnippet', (event, rawId) => {
     assertLocalRendererFrame(event)
     return deleteSqlSnippet(IdSchema.parse(rawId))
+  })
+
+  const MigEngineSchema = z.enum(['builtin-ts', 'ora2pg', 'transqlate', 'sqlglot'])
+
+  ipcMain.handle('migration:detectEngines', (event, rawPaths) => {
+    assertLocalRendererFrame(event)
+    const paths = z
+      .record(MigEngineSchema, z.string().max(1000))
+      .optional()
+      .parse(rawPaths)
+    return detectMigrationEngines(paths)
+  })
+
+  ipcMain.handle('migration:importSources', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        projectId: IdSchema,
+        paths: z.array(z.string().min(1).max(1500)).min(1).max(200)
+      })
+      .parse(raw)
+    return importMigrationSources(parsed.projectId, parsed.paths)
+  })
+
+  ipcMain.handle('migration:extractFromConnection', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        projectId: IdSchema,
+        connectionId: IdSchema,
+        schema: z.string().max(200).optional()
+      })
+      .parse(raw)
+    return extractMigrationSourcesFromConnection(parsed.projectId, parsed.connectionId, parsed.schema)
+  })
+
+  ipcMain.handle('migration:getInventory', (event, rawProjectId) => {
+    assertLocalRendererFrame(event)
+    return getProjectMigrationInventory(IdSchema.parse(rawProjectId))
+  })
+
+  ipcMain.handle('migration:analyzeCompatibility', (event, rawProjectId) => {
+    assertLocalRendererFrame(event)
+    return analyzeProjectMigrationCompatibility(IdSchema.parse(rawProjectId))
+  })
+
+  ipcMain.handle('migration:listRules', (event, rawProjectId) => {
+    assertLocalRendererFrame(event)
+    return listProjectConversionRules(IdSchema.parse(rawProjectId))
+  })
+
+  ipcMain.handle('migration:saveRule', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        projectId: IdSchema,
+        rule: z.any()
+      })
+      .parse(raw)
+    return saveProjectConversionRule(parsed.projectId, parsed.rule as MigrationConversionRule)
+  })
+
+  ipcMain.handle('migration:deleteRule', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    return deleteProjectConversionRule(IdSchema.parse(rawId))
+  })
+
+  ipcMain.handle('migration:runConversion', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        projectId: IdSchema,
+        engineId: MigEngineSchema,
+        objectIds: z.array(IdSchema).max(500).optional(),
+        executableOverride: z.string().max(1000).optional()
+      })
+      .parse(raw)
+    return runMigrationConversion(parsed)
   })
 }

@@ -275,6 +275,21 @@ const noteitAPI: NoteItAPI = {
     listSnippets: () => ipcRenderer.invoke('database:listSnippets'),
     saveSnippet: (input) => ipcRenderer.invoke('database:saveSnippet', input),
     deleteSnippet: (id) => ipcRenderer.invoke('database:deleteSnippet', id)
+  },
+
+  migration: {
+    detectEngines: (customPaths) => ipcRenderer.invoke('migration:detectEngines', customPaths),
+    importSources: (projectId, paths) =>
+      ipcRenderer.invoke('migration:importSources', { projectId, paths }),
+    extractFromConnection: (projectId, connectionId, schema) =>
+      ipcRenderer.invoke('migration:extractFromConnection', { projectId, connectionId, schema }),
+    getInventory: (projectId) => ipcRenderer.invoke('migration:getInventory', projectId),
+    analyzeCompatibility: (projectId) =>
+      ipcRenderer.invoke('migration:analyzeCompatibility', projectId),
+    listRules: (projectId) => ipcRenderer.invoke('migration:listRules', projectId),
+    saveRule: (projectId, rule) => ipcRenderer.invoke('migration:saveRule', { projectId, rule }),
+    deleteRule: (ruleId) => ipcRenderer.invoke('migration:deleteRule', ruleId),
+    runConversion: (input) => ipcRenderer.invoke('migration:runConversion', input)
   }
 }
 
