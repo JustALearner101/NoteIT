@@ -14,6 +14,8 @@ files:
 asar: true
 asarUnpack:
   - node_modules/@lydell/node-pty/**
+  - node_modules/@electric-sql/pglite/**
+  - node_modules/oracledb/**
 extraResources:
   - from: resources/help
     to: help
