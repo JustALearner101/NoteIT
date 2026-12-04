@@ -23,6 +23,12 @@ import type {
   MigrationValidationReport
 } from './migration-studio/topological-order-and-report'
 import type {
+  ApiAuthConfig,
+  ApiEnvironment,
+  ApiHttpResponse,
+  ApiRequestSpec
+} from './api-workbench/types'
+import type {
   AgentSessionRecord,
   AIAttachment,
   AIMessageRecord,
@@ -818,5 +824,27 @@ export interface NoteItAPI {
       projectId: string,
       targetDir: string
     ): Promise<{ targetDir: string; filesWritten: string[] }>
+  }
+
+  apiWorkbench: {
+    sendHttpRequest(input: {
+      requestRunId?: string
+      projectId?: string | null
+      request: ApiRequestSpec
+      authChain?: ApiAuthConfig[]
+      environmentId?: string | null
+    }): Promise<ApiHttpResponse>
+    cancelHttpRequest(requestRunId: string): Promise<{ cancelled: boolean }>
+    listEnvironments(): Promise<ApiEnvironment[]>
+    saveEnvironment(env: ApiEnvironment): Promise<ApiEnvironment>
+    deleteEnvironment(envId: string): Promise<{ ok: boolean }>
+    syncLinkedFolder(projectId: string): Promise<{ imported: number; exported: number }>
+    exchangeOAuth2ClientCredentials(input: {
+      tokenUrl: string
+      clientId: string
+      clientSecret: string
+      scope?: string
+      secretRefKey: string
+    }): Promise<{ ok: boolean; expiresIn?: number; error?: string }>
   }
 }
