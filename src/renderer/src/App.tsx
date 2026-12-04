@@ -20,6 +20,7 @@ import { Button } from '@renderer/components/ui'
 import type { Page } from '@shared/types/domain'
 
 import { MissionBriefingDrawer } from '@renderer/components/agents/MissionBriefingDrawer'
+import { QuickToolDrawer } from '@renderer/components/quick-tools/QuickToolDrawer'
 
 const LazyViewFallback: React.FC<{ label?: string }> = ({ label = 'Loading view…' }) => (
   <div
@@ -1008,6 +1009,7 @@ export const App: React.FC = () => {
 
         {/* Keyboard Shortcuts Cheatsheet Modal (Ctrl+/) */}
         <ShortcutCheatsheetModal />
+        <QuickToolDrawer />
 
         {/* Slide-over Mission Briefing Command Deck (Ctrl+Shift+D) */}
         {missionBriefingPage && (

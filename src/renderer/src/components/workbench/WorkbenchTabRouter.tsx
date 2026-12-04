@@ -1,8 +1,8 @@
 import React from 'react'
-import { Wrench } from 'lucide-react'
 import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { DiagramWorkbenchView } from '@renderer/workbenches/diagrams/DiagramWorkbenchView'
+import { QuickToolSurface } from '@renderer/components/quick-tools/QuickToolSurface'
 import { WorkbenchErrorBoundary } from './WorkbenchErrorBoundary'
 
 export interface WorkbenchTabRouterProps {
@@ -39,15 +39,7 @@ export const WorkbenchTabRouter: React.FC<WorkbenchTabRouterProps> = ({
       )
     }
 
-    return (
-      <div className="h-full flex flex-col items-center justify-center p-6 text-center gap-2">
-        <Wrench size={20} className="text-ink-muted" aria-hidden="true" />
-        <div className="text-[13.5px] font-medium text-ink-primary">{label}</div>
-        <div className="text-[12px] text-ink-secondary">
-          Quick Tool tab <span className="font-mono">{targetId}</span> ready.
-        </div>
-      </div>
-    )
+    return <QuickToolSurface toolId={targetId} instanceId={instanceId} tabUri={tabUri} />
   }
 
   return (
