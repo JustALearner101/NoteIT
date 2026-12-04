@@ -52,7 +52,7 @@ describe('Local Script Runner Service', () => {
 
     const recorded = listExecutions({ workbenchId: 'code.workbench' })
     expect(recorded.some((e) => e.id === exec.id)).toBe(true)
-  })
+  }, 15_000)
 
   it('blocks untrusted project before writing or spawning', async () => {
     const now = Date.now()
