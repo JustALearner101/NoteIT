@@ -1,3 +1,5 @@
+import type { ArtifactType } from './workbench'
+
 export type MarkerColor = 'cobalt' | 'amber' | 'teal' | 'red' | 'violet' | 'slate'
 export type PageMode = 'block' | 'canvas'
 export type TaskStatus = 'backlog' | 'in_progress' | 'review' | 'done'
@@ -61,6 +63,7 @@ export type BlockType =
   | 'divider'
   | 'math'
   | 'table'
+  | 'artifact'
 
 export interface DBMLTableLayout {
   [tableName: string]: { x: number; y: number; color?: MarkerColor }
@@ -103,6 +106,9 @@ export interface DocumentBlock {
   assetMime?: string
   assetName?: string
   assetSize?: number
+  // For 'artifact' block (referensi ke workbench_artifacts)
+  artifactId?: string
+  artifactType?: ArtifactType
 }
 
 export interface SpatialCanvasNodeData {
@@ -818,3 +824,5 @@ export interface VoiceSynthesizeResult {
   mimeType?: string
   error?: string
 }
+
+export * from './workbench'
