@@ -37,6 +37,11 @@ const ProjectDatabaseBlock = React.lazy(() =>
     default: m.ProjectDatabaseBlock
   }))
 )
+const ArtifactEmbedBlock = React.lazy(() =>
+  import('./ArtifactEmbedBlock').then((m) => ({
+    default: m.ArtifactEmbedBlock
+  }))
+)
 
 const BlockStudioFallback: React.FC<{ label: string }> = ({ label }) => (
   <div className="my-3 p-4 rounded-[12px] bg-surface-elevated border border-border-hairline font-mono text-xs text-ink-muted">
@@ -499,6 +504,13 @@ export const BlockBodyRenderer: React.FC<BlockBodyRendererProps> = ({
             items={block.databaseItems || []}
             onChange={(updates) => onUpdateBlock(block.id, updates)}
           />
+        </Suspense>
+      )
+
+    case 'artifact':
+      return (
+        <Suspense fallback={<BlockStudioFallback label="Artifact Embed" />}>
+          <ArtifactEmbedBlock block={block} onUpdateBlock={onUpdateBlock} />
         </Suspense>
       )
 

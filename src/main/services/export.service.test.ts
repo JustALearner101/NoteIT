@@ -530,3 +530,23 @@ describe('export.service — v2.5 math & table blocks', () => {
     expect(renderBlock(tableBlock)).toBe('| A | B |\n| --- | --- |\n| 1 | 2 |')
   })
 })
+
+describe('export.service — v3.0 artifact blocks', () => {
+  it('serializes artifact blocks with fenced language and provenance comment cleanly', () => {
+    const md = pageToMarkdown(
+      makePage({
+        blocks: [
+          makeBlock({
+            id: 'art-blk-1',
+            type: 'artifact',
+            artifactId: 'art-123',
+            artifactType: 'diagram.mermaid',
+            content: 'graph TD; A-->B;'
+          })
+        ]
+      })
+    )
+    expect(md).toContain('```mermaid\ngraph TD; A-->B;\n```')
+    expect(md).toContain('noteit-artifact: art-123')
+  })
+})
