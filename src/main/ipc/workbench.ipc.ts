@@ -16,6 +16,12 @@ import { ArtifactTypeSchema } from '@shared/workbench-registry'
 import { deleteArtifact, exportArtifactToFile, readArtifactContent, saveArtifact } from '../services/artifact.service'
 import { cancelExecution, startProcessExecution } from '../services/execution.service'
 import {
+  detectScriptRuntimes,
+  resolveScriptCommandPreview,
+  runLocalScratchScript,
+  type ScriptRuntimeId
+} from '../services/script-runner.service'
+import {
   exportProjectToDirectory,
   importProjectFromDirectory,
   linkProjectFolder,
@@ -266,5 +272,50 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
       .optional()
       .parse(rawFilter)
     return listExecutions(filter)
+  })
+
+  ipcMain.handle('codeWorkbench:detectRuntimes', (event) => {
+    assertLocalRendererFrame(event)
+    return detectScriptRuntimes()
+  })
+
+  ipcMain.handle('codeWorkbench:previewCommand', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        runtime: z.enum(['node', 'python', 'pwsh', 'bash']),
+        executableOverride: z.string().max(500).optional(),
+        args: z.array(z.string().max(1000)).max(50).optional(),
+        cwd: z.string().max(1000).optional(),
+        envOverrides: z.record(z.string(), z.string()).optional()
+      })
+      .parse(raw)
+    return resolveScriptCommandPreview({
+      runtime: parsed.runtime as ScriptRuntimeId,
+      executableOverride: parsed.executableOverride,
+      args: parsed.args,
+      cwd: parsed.cwd,
+      envOverrides: parsed.envOverrides
+    })
+  })
+
+  ipcMain.handle('codeWorkbench:runScratchScript', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        projectId: IdSchema.nullable().optional(),
+        runtime: z.enum(['node', 'python', 'pwsh', 'bash']),
+        code: z.string().max(512 * 1024),
+        args: z.array(z.string().max(1000)).max(50).optional(),
+        cwd: z.string().max(1000).optional(),
+        envOverrides: z.record(z.string(), z.string()).optional(),
+        timeoutMs: z.number().int().min(1000).max(300_000).optional(),
+        executableOverride: z.string().max(500).optional()
+      })
+      .parse(raw)
+    return runLocalScratchScript({
+      ...parsed,
+      runtime: parsed.runtime as ScriptRuntimeId
+    })
   })
 }

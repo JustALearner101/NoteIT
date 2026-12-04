@@ -33,6 +33,9 @@ export default defineConfig({
           manualChunks(id) {
             const normalized = id.replace(/\\/g, '/')
             if (normalized.includes('node_modules')) {
+              if (normalized.includes('/prettier/')) {
+                return 'prettier'
+              }
               if (normalized.includes('/@openuidev/')) {
                 return 'vendor-openui'
               }

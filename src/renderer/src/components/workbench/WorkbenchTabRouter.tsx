@@ -2,6 +2,7 @@ import React from 'react'
 import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { DiagramWorkbenchView } from '@renderer/workbenches/diagrams/DiagramWorkbenchView'
+import { CodeWorkbenchView } from '@renderer/workbenches/code/CodeWorkbenchView'
 import { QuickToolSurface } from '@renderer/components/quick-tools/QuickToolSurface'
 import { WorkbenchErrorBoundary } from './WorkbenchErrorBoundary'
 
@@ -31,6 +32,9 @@ export const WorkbenchTabRouter: React.FC<WorkbenchTabRouterProps> = ({
     if (kind === 'workbench') {
       if (targetId === 'diagrams.modeling') {
         return <DiagramWorkbenchView sessionId={instanceId} />
+      }
+      if (targetId === 'code.workbench') {
+        return <CodeWorkbenchView sessionId={instanceId} />
       }
       return (
         <div className="h-full flex items-center justify-center p-6 text-center text-[13px] text-ink-secondary">

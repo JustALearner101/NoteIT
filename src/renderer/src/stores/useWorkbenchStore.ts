@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createWorkbenchRegistry } from '@shared/workbench-registry'
 import { registerBuiltinQuickTools } from '@shared/quick-tools'
 import { DIAGRAM_WORKBENCH_MANIFEST } from '@renderer/workbenches/diagrams/diagram-workbench.manifest'
+import { CODE_WORKBENCH_MANIFEST } from '@renderer/workbenches/code/code-workbench.manifest'
 import type {
   QuickToolManifest,
   WorkbenchArtifact,
@@ -36,6 +37,7 @@ function writeStringArray(key: string, items: string[]): void {
 
 export const defaultWorkbenchRegistry = createWorkbenchRegistry()
 defaultWorkbenchRegistry.registerWorkbench(DIAGRAM_WORKBENCH_MANIFEST)
+defaultWorkbenchRegistry.registerWorkbench(CODE_WORKBENCH_MANIFEST)
 registerBuiltinQuickTools(defaultWorkbenchRegistry)
 
 interface WorkbenchStoreState {

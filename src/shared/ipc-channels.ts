@@ -665,4 +665,39 @@ export interface NoteItAPI {
       callback: (event: { executionId: string; stream: 'stdout' | 'stderr'; text: string }) => void
     ): () => void
   }
+
+  codeWorkbench: {
+    detectRuntimes(): Promise<
+      {
+        id: 'node' | 'python' | 'pwsh' | 'bash'
+        label: string
+        available: boolean
+        executable: string
+        version: string | null
+      }[]
+    >
+    previewCommand(input: {
+      runtime: 'node' | 'python' | 'pwsh' | 'bash'
+      executableOverride?: string
+      args?: string[]
+      cwd?: string
+      envOverrides?: Record<string, string>
+    }): Promise<{
+      runtime: 'node' | 'python' | 'pwsh' | 'bash'
+      executable: string
+      argsPreview: string[]
+      cwd: string
+      envOverrides: Record<string, string>
+    }>
+    runScratchScript(input: {
+      projectId?: string | null
+      runtime: 'node' | 'python' | 'pwsh' | 'bash'
+      code: string
+      args?: string[]
+      cwd?: string
+      envOverrides?: Record<string, string>
+      timeoutMs?: number
+      executableOverride?: string
+    }): Promise<WorkbenchExecution>
+  }
 }
