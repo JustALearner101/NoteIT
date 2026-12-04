@@ -28,15 +28,20 @@ import {
   setProjectTrust
 } from '../services/project-bundle.service'
 import {
+  applyGridMutationBatch,
   cancelDatabaseQuery,
   deleteDatabaseConnection,
+  deleteSqlSnippet,
   executeDatabaseQuery,
   explainDatabaseQuery,
   introspectDatabaseCatalog,
   listDatabaseConnections,
+  listSqlSnippets,
   saveDatabaseConnection,
+  saveSqlSnippet,
   testDatabaseConnection
 } from '../services/db-workbench/connection-manager.service'
+import type { GridRowMutation } from '@shared/db-workbench/grid-mutations-export'
 
 function assertLocalRendererFrame(event: IpcMainInvokeEvent): void {
   const frameUrl = event.senderFrame?.url ?? ''
@@ -428,5 +433,48 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
       })
       .parse(raw)
     return explainDatabaseQuery(parsed.connectionId, parsed.sql)
+  })
+
+  ipcMain.handle('database:applyMutationBatch', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        connectionId: IdSchema,
+        schema: z.string().max(200).optional(),
+        table: z.string().min(1).max(200),
+        primaryKeyColumns: z.array(z.string().min(1).max(200)).min(1).max(20),
+        edits: z.array(z.any()).min(1).max(500)
+      })
+      .parse(raw)
+    return applyGridMutationBatch(parsed.connectionId, {
+      schema: parsed.schema,
+      table: parsed.table,
+      primaryKeyColumns: parsed.primaryKeyColumns,
+      edits: parsed.edits as GridRowMutation[]
+    })
+  })
+
+  ipcMain.handle('database:listSnippets', (event) => {
+    assertLocalRendererFrame(event)
+    return listSqlSnippets()
+  })
+
+  ipcMain.handle('database:saveSnippet', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const parsed = z
+      .object({
+        id: IdSchema.optional(),
+        name: z.string().min(1).max(200),
+        description: z.string().max(1000).optional(),
+        dialect: z.enum(['any', 'pglite', 'postgres', 'oracle', 'sqlite', 'mysql', 'mariadb', 'mssql']).optional(),
+        sql: z.string().min(1).max(500_000)
+      })
+      .parse(raw)
+    return saveSqlSnippet(parsed)
+  })
+
+  ipcMain.handle('database:deleteSnippet', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    return deleteSqlSnippet(IdSchema.parse(rawId))
   })
 }

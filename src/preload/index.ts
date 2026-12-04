@@ -269,7 +269,12 @@ const noteitAPI: NoteItAPI = {
     executeQuery: (connectionId, sql, options) =>
       ipcRenderer.invoke('database:executeQuery', { connectionId, sql, options }),
     cancelQuery: (queryRunId) => ipcRenderer.invoke('database:cancelQuery', queryRunId),
-    explainQuery: (connectionId, sql) => ipcRenderer.invoke('database:explainQuery', { connectionId, sql })
+    explainQuery: (connectionId, sql) => ipcRenderer.invoke('database:explainQuery', { connectionId, sql }),
+    applyMutationBatch: (connectionId, input) =>
+      ipcRenderer.invoke('database:applyMutationBatch', { connectionId, ...input }),
+    listSnippets: () => ipcRenderer.invoke('database:listSnippets'),
+    saveSnippet: (input) => ipcRenderer.invoke('database:saveSnippet', input),
+    deleteSnippet: (id) => ipcRenderer.invoke('database:deleteSnippet', id)
   }
 }
 

@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { redactDatabaseSecrets } from '../../../shared/db-workbench/connection-uri'
+import {
+  buildGridMutationBatch,
+  type GridRowMutation
+} from '../../../shared/db-workbench/grid-mutations-export'
 import type {
   DatabaseCatalogSnapshot,
   DatabaseConnectionConfig,
@@ -8,8 +12,10 @@ import type {
   DatabaseQueryResult,
   DatabaseTestConnectionResult,
   SaveDbConnectionInput,
+  SqlSnippetRecord,
   WorkbenchDatabaseConnection
 } from '../../../shared/db-workbench/types'
+import { getDb } from '../../db/client'
 import {
   deleteConnectionRow,
   getConnectionRow,
@@ -363,6 +369,152 @@ export async function explainDatabaseQuery(
 ): Promise<DatabaseExplainResult> {
   const session = await getOrOpenSession(connectionId)
   return ADAPTERS[session.engine].explainQuery(session, sql)
+}
+
+export async function applyGridMutationBatch(
+  connectionId: string,
+  input: {
+    schema?: string
+    table: string
+    primaryKeyColumns: string[]
+    edits: GridRowMutation[]
+  }
+): Promise<{ appliedCount: number; previewSql: string }> {
+  const session = await getOrOpenSession(connectionId)
+  if (session.readOnly) {
+    throw new Error('Connection is in Read-Only mode. Grid mutations are blocked.')
+  }
+
+  const built = buildGridMutationBatch({
+    engine: session.engine,
+    schema: input.schema,
+    table: input.table,
+    primaryKeyColumns: input.primaryKeyColumns,
+    edits: input.edits
+  })
+  if (!built.ok) {
+    throw new Error(built.error)
+  }
+  if (built.statements.length === 0) {
+    return { appliedCount: 0, previewSql: '' }
+  }
+
+  const adapter = ADAPTERS[session.engine]
+  const usesExplicitBegin = session.engine !== 'oracle'
+  if (usesExplicitBegin) {
+    await adapter.executeQuery(session, 'BEGIN')
+  }
+  try {
+    for (const stmt of built.statements) {
+      await adapter.executeQuery(session, stmt.sql, { params: stmt.params })
+    }
+    if (usesExplicitBegin) {
+      await adapter.executeQuery(session, 'COMMIT')
+    } else {
+      await adapter.executeQuery(session, 'COMMIT')
+    }
+    return {
+      appliedCount: built.statements.length,
+      previewSql: built.statements.map((s) => s.previewSql).join('\n')
+    }
+  } catch (err) {
+    await adapter.executeQuery(session, 'ROLLBACK').catch(() => undefined)
+    throw err
+  }
+}
+
+export function listSqlSnippets(): SqlSnippetRecord[] {
+  const db = getDb()
+  const rows = db
+    .prepare(
+      `SELECT id, name, description, content, metadata_json, created_at, updated_at
+       FROM workbench_templates
+       WHERE workbench_id = ? AND template_type = 'sql-snippet'
+       ORDER BY updated_at DESC`
+    )
+    .all(DB_WORKBENCH_ID) as Array<{
+    id: string
+    name: string
+    description: string
+    content: string
+    metadata_json: string
+    created_at: number
+    updated_at: number
+  }>
+
+  return rows.map((r) => {
+    let dialect: SqlSnippetRecord['dialect'] = 'any'
+    try {
+      const meta = JSON.parse(r.metadata_json) as { dialect?: SqlSnippetRecord['dialect'] }
+      if (meta.dialect) dialect = meta.dialect
+    } catch {
+      // ignore
+    }
+    return {
+      id: r.id,
+      name: r.name,
+      description: r.description,
+      dialect,
+      sql: r.content,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at
+    }
+  })
+}
+
+export function saveSqlSnippet(input: {
+  id?: string
+  name: string
+  description?: string
+  dialect?: SqlSnippetRecord['dialect']
+  sql: string
+}): SqlSnippetRecord {
+  const db = getDb()
+  const id = input.id?.trim() || `snippet-${randomUUID().slice(0, 10)}`
+  const now = Date.now()
+  const existing = db
+    .prepare('SELECT created_at FROM workbench_templates WHERE id = ?')
+    .get(id) as { created_at: number } | undefined
+  const createdAt = existing?.created_at ?? now
+  const dialect = input.dialect ?? 'any'
+  const description = input.description?.trim() ?? ''
+
+  db.prepare(
+    `INSERT INTO workbench_templates (
+       id, workbench_id, name, description, template_type, content, metadata_json, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, 'sql-snippet', ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
+       description = excluded.description,
+       content = excluded.content,
+       metadata_json = excluded.metadata_json,
+       updated_at = excluded.updated_at`
+  ).run(
+    id,
+    DB_WORKBENCH_ID,
+    input.name.trim() || 'Untitled Snippet',
+    description,
+    input.sql,
+    JSON.stringify({ dialect }),
+    createdAt,
+    now
+  )
+
+  return {
+    id,
+    name: input.name.trim() || 'Untitled Snippet',
+    description,
+    dialect,
+    sql: input.sql,
+    createdAt,
+    updatedAt: now
+  }
+}
+
+export function deleteSqlSnippet(id: string): { ok: boolean } {
+  const db = getDb()
+  db.prepare(`DELETE FROM workbench_templates WHERE id = ? AND template_type = 'sql-snippet'`).run(id)
+  return { ok: true }
 }
 
 export async function disposeAllDatabaseSessions(): Promise<void> {

@@ -1,6 +1,6 @@
 {
   "name": "noteit-workbench",
-  "version": "3.0.0-beta.0",
+  "version": "3.0.0-beta.1",
   "author": "NoteIT",
   "description": "NoteIT v3.0 — Extensible Local-First Desktop Engineering Workbench",
   "main": "./out/main/index.js",

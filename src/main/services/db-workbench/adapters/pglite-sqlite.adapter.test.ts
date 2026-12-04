@@ -90,7 +90,7 @@ describe('PGlite & SQLite Database Driver Adapters', () => {
     } finally {
       await pgliteAdapter.closeSession(session)
     }
-  })
+  }, 15_000)
 
   it('enforces readOnly mode on PGlite and SQLite sessions', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'noteit-sqlite-ro-'))

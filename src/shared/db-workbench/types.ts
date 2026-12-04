@@ -172,3 +172,13 @@ export interface DatabaseTestConnectionResult {
   serverVersion?: string
   error?: string
 }
+
+export interface SqlSnippetRecord {
+  id: string
+  name: string
+  description: string
+  dialect: DatabaseEngine | 'any'
+  sql: string
+  createdAt: number
+  updatedAt: number
+}
