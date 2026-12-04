@@ -83,13 +83,13 @@ export const StandardWorkbenchShell: React.FC<StandardWorkbenchShellProps> = ({
 
   return (
     <div className="h-full flex flex-col bg-surface-canvas overflow-hidden">
-      {/* 38px Compact Workbench Toolbar */}
-      <header className="h-[38px] shrink-0 px-3 border-b border-border-hairline bg-surface-chrome/70 flex items-center justify-between gap-2">
+      {/* Compact Workbench Toolbar */}
+      <header className="min-h-[38px] shrink-0 px-3 py-1 border-b border-border-hairline bg-surface-chrome/70 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded-[5px] bg-surface-elevated border border-border-hairline text-ink-secondary shrink-0">
             {manifest.code}
           </span>
-          <h1 className="text-[12.5px] font-semibold text-ink-primary truncate">{manifest.name}</h1>
+          <h1 className="text-[12.5px] font-semibold text-ink-primary whitespace-nowrap shrink-0">{manifest.name}</h1>
 
           <div className="h-3.5 w-px bg-border-hairline mx-1 shrink-0" aria-hidden="true" />
 

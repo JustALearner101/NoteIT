@@ -1,13 +1,9 @@
-import React, { Suspense } from 'react'
+import React from 'react'
 import { Wrench } from 'lucide-react'
 import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
+import { DiagramWorkbenchView } from '@renderer/workbenches/diagrams/DiagramWorkbenchView'
 import { WorkbenchErrorBoundary } from './WorkbenchErrorBoundary'
-
-const LazyDiagramWorkbench = React.lazy(async () => {
-  const mod = await import('@renderer/workbenches/diagrams/DiagramWorkbenchView')
-  return { default: mod.DiagramWorkbenchView }
-})
 
 export interface WorkbenchTabRouterProps {
   kind: 'workbench' | 'quick-tool'
@@ -34,7 +30,7 @@ export const WorkbenchTabRouter: React.FC<WorkbenchTabRouterProps> = ({
   const renderContent = (): React.ReactNode => {
     if (kind === 'workbench') {
       if (targetId === 'diagrams.modeling') {
-        return <LazyDiagramWorkbench sessionId={instanceId} />
+        return <DiagramWorkbenchView sessionId={instanceId} />
       }
       return (
         <div className="h-full flex items-center justify-center p-6 text-center text-[13px] text-ink-secondary">
@@ -60,15 +56,7 @@ export const WorkbenchTabRouter: React.FC<WorkbenchTabRouterProps> = ({
       tabUri={tabUri}
       onCloseTab={(uri) => closeTab(uri)}
     >
-      <Suspense
-        fallback={
-          <div className="h-full flex items-center justify-center text-[12.5px] text-ink-muted">
-            Loading {label}…
-          </div>
-        }
-      >
-        {renderContent()}
-      </Suspense>
+      {renderContent()}
     </WorkbenchErrorBoundary>
   )
 }

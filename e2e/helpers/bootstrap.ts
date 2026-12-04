@@ -65,7 +65,7 @@ export async function bootstrapCleanWorkspace(
   const createFirstBtn = page.getByRole('button', { name: 'Create First Notebook' })
   if (await createFirstBtn.isVisible().catch(() => false)) {
     await createFirstBtn.click()
-    await page.waitForSelector('[role="tablist"][aria-label="Open pages"] [role="tab"]', {
+    await page.waitForSelector('[role="tablist"][aria-label="Open tabs"] [role="tab"]', {
       timeout: 15000
     })
   }
@@ -124,7 +124,7 @@ export async function bootstrapCleanWorkspace(
   }
 
   await expect(
-    page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]')
+    page.locator('[role="tablist"][aria-label="Open tabs"] [role="tab"]')
   ).toHaveCount(targetCount, { timeout: 15000 })
 
   return seeded

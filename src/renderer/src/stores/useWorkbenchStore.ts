@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createWorkbenchRegistry } from '@shared/workbench-registry'
+import { DIAGRAM_WORKBENCH_MANIFEST } from '@renderer/workbenches/diagrams/diagram-workbench.manifest'
 import type {
   QuickToolManifest,
   WorkbenchArtifact,
@@ -33,6 +34,7 @@ function writeStringArray(key: string, items: string[]): void {
 }
 
 export const defaultWorkbenchRegistry = createWorkbenchRegistry()
+defaultWorkbenchRegistry.registerWorkbench(DIAGRAM_WORKBENCH_MANIFEST)
 
 interface WorkbenchStoreState {
   sidebarSegment: SidebarSegment

@@ -19,66 +19,7 @@ import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { Button } from '@renderer/components/ui'
 import type { Page } from '@shared/types/domain'
 
-const BlockEditor = React.lazy(() =>
-  import('@renderer/components/editor-block/BlockEditor').then((m) => ({
-    default: m.BlockEditor
-  }))
-)
-const SpatialCanvas = React.lazy(() =>
-  import('@renderer/components/editor-canvas/SpatialCanvas').then((m) => ({
-    default: m.SpatialCanvas
-  }))
-)
-const SettingsView = React.lazy(() =>
-  import('@renderer/components/settings/SettingsView').then((m) => ({
-    default: m.SettingsView
-  }))
-)
-const AIChatView = React.lazy(() =>
-  import('@renderer/components/chat/AIChatView').then((m) => ({
-    default: m.AIChatView
-  }))
-)
-const LearnWorkbenchView = React.lazy(() =>
-  import('@renderer/components/learn/LearnWorkbenchView').then((m) => ({
-    default: m.LearnWorkbenchView
-  }))
-)
-const CompanionView = React.lazy(() =>
-  import('@renderer/components/companion/CompanionView').then((m) => ({
-    default: m.CompanionView
-  }))
-)
-const InAppBrowserView = React.lazy(() =>
-  import('@renderer/components/browser/InAppBrowserView').then((m) => ({
-    default: m.InAppBrowserView
-  }))
-)
-const AgentMissionControlView = React.lazy(() =>
-  import('@renderer/components/agents/AgentMissionControlView').then((m) => ({
-    default: m.AgentMissionControlView
-  }))
-)
-const MissionBriefingDrawer = React.lazy(() =>
-  import('@renderer/components/agents/MissionBriefingDrawer').then((m) => ({
-    default: m.MissionBriefingDrawer
-  }))
-)
-const BottomTerminalDrawer = React.lazy(() =>
-  import('@renderer/components/terminal/BottomTerminalDrawer').then((m) => ({
-    default: m.BottomTerminalDrawer
-  }))
-)
-const RepoExplorerTree = React.lazy(() =>
-  import('@renderer/components/repo/RepoExplorerTree').then((m) => ({
-    default: m.RepoExplorerTree
-  }))
-)
-const RepoDiffInspectorPane = React.lazy(() =>
-  import('@renderer/components/repo/RepoDiffInspectorPane').then((m) => ({
-    default: m.RepoDiffInspectorPane
-  }))
-)
+import { MissionBriefingDrawer } from '@renderer/components/agents/MissionBriefingDrawer'
 
 const LazyViewFallback: React.FC<{ label?: string }> = ({ label = 'Loading view…' }) => (
   <div
@@ -88,6 +29,106 @@ const LazyViewFallback: React.FC<{ label?: string }> = ({ label = 'Loading view�
   >
     {label}
   </div>
+)
+
+function createLazyView<C extends React.ComponentType<any>>(
+  loader: () => Promise<{ default: C }>,
+  loadingLabel: string
+): React.FC<React.ComponentProps<C>> {
+  let cached: C | null = null
+  return function LazyViewWrapper(props: React.ComponentProps<C>) {
+    const [Comp, setComp] = useState<C | null>(() => cached)
+    useEffect(() => {
+      if (Comp) return
+      let active = true
+      void loader().then((mod) => {
+        cached = mod.default
+        if (active) setComp(() => mod.default)
+      })
+      return () => {
+        active = false
+      }
+    }, [Comp])
+    return Comp ? <Comp {...props} /> : <LazyViewFallback label={loadingLabel} />
+  }
+}
+
+const BlockEditor = createLazyView(
+  () =>
+    import('@renderer/components/editor-block/BlockEditor').then((m) => ({
+      default: m.BlockEditor
+    })),
+  'Loading Editor…'
+)
+const SpatialCanvas = createLazyView(
+  () =>
+    import('@renderer/components/editor-canvas/SpatialCanvas').then((m) => ({
+      default: m.SpatialCanvas
+    })),
+  'Loading Spatial Canvas…'
+)
+const SettingsView = createLazyView(
+  () =>
+    import('@renderer/components/settings/SettingsView').then((m) => ({
+      default: m.SettingsView
+    })),
+  'Loading Settings…'
+)
+const AIChatView = createLazyView(
+  () =>
+    import('@renderer/components/chat/AIChatView').then((m) => ({
+      default: m.AIChatView
+    })),
+  'Loading AI Chat…'
+)
+const LearnWorkbenchView = createLazyView(
+  () =>
+    import('@renderer/components/learn/LearnWorkbenchView').then((m) => ({
+      default: m.LearnWorkbenchView
+    })),
+  'Loading Learn…'
+)
+const CompanionView = createLazyView(
+  () =>
+    import('@renderer/components/companion/CompanionView').then((m) => ({
+      default: m.CompanionView
+    })),
+  'Loading Companion…'
+)
+const InAppBrowserView = createLazyView(
+  () =>
+    import('@renderer/components/browser/InAppBrowserView').then((m) => ({
+      default: m.InAppBrowserView
+    })),
+  'Loading Browser…'
+)
+const AgentMissionControlView = createLazyView(
+  () =>
+    import('@renderer/components/agents/AgentMissionControlView').then((m) => ({
+      default: m.AgentMissionControlView
+    })),
+  'Loading Mission Control…'
+)
+const BottomTerminalDrawer = createLazyView(
+  () =>
+    import('@renderer/components/terminal/BottomTerminalDrawer').then((m) => ({
+      default: m.BottomTerminalDrawer
+    })),
+  'Loading Terminal…'
+)
+const RepoExplorerTree = createLazyView(
+  () =>
+    import('@renderer/components/repo/RepoExplorerTree').then((m) => ({
+      default: m.RepoExplorerTree
+    })),
+  'Loading Repo Explorer…'
+)
+const RepoDiffInspectorPane = createLazyView(
+  () =>
+    import('@renderer/components/repo/RepoDiffInspectorPane').then((m) => ({
+      default: m.RepoDiffInspectorPane
+    })),
+  'Loading Diff Inspector…'
 )
 
 const WorkbenchPane: React.FC<{
@@ -163,6 +204,9 @@ export const App: React.FC = () => {
     undo,
     redo
   } = useWorkspaceStore()
+
+  const workbenchList = useWorkbenchStore((s) => s.workbenches)
+  const quickToolList = useWorkbenchStore((s) => s.quickTools)
 
   // --- Multi-tab UI state ---
   const tabStripRef = useRef<HTMLDivElement>(null)
@@ -408,9 +452,6 @@ export const App: React.FC = () => {
       </div>
     )
   }
-
-  const workbenchList = useWorkbenchStore((s) => s.workbenches)
-  const quickToolList = useWorkbenchStore((s) => s.quickTools)
 
   const activePage = pages.find((p) => p.id === activePageId) || pages[0]
   const splitPage = splitPageId ? pages.find((p) => p.id === splitPageId) : null
