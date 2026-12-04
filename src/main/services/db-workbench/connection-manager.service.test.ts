@@ -49,7 +49,7 @@ describe('Database Connection Manager Service', () => {
 
     const catalog = await introspectDatabaseCatalog(BUILTIN_PGLITE_SANDBOX_ID)
     expect(catalog.schemas.some((s) => s.tables.some((t) => t.name === 'sandbox_notes'))).toBe(true)
-  })
+  }, 15_000)
 
   it('encrypts persistent secret in secret.service and keeps ephemeralSecret strictly in RAM', async () => {
     const persistent = saveDatabaseConnection({

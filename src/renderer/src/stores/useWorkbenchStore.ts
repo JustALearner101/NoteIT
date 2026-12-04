@@ -4,6 +4,7 @@ import { registerBuiltinQuickTools } from '@shared/quick-tools'
 import { DIAGRAM_WORKBENCH_MANIFEST } from '@renderer/workbenches/diagrams/diagram-workbench.manifest'
 import { CODE_WORKBENCH_MANIFEST } from '@renderer/workbenches/code/code-workbench.manifest'
 import { DATABASE_WORKBENCH_MANIFEST } from '@renderer/workbenches/database/database-workbench.manifest'
+import { MIGRATION_STUDIO_MANIFEST } from '@renderer/workbenches/migration/migration-studio.manifest'
 import type {
   QuickToolManifest,
   WorkbenchArtifact,
@@ -40,6 +41,7 @@ export const defaultWorkbenchRegistry = createWorkbenchRegistry()
 defaultWorkbenchRegistry.registerWorkbench(DIAGRAM_WORKBENCH_MANIFEST)
 defaultWorkbenchRegistry.registerWorkbench(CODE_WORKBENCH_MANIFEST)
 defaultWorkbenchRegistry.registerWorkbench(DATABASE_WORKBENCH_MANIFEST)
+defaultWorkbenchRegistry.registerWorkbench(MIGRATION_STUDIO_MANIFEST)
 registerBuiltinQuickTools(defaultWorkbenchRegistry)
 
 interface WorkbenchStoreState {
