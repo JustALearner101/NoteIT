@@ -2,13 +2,14 @@ import React, { useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { Popover, PopoverContent, PopoverTrigger } from '@renderer/components/ui'
+import { parseTabUri } from '@renderer/lib/tabs'
 
 /**
  * Overflow menu button + popover containing all open tabs.
  * Rendered by App only when the tab strip overflows horizontally.
  */
 export const TabOverflowMenu: React.FC = () => {
-  const { openTabIds, activePageId, pages, openPageInTab, closeTab, dirtyPageIds } =
+  const { openTabIds, activeTabUri, activePageId, pages, activateTabUri, closeTab, dirtyPageIds } =
     useWorkspaceStore()
   const [isOpen, setIsOpen] = useState(false)
 
@@ -36,10 +37,14 @@ export const TabOverflowMenu: React.FC = () => {
       <PopoverContent align="end" sideOffset={6} className="w-64 max-h-80 overflow-y-auto p-1.5">
         <ul aria-label="Open tabs" className="space-y-0.5">
           {openTabIds.map((tabId) => {
-            const tabPage = pages.find((p) => p.id === tabId)
-            if (!tabPage) return null
-            const isActive = tabId === activePageId
-            const isDirty = dirtyPageIds.includes(tabId)
+            const parsed = parseTabUri(tabId)
+            const tabPage = parsed.kind === 'page' ? pages.find((p) => p.id === parsed.pageId) : undefined
+            if (parsed.kind === 'page' && !tabPage) return null
+            const isActive = tabId === activeTabUri || (parsed.kind === 'page' && parsed.pageId === activePageId && !activeTabUri)
+            const isDirty = tabPage ? dirtyPageIds.includes(tabPage.id) : false
+            const title =
+              tabPage?.title ??
+              (parsed.kind === 'workbench' ? parsed.workbenchId : parsed.kind === 'quick-tool' ? parsed.toolId : tabId)
             return (
               <li
                 key={tabId}
@@ -51,13 +56,13 @@ export const TabOverflowMenu: React.FC = () => {
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
-                    openPageInTab(tabId)
+                    activateTabUri(tabId)
                     setIsOpen(false)
                   }}
                   className="flex-1 min-w-0 px-2.5 py-1.5 text-left flex items-center gap-2 rounded-l-[7px]"
                 >
-                  <span aria-hidden="true">{tabPage.icon}</span>
-                  <span className="truncate flex-1">{tabPage.title}</span>
+                  <span aria-hidden="true">{tabPage?.icon ?? '⚙'}</span>
+                  <span className="truncate flex-1">{title}</span>
                   {isDirty && (
                     <span
                       role="img"
@@ -67,15 +72,15 @@ export const TabOverflowMenu: React.FC = () => {
                     />
                   )}
                   <span className="font-mono text-[10px] text-ink-muted shrink-0">
-                    {tabPage.code}
+                    {tabPage?.code ?? (parsed.kind === 'workbench' ? 'WB' : 'TOOL')}
                   </span>
                 </button>
                 {openTabIds.length > 1 && (
                   <button
                     type="button"
                     onClick={() => closeTab(tabId)}
-                    aria-label={`Close ${tabPage.title}`}
-                    title={`Close ${tabPage.title}`}
+                    aria-label={`Close ${title}`}
+                    title={`Close ${title}`}
                     className="p-1.5 mr-0.5 rounded-[5px] opacity-40 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[#EF4444] text-ink-muted transition-opacity shrink-0"
                   >
                     <X size={11} aria-hidden="true" />

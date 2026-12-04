@@ -13,7 +13,9 @@ import { CommandPalette } from '@renderer/components/command/CommandPalette'
 import { ShortcutCheatsheetModal } from '@renderer/components/command/ShortcutCheatsheetModal'
 import { useTerminalStore } from '@renderer/stores/useTerminalStore'
 import { resolveUndoTarget } from '@renderer/lib/undo-target'
-import { SPLIT_RATIO_DEFAULT, nextTabId } from '@renderer/lib/tabs'
+import { SPLIT_RATIO_DEFAULT, nextTabId, parseTabUri, toPageTabUri } from '@renderer/lib/tabs'
+import { WorkbenchTabRouter } from '@renderer/components/workbench/WorkbenchTabRouter'
+import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { Button } from '@renderer/components/ui'
 import type { Page } from '@shared/types/domain'
 
@@ -124,6 +126,8 @@ export const App: React.FC = () => {
     pages,
     sections,
     openTabIds,
+    activeTabUri,
+    splitTabUri,
     activePageId,
     splitPageId,
     splitRatio,
@@ -136,6 +140,7 @@ export const App: React.FC = () => {
     rightSplitMode,
     toggleAiStudioSplitPane,
     openPageInTab,
+    activateTabUri,
     closeTab,
     reorderTabs,
     reopenLastClosed,
@@ -404,8 +409,17 @@ export const App: React.FC = () => {
     )
   }
 
+  const workbenchList = useWorkbenchStore((s) => s.workbenches)
+  const quickToolList = useWorkbenchStore((s) => s.quickTools)
+
   const activePage = pages.find((p) => p.id === activePageId) || pages[0]
   const splitPage = splitPageId ? pages.find((p) => p.id === splitPageId) : null
+  const resolvedActiveTabUri =
+    activeTabUri || (activePage ? toPageTabUri(activePage.id) : '')
+  const activeTarget = parseTabUri(resolvedActiveTabUri)
+  const resolvedSplitTabUri =
+    splitTabUri ?? (splitPage ? toPageTabUri(splitPage.id) : null)
+  const splitTarget = resolvedSplitTabUri ? parseTabUri(resolvedSplitTabUri) : null
   const missionBriefingPage = missionBriefingPageId
     ? pages.find((p) => p.id === missionBriefingPageId) || null
     : null
@@ -507,31 +521,51 @@ export const App: React.FC = () => {
                       className="flex items-center overflow-x-auto no-scrollbar py-1 min-w-0"
                     >
                       {/* display: contents keeps role="tablist" owning only role="tab" children while close buttons align cleanly */}
-                      <div role="tablist" aria-label="Open pages" className="contents">
-                        {openTabIds.map((tabId, idx) => {
-                          const tabPage = pages.find((p) => p.id === tabId)
-                          if (!tabPage) return null
-                          const sec = sections.find((s) => s.id === tabPage.sectionId)
+                      <div role="tablist" aria-label="Open tabs" className="contents">
+                        {openTabIds.map((tabUri, idx) => {
+                          const parsed = parseTabUri(tabUri)
+                          const tabPage =
+                            parsed.kind === 'page' ? pages.find((p) => p.id === parsed.pageId) : undefined
+                          const wbManifest =
+                            parsed.kind === 'workbench'
+                              ? workbenchList.find((w) => w.id === parsed.workbenchId)
+                              : undefined
+                          const toolManifest =
+                            parsed.kind === 'quick-tool'
+                              ? quickToolList.find((t) => t.id === parsed.toolId)
+                              : undefined
+                          if (parsed.kind === 'page' && !tabPage) return null
+
+                          const sec = tabPage
+                            ? sections.find((s) => s.id === tabPage.sectionId)
+                            : undefined
                           const marker = MARKER_META[sec?.color || 'cobalt']
-                          const isActive = tabPage.id === activePage?.id
-                          const isDirty = dirtyPageIds.includes(tabId)
+                          const isActive = tabUri === resolvedActiveTabUri
+                          const isDirty = tabPage ? dirtyPageIds.includes(tabPage.id) : false
                           const hasClose = openTabIds.length > 1
+                          const tabTitle =
+                            tabPage?.title ??
+                            wbManifest?.shortName ??
+                            toolManifest?.name ??
+                            (parsed.kind === 'workbench' ? parsed.workbenchId : parsed.kind === 'quick-tool' ? parsed.toolId : tabUri)
+                          const tabCode =
+                            tabPage?.code ?? wbManifest?.code ?? toolManifest?.code ?? 'TAB'
 
                           return (
                             <button
-                              key={tabId}
+                              key={tabUri}
                               type="button"
                               role="tab"
-                              id={`workspace-tab-${tabId}`}
+                              id={`workspace-tab-${tabUri}`}
                               aria-selected={isActive}
-                              aria-controls={activePage ? 'workbench-tabpanel' : undefined}
+                              aria-controls="workbench-tabpanel"
                               tabIndex={isActive ? 0 : -1}
                               draggable
                               style={{ order: idx * 2 }}
                               onDragStart={(e) => {
-                                setDraggingTabId(tabId)
+                                setDraggingTabId(tabUri)
                                 e.dataTransfer.effectAllowed = 'move'
-                                e.dataTransfer.setData('text/plain', tabId)
+                                e.dataTransfer.setData('text/plain', tabUri)
                               }}
                               onDragEnd={() => setDraggingTabId(null)}
                               onDragOver={(e) => {
@@ -542,23 +576,23 @@ export const App: React.FC = () => {
                                 e.preventDefault()
                                 const fromId =
                                   draggingTabId || e.dataTransfer.getData('text/plain')
-                                if (fromId && fromId !== tabId) reorderTabs(fromId, tabId)
+                                if (fromId && fromId !== tabUri) reorderTabs(fromId, tabUri)
                                 setDraggingTabId(null)
                               }}
-                              onClick={() => openPageInTab(tabId)}
-                              onKeyDown={(e) => handleTabKeyDown(e, tabId, idx)}
+                              onClick={() => activateTabUri(tabUri)}
+                              onKeyDown={(e) => handleTabKeyDown(e, tabUri, idx)}
                               onAuxClick={(e) => {
                                 if (e.button !== 1) return
                                 e.preventDefault()
-                                closeTab(tabId)
+                                closeTab(tabUri)
                               }}
                               onContextMenu={(e) => {
                                 e.preventDefault()
-                                setTabMenu({ pageId: tabId, x: e.clientX, y: e.clientY })
+                                setTabMenu({ pageId: tabUri, x: e.clientX, y: e.clientY })
                               }}
                               className={`h-[28px] pl-2.5 border-y border-l flex items-center gap-2 text-[12px] cursor-pointer transition-colors shrink-0 ${
                                 hasClose ? 'pr-1.5 rounded-l-[7px]' : 'pr-2.5 rounded-[7px] border-r mr-1'
-                              } ${draggingTabId === tabId ? 'opacity-40' : ''} ${
+                              } ${draggingTabId === tabUri ? 'opacity-40' : ''} ${
                                 isActive
                                   ? 'bg-surface-elevated border-border-hairline text-ink-primary font-medium shadow-[0_1px_2px_rgba(0,0,0,0.25)]'
                                   : 'bg-transparent border-transparent text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
@@ -570,7 +604,7 @@ export const App: React.FC = () => {
                                   isActive ? 'opacity-100' : 'opacity-45'
                                 }`}
                               />
-                              <span className="truncate max-w-[168px]">{tabPage.title}</span>
+                              <span className="truncate max-w-[168px]">{tabTitle}</span>
                               {isDirty && (
                                 <span
                                   role="img"
@@ -580,7 +614,7 @@ export const App: React.FC = () => {
                                 />
                               )}
                               <span className="font-mono text-[10px] text-ink-muted tabular-nums">
-                                {tabPage.code}
+                                {tabCode}
                               </span>
                             </button>
                           )
@@ -588,20 +622,29 @@ export const App: React.FC = () => {
                       </div>
 
                       {openTabIds.length > 1 &&
-                        openTabIds.map((tabId, idx) => {
-                          const tabPage = pages.find((p) => p.id === tabId)
-                          if (!tabPage) return null
-                          const isActive = tabPage.id === activePage?.id
+                        openTabIds.map((tabUri, idx) => {
+                          const parsed = parseTabUri(tabUri)
+                          const tabPage =
+                            parsed.kind === 'page' ? pages.find((p) => p.id === parsed.pageId) : undefined
+                          if (parsed.kind === 'page' && !tabPage) return null
+                          const isActive = tabUri === resolvedActiveTabUri
+                          const closeLabel =
+                            tabPage?.title ??
+                            (parsed.kind === 'workbench'
+                              ? parsed.workbenchId
+                              : parsed.kind === 'quick-tool'
+                                ? parsed.toolId
+                                : tabUri)
                           return (
                             <button
-                              key={`${tabId}-close`}
+                              key={`${tabUri}-close`}
                               type="button"
                               style={{ order: idx * 2 + 1 }}
-                              onClick={() => closeTab(tabId)}
-                              aria-label={`Close ${tabPage.title}`}
-                              title={`Close ${tabPage.title}`}
+                              onClick={() => closeTab(tabUri)}
+                              aria-label={`Close ${closeLabel}`}
+                              title={`Close ${closeLabel}`}
                               className={`h-[28px] pr-2 pl-0.5 mr-1 rounded-r-[7px] border-y border-r flex items-center justify-center text-ink-muted hover:text-ink-primary transition-colors shrink-0 ${
-                                draggingTabId === tabId ? 'opacity-40' : ''
+                                draggingTabId === tabUri ? 'opacity-40' : ''
                               } ${
                                 isActive
                                   ? 'bg-surface-elevated border-border-hairline shadow-[0_1px_2px_rgba(0,0,0,0.25)]'
@@ -672,14 +715,62 @@ export const App: React.FC = () => {
                   ref={workAreaRef}
                   id="workbench-tabpanel"
                   role="tabpanel"
-                  aria-labelledby={activePage ? `workspace-tab-${activePage.id}` : undefined}
+                  aria-labelledby={resolvedActiveTabUri ? `workspace-tab-${resolvedActiveTabUri}` : undefined}
                   className="flex-1 flex min-h-0 overflow-hidden"
                 >
-                  {activePage ? (
+                  {activeTarget.kind === 'workbench' ? (
                     <div
                       className="flex flex-col min-w-0 h-full overflow-hidden"
                       style={
-                        splitPage ||
+                        splitTarget ||
+                        isBrowserSplitOpen ||
+                        rightSplitMode === 'repo-explorer' ||
+                        rightSplitMode === 'diff' ||
+                        rightSplitMode === 'ai-studio'
+                          ? {
+                              flexBasis: `${splitRatio * 100}%`,
+                              flexGrow: 0,
+                              flexShrink: 0
+                            }
+                          : { flex: '1 1 0%' }
+                      }
+                    >
+                      <WorkbenchTabRouter
+                        kind="workbench"
+                        targetId={activeTarget.workbenchId}
+                        instanceId={activeTarget.sessionId}
+                        tabUri={activeTarget.uri}
+                      />
+                    </div>
+                  ) : activeTarget.kind === 'quick-tool' ? (
+                    <div
+                      className="flex flex-col min-w-0 h-full overflow-hidden"
+                      style={
+                        splitTarget ||
+                        isBrowserSplitOpen ||
+                        rightSplitMode === 'repo-explorer' ||
+                        rightSplitMode === 'diff' ||
+                        rightSplitMode === 'ai-studio'
+                          ? {
+                              flexBasis: `${splitRatio * 100}%`,
+                              flexGrow: 0,
+                              flexShrink: 0
+                            }
+                          : { flex: '1 1 0%' }
+                      }
+                    >
+                      <WorkbenchTabRouter
+                        kind="quick-tool"
+                        targetId={activeTarget.toolId}
+                        instanceId={activeTarget.instanceId}
+                        tabUri={activeTarget.uri}
+                      />
+                    </div>
+                  ) : activePage ? (
+                    <div
+                      className="flex flex-col min-w-0 h-full overflow-hidden"
+                      style={
+                        splitTarget ||
                         isBrowserSplitOpen ||
                         rightSplitMode === 'repo-explorer' ||
                         rightSplitMode === 'diff' ||
@@ -765,7 +856,7 @@ export const App: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  {(splitPage ||
+                  {(splitTarget ||
                     isBrowserSplitOpen ||
                     rightSplitMode === 'repo-explorer' ||
                     rightSplitMode === 'diff' ||
@@ -832,6 +923,20 @@ export const App: React.FC = () => {
                             <RepoExplorerTree isSplitMode />
                           ) : rightSplitMode === 'diff' ? (
                             <RepoDiffInspectorPane />
+                          ) : splitTarget?.kind === 'workbench' ? (
+                            <WorkbenchTabRouter
+                              kind="workbench"
+                              targetId={splitTarget.workbenchId}
+                              instanceId={splitTarget.sessionId}
+                              tabUri={splitTarget.uri}
+                            />
+                          ) : splitTarget?.kind === 'quick-tool' ? (
+                            <WorkbenchTabRouter
+                              kind="quick-tool"
+                              targetId={splitTarget.toolId}
+                              instanceId={splitTarget.instanceId}
+                              tabUri={splitTarget.uri}
+                            />
                           ) : splitPage ? (
                             <WorkbenchPane
                               page={splitPage}
