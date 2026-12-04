@@ -19,23 +19,23 @@ const STATUS_META: Record<
 > = {
   converted: {
     label: 'Converted',
-    icon: <CheckCircle2 className="w-3 h-3 shrink-0" />,
-    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+    icon: <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-500" />,
+    badgeClass: 'border border-border-default bg-surface-elevated text-ink-primary'
   },
   needs_semantic_review: {
     label: 'Needs Review',
-    icon: <AlertTriangle className="w-3 h-3 shrink-0" />,
-    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+    icon: <AlertTriangle className="w-3 h-3 shrink-0 text-amber-500" />,
+    badgeClass: 'border border-border-default bg-surface-elevated text-ink-primary'
   },
   unsupported: {
     label: 'Unsupported',
-    icon: <Ban className="w-3 h-3 shrink-0" />,
-    badgeClass: 'bg-red-500/15 text-red-700 dark:text-red-300'
+    icon: <Ban className="w-3 h-3 shrink-0 text-red-500" />,
+    badgeClass: 'border border-border-default bg-surface-elevated text-ink-primary'
   },
   unanalyzable: {
     label: 'Unanalyzable',
-    icon: <HelpCircle className="w-3 h-3 shrink-0" />,
-    badgeClass: 'bg-surface-hover text-ink-secondary'
+    icon: <HelpCircle className="w-3 h-3 shrink-0 text-ink-secondary" />,
+    badgeClass: 'border border-border-default bg-surface-hover text-ink-secondary'
   }
 }
 
