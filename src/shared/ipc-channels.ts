@@ -11,12 +11,17 @@ import type { GridRowMutation } from './db-workbench/grid-mutations-export'
 import type {
   CompatibilityFinding,
   ConversionStatus,
+  ConvertedUnitResult,
   MigrationConversionRule,
   MigrationEngineId,
   MigrationEngineStatus,
   MigrationRunSummary,
   SourceInventoryObject
 } from './migration-studio/types'
+import type {
+  MigrationAssessmentReport,
+  MigrationValidationReport
+} from './migration-studio/topological-order-and-report'
 import type {
   AgentSessionRecord,
   AIAttachment,
@@ -780,6 +785,38 @@ export interface NoteItAPI {
       engineId: MigrationEngineId
       objectIds?: string[]
       executableOverride?: string
+      forceOverwriteManualEdits?: boolean
     }): Promise<MigrationRunSummary>
+    listTargetUnits(projectId: string): Promise<
+      Array<{
+        artifactId: string
+        objectId: string
+        hasManualEdits: boolean
+        unit: ConvertedUnitResult
+      }>
+    >
+    saveReviewedTargetUnit(input: {
+      projectId: string
+      objectId: string
+      editedTargetSql: string
+      reviewNote?: string
+    }): Promise<ConvertedUnitResult>
+    acknowledgeWarning(input: {
+      projectId: string
+      warningId: string
+      acknowledged: boolean
+    }): Promise<{ acknowledgedWarningIds: string[] }>
+    validateProject(input: {
+      projectId: string
+      targetMode: 'pglite' | 'postgres-connection'
+      connectionId?: string
+      dryRunRollback?: boolean
+      testQueries?: Array<{ name: string; sql: string }>
+    }): Promise<MigrationValidationReport>
+    getAssessmentReport(projectId: string): Promise<MigrationAssessmentReport>
+    exportDeliverables(
+      projectId: string,
+      targetDir: string
+    ): Promise<{ targetDir: string; filesWritten: string[] }>
   }
 }

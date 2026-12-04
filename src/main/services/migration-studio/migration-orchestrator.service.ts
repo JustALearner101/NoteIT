@@ -1,10 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { transpileOracleObjectToPostgres } from '../../../shared/migration-studio/builtin-oracle-pg-transpiler'
 import { analyzeOracleCompatibility } from '../../../shared/migration-studio/oracle-compatibility-analyzer'
 import { extractOracleObjectInventory } from '../../../shared/migration-studio/oracle-inventory-parser'
-import { BUILTIN_CONVERSION_RULES } from '../../../shared/migration-studio/rule-engine'
+import { BUILTIN_CONVERSION_RULES, serializeRuleSet } from '../../../shared/migration-studio/rule-engine'
+import {
+  buildMigrationAssessmentReport,
+  orderMigrationUnitsForExecution,
+  renderAssessmentMarkdown,
+  type MigrationAssessmentReport,
+  type MigrationValidationReport
+} from '../../../shared/migration-studio/topological-order-and-report'
 import type {
   CompatibilityFinding,
   ConversionStatus,
@@ -15,10 +22,11 @@ import type {
   SourceInventoryObject
 } from '../../../shared/migration-studio/types'
 import { getDb } from '../../db/client'
-import { listArtifactRows } from '../../db/repository/workbench.repository'
+import { getProject, listArtifactRows, upsertProject } from '../../db/repository/workbench.repository'
 import { readArtifactContent, saveArtifact } from '../artifact.service'
 import { introspectDatabaseCatalog } from '../db-workbench/connection-manager.service'
 import { runCliMigrationAdapter } from './cli-adapters'
+import { validateMigrationUnits } from './migration-validator.service'
 
 const MIGRATION_WORKBENCH_ID = 'database.migration'
 const ALLOWED_SOURCE_EXTS = new Set(['.sql', '.pls', '.pks', '.pkb', '.ddl', '.txt'])
@@ -242,6 +250,7 @@ export async function runMigrationConversion(input: {
   engineId: MigrationEngineId
   objectIds?: string[]
   executableOverride?: string
+  forceOverwriteManualEdits?: boolean
 }): Promise<MigrationRunSummary> {
   const startedAt = Date.now()
   const runId = `migrun-${randomUUID().slice(0, 10)}`
@@ -250,6 +259,10 @@ export async function runMigrationConversion(input: {
     input.objectIds && input.objectIds.length > 0
       ? inventory.filter((o) => input.objectIds!.includes(o.id))
       : inventory
+
+  const existingTargets = new Map(
+    getLatestTargetUnits(input.projectId).map((u) => [u.objectId, u])
+  )
 
   const allRules = listProjectConversionRules(input.projectId).filter((r) => !r.builtIn)
   const results: ConvertedUnitResult[] = []
@@ -263,6 +276,14 @@ export async function runMigrationConversion(input: {
   let cliDiagnostic: string | undefined
 
   for (const obj of selectedObjects) {
+    const prev = existingTargets.get(obj.id)
+    if (prev?.hasManualEdits && !input.forceOverwriteManualEdits) {
+      results.push(prev.unit)
+      statusBreakdown[prev.unit.overallStatus]++
+      targetArtifactIds.push(prev.artifactId)
+      continue
+    }
+
     let unitResult: ConvertedUnitResult
     if (input.engineId === 'builtin-ts') {
       unitResult = transpileOracleObjectToPostgres(obj, allRules)
@@ -316,7 +337,10 @@ export async function runMigrationConversion(input: {
         objectId: obj.id,
         objectName: obj.name,
         kind: obj.kind,
-        overallStatus: unitResult.overallStatus
+        overallStatus: unitResult.overallStatus,
+        hasManualEdits: false,
+        warnings: unitResult.warnings,
+        appliedRules: unitResult.appliedRules
       }
     })
     targetArtifactIds.push(saved.id)
@@ -334,4 +358,257 @@ export async function runMigrationConversion(input: {
     targetArtifactIds,
     stderrPreview: cliDiagnostic
   }
+}
+
+export function getLatestTargetUnits(projectId: string): Array<{
+  artifactId: string
+  objectId: string
+  hasManualEdits: boolean
+  unit: ConvertedUnitResult
+}> {
+  const rows = listArtifactRows({ projectId, workbenchId: MIGRATION_WORKBENCH_ID }).filter(
+    (a) => a.metadata?.role === 'migration-target'
+  )
+
+  const latestByObject = new Map<
+    string,
+    { artifactId: string; objectId: string; hasManualEdits: boolean; unit: ConvertedUnitResult }
+  >()
+
+  // listArtifactRows returns updated_at DESC, so first seen per objectId is newest
+  for (const row of rows) {
+    const objectId = String(row.metadata?.objectId ?? '')
+    if (!objectId || latestByObject.has(objectId)) continue
+    const content = readArtifactContent(row.id).text ?? ''
+    const unit: ConvertedUnitResult = {
+      objectId,
+      objectName: String(row.metadata?.objectName ?? row.name),
+      kind: (row.metadata?.kind as ConvertedUnitResult['kind']) ?? 'table',
+      targetSql: content,
+      overallStatus: (row.metadata?.overallStatus as ConversionStatus) ?? 'needs_semantic_review',
+      appliedRules: Array.isArray(row.metadata?.appliedRules)
+        ? (row.metadata.appliedRules as ConvertedUnitResult['appliedRules'])
+        : [],
+      warnings: Array.isArray(row.metadata?.warnings)
+        ? (row.metadata.warnings as CompatibilityFinding[])
+        : []
+    }
+    latestByObject.set(objectId, {
+      artifactId: row.id,
+      objectId,
+      hasManualEdits: Boolean(row.metadata?.hasManualEdits),
+      unit
+    })
+  }
+
+  return Array.from(latestByObject.values())
+}
+
+export function saveReviewedTargetUnit(input: {
+  projectId: string
+  objectId: string
+  editedTargetSql: string
+  reviewNote?: string
+}): ConvertedUnitResult {
+  const existing = getLatestTargetUnits(input.projectId).find(
+    (u) => u.objectId === input.objectId
+  )
+  const invObj = getProjectMigrationInventory(input.projectId).find(
+    (o) => o.id === input.objectId
+  )
+
+  const objectName = existing?.unit.objectName ?? invObj?.name ?? input.objectId
+  const kind = existing?.unit.kind ?? invObj?.kind ?? 'table'
+  const warnings = existing?.unit.warnings ?? []
+  const appliedRules = existing?.unit.appliedRules ?? []
+  const overallStatus = existing?.unit.overallStatus ?? 'needs_semantic_review'
+
+  saveArtifact({
+    id: existing?.artifactId,
+    projectId: input.projectId,
+    workbenchId: MIGRATION_WORKBENCH_ID,
+    type: 'database.migration',
+    name: `${kind}-${objectName}.pg.sql`,
+    description: input.reviewNote?.trim() || 'Manual review revision',
+    contentType: 'text/sql',
+    content: input.editedTargetSql,
+    extension: 'sql',
+    metadata: {
+      role: 'migration-target',
+      objectId: input.objectId,
+      objectName,
+      kind,
+      overallStatus,
+      hasManualEdits: true,
+      warnings,
+      appliedRules
+    }
+  })
+
+  return {
+    objectId: input.objectId,
+    objectName,
+    kind,
+    targetSql: input.editedTargetSql,
+    overallStatus,
+    appliedRules,
+    warnings
+  }
+}
+
+export function acknowledgeCompatibilityWarning(input: {
+  projectId: string
+  warningId: string
+  acknowledged: boolean
+}): { acknowledgedWarningIds: string[] } {
+  const project = getProject(input.projectId)
+  if (!project) throw new Error(`Migration project '${input.projectId}' not found`)
+
+  const cfg = (project.config ?? {}) as Record<string, unknown>
+  const current = new Set<string>(
+    Array.isArray(cfg.acknowledgedWarningIds)
+      ? (cfg.acknowledgedWarningIds as string[])
+      : []
+  )
+  if (input.acknowledged) {
+    current.add(input.warningId)
+  } else {
+    current.delete(input.warningId)
+  }
+  const nextList = Array.from(current)
+
+  upsertProject({
+    ...project,
+    config: { ...cfg, acknowledgedWarningIds: nextList },
+    updatedAt: Date.now()
+  })
+
+  return { acknowledgedWarningIds: nextList }
+}
+
+export async function validateMigrationProject(input: {
+  projectId: string
+  targetMode: 'pglite' | 'postgres-connection'
+  connectionId?: string
+  dryRunRollback?: boolean
+  testQueries?: Array<{ name: string; sql: string }>
+}): Promise<MigrationValidationReport> {
+  const units = getLatestTargetUnits(input.projectId).map((u) => u.unit)
+  const report = await validateMigrationUnits({
+    ...input,
+    units
+  })
+
+  const project = getProject(input.projectId)
+  if (project) {
+    const cfg = (project.config ?? {}) as Record<string, unknown>
+    upsertProject({
+      ...project,
+      config: { ...cfg, lastValidation: report },
+      updatedAt: Date.now()
+    })
+  }
+
+  return report
+}
+
+export function getProjectAssessmentReport(projectId: string): MigrationAssessmentReport {
+  const project = getProject(projectId)
+  if (!project) throw new Error(`Migration project '${projectId}' not found`)
+
+  const inventory = getProjectMigrationInventory(projectId)
+  const units = getLatestTargetUnits(projectId).map((u) => u.unit)
+  const cfg = (project.config ?? {}) as {
+    acknowledgedWarningIds?: string[]
+    lastValidation?: MigrationValidationReport | null
+  }
+  const ackSet = new Set<string>(cfg.acknowledgedWarningIds ?? [])
+
+  return buildMigrationAssessmentReport({
+    projectName: project.name,
+    inventory,
+    units,
+    validation: cfg.lastValidation ?? null,
+    acknowledgedWarningIds: ackSet
+  })
+}
+
+export function exportMigrationDeliverables(
+  projectId: string,
+  targetDir: string
+): { targetDir: string; filesWritten: string[] } {
+  const project = getProject(projectId)
+  if (!project) throw new Error(`Migration project '${projectId}' not found`)
+
+  const sqlDir = join(targetDir, 'sql')
+  const reportsDir = join(targetDir, 'reports')
+  const rulesDir = join(targetDir, 'rules')
+  mkdirSync(sqlDir, { recursive: true })
+  mkdirSync(reportsDir, { recursive: true })
+  mkdirSync(rulesDir, { recursive: true })
+
+  const filesWritten: string[] = []
+  const units = orderMigrationUnitsForExecution(
+    getLatestTargetUnits(projectId).map((u) => u.unit)
+  )
+
+  const bucketMap: Array<{ file: string; kinds: string[] }> = [
+    { file: '01_schemas.sql', kinds: ['package_spec', 'type'] },
+    { file: '02_sequences.sql', kinds: ['sequence'] },
+    { file: '03_tables.sql', kinds: ['table'] },
+    { file: '04_constraints_indexes.sql', kinds: ['constraint', 'index'] },
+    { file: '05_views.sql', kinds: ['view', 'materialized_view'] },
+    { file: '06_routines.sql', kinds: ['function', 'procedure', 'package_body'] },
+    { file: '07_triggers.sql', kinds: ['trigger'] }
+  ]
+
+  for (const bucket of bucketMap) {
+    const matched = units.filter((u) => bucket.kinds.includes(u.kind))
+    const p = join(sqlDir, bucket.file)
+    const header = `-- NoteIT Migration Studio: ${bucket.file}\n\n`
+    writeFileSync(p, header + matched.map((u) => u.targetSql).join('\n\n'), 'utf8')
+    filesWritten.push(p)
+  }
+
+  const assessment = getProjectAssessmentReport(projectId)
+  const assessmentPath = join(reportsDir, 'assessment-report.md')
+  writeFileSync(assessmentPath, renderAssessmentMarkdown(assessment), 'utf8')
+  filesWritten.push(assessmentPath)
+
+  const compatibility = analyzeProjectMigrationCompatibility(projectId)
+  const findingsPath = join(reportsDir, 'compatibility-findings.json')
+  writeFileSync(findingsPath, JSON.stringify(compatibility, null, 2), 'utf8')
+  filesWritten.push(findingsPath)
+
+  const unresolvedPath = join(reportsDir, 'unresolved-objects.md')
+  const unresolvedLines =
+    assessment.unresolvedObjects.length > 0
+      ? assessment.unresolvedObjects.map((u) => `- [${u.kind}] **${u.objectName}**: ${u.reason}`)
+      : ['No unresolved or blocked objects.']
+  writeFileSync(unresolvedPath, ['# Unresolved Objects', '', ...unresolvedLines].join('\n'), 'utf8')
+  filesWritten.push(unresolvedPath)
+
+  const customRules = listProjectConversionRules(projectId).filter((r) => !r.builtIn)
+  const rulesPath = join(rulesDir, 'custom-rules.json')
+  writeFileSync(rulesPath, serializeRuleSet(customRules), 'utf8')
+  filesWritten.push(rulesPath)
+
+  const projMetaPath = join(targetDir, 'noteit-project.json')
+  writeFileSync(
+    projMetaPath,
+    JSON.stringify(
+      {
+        id: project.id,
+        name: project.name,
+        workbenchId: project.workbenchId,
+        exportedAt: new Date().toISOString()
+      },
+      null,
+      2
+    ),
+    'utf8'
+  )
+  filesWritten.push(projMetaPath)
+
+  return { targetDir, filesWritten }
 }

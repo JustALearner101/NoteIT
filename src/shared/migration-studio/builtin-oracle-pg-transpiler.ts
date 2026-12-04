@@ -128,7 +128,7 @@ function transpileRoutine(
   applied: AppliedRuleRecord[]
 ): string | null {
   const fnMatch =
-    /^(?:CREATE\s+(?:OR\s+REPLACE\s+)?)?FUNCTION\s+([A-Za-z0-9_.$#"]+)\s*\(([\s\S]*?)\)\s*RETURN\s+([A-Za-z0-9_()%]+)\s+(?:IS|AS)\s+([\s\S]*?)\bBEGIN\b([\s\S]*)\bEND(?:\s+[A-Za-z0-9_$#"]+)?\s*;?\s*$/i.exec(
+    /^(?:CREATE\s+(?:OR\s+REPLACE\s+)?)?FUNCTION\s+([A-Za-z0-9_.$#"]+)\s*\(([\s\S]*?)\)\s*RETURN\s+([A-Za-z0-9_(),%]+)\s+(?:IS|AS)\s+([\s\S]*?)\bBEGIN\b([\s\S]*)\bEND(?:\s+[A-Za-z0-9_$#"]+)?\s*;?\s*$/i.exec(
       sql.trim()
     )
 

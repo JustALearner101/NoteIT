@@ -4,6 +4,7 @@ import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { DiagramWorkbenchView } from '@renderer/workbenches/diagrams/DiagramWorkbenchView'
 import { CodeWorkbenchView } from '@renderer/workbenches/code/CodeWorkbenchView'
 import { DatabaseWorkbenchView } from '@renderer/workbenches/database/DatabaseWorkbenchView'
+import { MigrationStudioView } from '@renderer/workbenches/migration/MigrationStudioView'
 import { QuickToolSurface } from '@renderer/components/quick-tools/QuickToolSurface'
 import { WorkbenchErrorBoundary } from './WorkbenchErrorBoundary'
 
@@ -39,6 +40,9 @@ export const WorkbenchTabRouter: React.FC<WorkbenchTabRouterProps> = ({
       }
       if (targetId === 'database.studio') {
         return <DatabaseWorkbenchView sessionId={instanceId} />
+      }
+      if (targetId === 'database.migration') {
+        return <MigrationStudioView sessionId={instanceId} />
       }
       return (
         <div className="h-full flex items-center justify-center p-6 text-center text-[13px] text-ink-secondary">
