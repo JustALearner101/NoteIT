@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { MARKER_META } from '@renderer/lib/marker-colors'
 import { computeAutoGrowRows } from '@renderer/lib/editor-v2'
 import { AssetBlock } from './AssetBlock'
+import { ArtifactEmbedBlock } from './ArtifactEmbedBlock'
 import { InlineRichText } from './InlineRichText'
 import { TableBlock } from './TableBlock'
 import type { DocumentBlock, Page } from '@shared/types/domain'
@@ -501,6 +502,9 @@ export const BlockBodyRenderer: React.FC<BlockBodyRendererProps> = ({
           />
         </Suspense>
       )
+
+    case 'artifact':
+      return <ArtifactEmbedBlock block={block} onUpdateBlock={onUpdateBlock} />
 
     default:
       return null

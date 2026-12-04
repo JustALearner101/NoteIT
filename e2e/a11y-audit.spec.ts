@@ -73,7 +73,7 @@ test.describe('NoteIT WCAG 2.1 AA Accessibility Audit (@axe-core/playwright)', (
       await page.getByRole('button', { name: /Appearance/i }).first().click()
       await page.getByRole('button', { name: /Archival Vellum/i }).first().click()
       await page.keyboard.press('Control+Comma')
-      await expect(page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]').first()).toBeVisible()
+      await expect(page.locator('[role="tablist"][aria-label="Open tabs"] [role="tab"]').first()).toBeVisible()
       await assertZeroAxeViolations(page, 'Workbench Light (Archival Vellum)')
 
       // 9. Workbench Dark (Orca Carbon dynamic CTA contrast)
@@ -81,7 +81,7 @@ test.describe('NoteIT WCAG 2.1 AA Accessibility Audit (@axe-core/playwright)', (
       await page.getByRole('button', { name: /Appearance/i }).first().click()
       await page.getByRole('button', { name: /Orca Carbon/i }).first().click()
       await page.keyboard.press('Control+Comma')
-      await expect(page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]').first()).toBeVisible()
+      await expect(page.locator('[role="tablist"][aria-label="Open tabs"] [role="tab"]').first()).toBeVisible()
       await assertZeroAxeViolations(page, 'Workbench Dark (Orca Carbon)')
 
       expect(consoleErrors).toEqual([])

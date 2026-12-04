@@ -195,6 +195,24 @@ export function renderBlock(block: DocumentBlock): string {
       const label = block.assetName || content || 'berkas'
       return `[${label}](${assetRelativePath(block.assetId, block.assetExt)})`
     }
+    case 'artifact': {
+      const fenceLang =
+        block.artifactType === 'diagram.dbml'
+          ? 'dbml'
+          : block.artifactType === 'diagram.mermaid'
+            ? 'mermaid'
+            : block.artifactType === 'diagram.graphviz'
+              ? 'dot'
+              : block.artifactType?.startsWith('database.')
+                ? 'sql'
+                : block.artifactType?.startsWith('api.')
+                  ? 'json'
+                  : block.language || 'text'
+      const provenance = block.artifactId
+        ? `<!-- noteit-artifact: ${block.artifactId} (${block.artifactType ?? 'artifact'}) -->\n`
+        : ''
+      return `${provenance}\`\`\`${fenceLang}\n${content}\n\`\`\``
+    }
     default:
       return content
   }

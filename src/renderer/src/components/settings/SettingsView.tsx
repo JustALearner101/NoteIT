@@ -127,7 +127,7 @@ export const SettingsView: React.FC = () => {
         searchInputRef.current?.select()
       } else if (e.key === 'Escape') {
         e.preventDefault()
-        setActiveMainView('workbench')
+        setActiveMainView('workspace')
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -184,7 +184,7 @@ export const SettingsView: React.FC = () => {
         <div className="p-3 space-y-2.5 border-b border-border-hairline">
           <button
             type="button"
-            onClick={() => setActiveMainView('workbench')}
+            onClick={() => setActiveMainView('workspace')}
             className="flex items-center gap-2 text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors px-1 py-0.5"
           >
             <ArrowLeft size={14} aria-hidden="true" />

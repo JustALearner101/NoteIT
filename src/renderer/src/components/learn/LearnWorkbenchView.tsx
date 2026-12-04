@@ -273,7 +273,7 @@ export const LearnWorkbenchView: React.FC = () => {
     })
     await loadWorkspace()
     openPageInTab(page.id)
-    setActiveMainView('workbench')
+    setActiveMainView('workspace')
     showToast(`Crystallized lesson into NoteIT page "${page.title}"`)
   }
 

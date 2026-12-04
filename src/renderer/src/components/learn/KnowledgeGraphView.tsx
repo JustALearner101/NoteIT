@@ -245,7 +245,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ onOpenSe
                   className="w-full justify-start"
                   onClick={() => {
                     openPageInTab(selectedProp.sourcePageId!)
-                    setActiveMainView('workbench')
+                    setActiveMainView('workspace')
                   }}
                 >
                   <FileText size={12} />

@@ -29,7 +29,7 @@ test.describe('NoteIT Electron Smoke & Durability Suite', () => {
       // 2. Bootstrap clean workspace with 2 pages and switch tabs
       await bootstrapCleanWorkspace(first.page, { pageCount: 2 })
 
-      const tabs = first.page.locator('[role="tablist"][aria-label="Open pages"] [role="tab"]')
+      const tabs = first.page.locator('[role="tablist"][aria-label="Open tabs"] [role="tab"]')
       const tabCount = await tabs.count()
       expect(tabCount).toBeGreaterThanOrEqual(2)
 

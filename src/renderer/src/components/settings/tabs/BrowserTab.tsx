@@ -62,7 +62,7 @@ export const BrowserTab: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setActiveMainView('workbench')
+              setActiveMainView('workspace')
               toggleBrowserSplitPane()
             }}
             className="px-3.5 py-2 rounded-md bg-surface-chrome hover:bg-surface-hover border border-border-hairline text-xs text-ink-primary flex items-center gap-2"

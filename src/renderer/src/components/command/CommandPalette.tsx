@@ -22,10 +22,16 @@ import {
   Settings,
   Sun,
   Terminal,
+  Wrench,
+  Layers,
   X
 } from 'lucide-react'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
+import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useTerminalStore } from '@renderer/stores/useTerminalStore'
+import { useShallow } from 'zustand/react/shallow'
+import { filterPaletteWorkbenchesAndTools } from './palette-search'
+import type { WorkbenchArtifact, WorkbenchManifest, QuickToolManifest } from '@shared/types/workbench'
 import { MARKER_META } from '@renderer/lib/marker-colors'
 import { SHORTCUT_BY_ID } from '@renderer/lib/shortcuts'
 import {
@@ -59,11 +65,15 @@ interface PaletteSearchResult extends SearchResultItem {
 
 type NavigableItem =
   | { kind: 'action'; id: string; action: PaletteAction }
+  | { kind: 'workbench'; id: string; workbench: WorkbenchManifest }
+  | { kind: 'quick-tool'; id: string; tool: QuickToolManifest }
+  | { kind: 'artifact'; id: string; artifact: WorkbenchArtifact }
   | { kind: 'page'; id: string; result: PaletteSearchResult }
 
 export const CommandPalette: React.FC = () => {
   const {
     isCommandPaletteOpen,
+    commandPaletteInitialMode,
     setCommandPaletteOpen,
     setShortcutCheatsheetOpen,
     openMissionBriefing,
@@ -71,6 +81,8 @@ export const CommandPalette: React.FC = () => {
     activeNotebookId,
     activePageId,
     openPageInTab,
+    openWorkbenchTab,
+    openQuickToolTab,
     requestScrollToBlock,
     createPage,
     loadWorkspace,
@@ -83,10 +95,19 @@ export const CommandPalette: React.FC = () => {
     showToast
   } = useWorkspaceStore()
 
+  const { workbenches, quickTools, openToolDrawer } = useWorkbenchStore(
+    useShallow((s) => ({
+      workbenches: s.workbenches,
+      quickTools: s.quickTools,
+      openToolDrawer: s.openToolDrawer
+    }))
+  )
+
   const toggleTerminalDrawer = useTerminalStore((s) => s.toggleDrawer)
 
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<PaletteSearchResult[]>([])
+  const [artifactResults, setArtifactResults] = useState<WorkbenchArtifact[]>([])
   const [activeItemId, setActiveItemId] = useState<string | null>(null)
   const [isSemanticSearching, setIsSemanticSearching] = useState(false)
 
@@ -105,6 +126,7 @@ export const CommandPalette: React.FC = () => {
     if (!isCommandPaletteOpen) return
     if (isCommandMode) {
       setResults([])
+      setArtifactResults([])
       setIsSemanticSearching(false)
       return
     }
@@ -117,6 +139,15 @@ export const CommandPalette: React.FC = () => {
       if (!active || requestSeqRef.current !== seq) return
       setResults(ftsRes)
     })
+
+    if (window.noteitAPI?.workbench && query.trim().length > 0) {
+      window.noteitAPI.workbench.searchArtifacts(query, 8).then((arts) => {
+        if (!active || requestSeqRef.current !== seq) return
+        setArtifactResults(arts)
+      })
+    } else {
+      setArtifactResults([])
+    }
 
     // Stage 2: Debounced Hybrid Semantic RRF merge (query >= 3 chars)
     const cleanText = query.trim()
@@ -313,7 +344,7 @@ export const CommandPalette: React.FC = () => {
         transfersFocus: true,
         icon: <Send size={13} className="text-accent-cobalt shrink-0" aria-hidden="true" />,
         run: () => {
-          setActiveMainView('workbench')
+          setActiveMainView('workspace')
           openMissionBriefing()
         }
       },
@@ -471,13 +502,26 @@ export const CommandPalette: React.FC = () => {
     )
   }, [actions, cleanQuery])
 
+  const { workbenches: matchedWorkbenches, tools: matchedTools } = useMemo(
+    () => filterPaletteWorkbenchesAndTools(cleanQuery, workbenches, quickTools),
+    [cleanQuery, workbenches, quickTools]
+  )
+
   const navigableItems = useMemo<NavigableItem[]>(() => {
-    const items: NavigableItem[] = filteredActions.map((action) => ({
-      kind: 'action',
-      id: `action:${action.id}`,
-      action
-    }))
+    const items: NavigableItem[] = []
+    for (const wb of matchedWorkbenches) {
+      items.push({ kind: 'workbench', id: `wb:${wb.id}`, workbench: wb })
+    }
+    for (const tool of matchedTools) {
+      items.push({ kind: 'quick-tool', id: `tool:${tool.id}`, tool })
+    }
+    for (const action of filteredActions) {
+      items.push({ kind: 'action', id: `action:${action.id}`, action })
+    }
     if (!isCommandMode) {
+      for (const art of artifactResults) {
+        items.push({ kind: 'artifact', id: `artifact:${art.id}`, artifact: art })
+      }
       for (const result of results) {
         items.push({
           kind: 'page',
@@ -487,12 +531,19 @@ export const CommandPalette: React.FC = () => {
       }
     }
     return items
-  }, [filteredActions, isCommandMode, results])
+  }, [matchedWorkbenches, matchedTools, filteredActions, isCommandMode, artifactResults, results])
+
+  useEffect(() => {
+    if (isCommandPaletteOpen && commandPaletteInitialMode === 'command') {
+      setQuery((prev) => (prev.startsWith('>') ? prev : '>'))
+    }
+  }, [isCommandPaletteOpen, commandPaletteInitialMode])
 
   // Identity-pinned selection: preserve activeItemId across async Stage 2 merges
   useEffect(() => {
     if (!isCommandPaletteOpen) {
       setQuery('')
+      setArtifactResults([])
       setActiveItemId(null)
       userNavigatedRef.current = false
       return
@@ -528,8 +579,31 @@ export const CommandPalette: React.FC = () => {
       void item.action.run()
       return
     }
+    if (item.kind === 'workbench') {
+      closePalette(false)
+      void openWorkbenchTab(item.workbench.id, { inSplitPane: altKey })
+      return
+    }
+    if (item.kind === 'quick-tool') {
+      closePalette(false)
+      if (altKey) {
+        openQuickToolTab(item.tool.id, { inSplitPane: true })
+      } else {
+        openToolDrawer(item.tool.id)
+      }
+      return
+    }
+    if (item.kind === 'artifact') {
+      closePalette(false)
+      void openWorkbenchTab(item.artifact.workbenchId, {
+        projectId: item.artifact.projectId ?? undefined,
+        artifactId: item.artifact.id,
+        inSplitPane: altKey
+      })
+      return
+    }
     closePalette(false)
-    setActiveMainView('workbench')
+    setActiveMainView('workspace')
     openPageInTab(item.result.pageId, altKey)
     if (item.result.matchedBlockId) {
       requestScrollToBlock(item.result.pageId, item.result.matchedBlockId)
@@ -693,6 +767,120 @@ export const CommandPalette: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Workbenches & Quick Tools */}
+          {(matchedWorkbenches.length > 0 || matchedTools.length > 0) && (
+            <div className="px-3 py-2 border-b border-border-hairline space-y-2">
+              {matchedWorkbenches.length > 0 && (
+                <div>
+                  <div className="text-[10.5px] font-medium text-ink-muted mb-1 px-1">
+                    Workbenches ({matchedWorkbenches.length})
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {matchedWorkbenches.map((wb) => {
+                      const itemId = `wb:${wb.id}`
+                      const isSelected = (indexById.get(itemId) ?? -1) === activeIndex
+                      return (
+                        <button
+                          key={wb.id}
+                          id={`${listboxId}-${itemId}`}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onMouseEnter={() => setActiveItemId(itemId)}
+                          onClick={(e) => executeItem({ kind: 'workbench', id: itemId, workbench: wb }, e.altKey)}
+                          className={cn(
+                            'px-2.5 py-2 rounded-[7px] text-left flex items-center justify-between gap-2 text-[12px] border transition-colors',
+                            isSelected
+                              ? 'bg-surface-hover border-accent-cobalt/50 text-ink-primary'
+                              : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                          )}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <Layers size={13} className="text-ink-secondary shrink-0" aria-hidden="true" />
+                            <span className="truncate font-medium">{wb.name}</span>
+                          </span>
+                          <span className="font-mono text-[10px] text-ink-muted shrink-0">{wb.code}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {matchedTools.length > 0 && (
+                <div>
+                  <div className="text-[10.5px] font-medium text-ink-muted mb-1 px-1">
+                    Quick Tools ({matchedTools.length})
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {matchedTools.slice(0, 8).map((tool) => {
+                      const itemId = `tool:${tool.id}`
+                      const isSelected = (indexById.get(itemId) ?? -1) === activeIndex
+                      return (
+                        <button
+                          key={tool.id}
+                          id={`${listboxId}-${itemId}`}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onMouseEnter={() => setActiveItemId(itemId)}
+                          onClick={(e) => executeItem({ kind: 'quick-tool', id: itemId, tool }, e.altKey)}
+                          className={cn(
+                            'px-2.5 py-2 rounded-[7px] text-left flex items-center justify-between gap-2 text-[12px] border transition-colors',
+                            isSelected
+                              ? 'bg-surface-hover border-accent-cobalt/50 text-ink-primary'
+                              : 'bg-surface-elevated border-border-hairline text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                          )}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <Wrench size={12.5} className="text-ink-secondary shrink-0" aria-hidden="true" />
+                            <span className="truncate">{tool.name}</span>
+                          </span>
+                          <span className="font-mono text-[10px] text-ink-muted shrink-0">{tool.code}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Workbench Artifacts Search Results */}
+          {!isCommandMode && artifactResults.length > 0 && (
+            <div className="px-2 pt-2 space-y-0.5">
+              <div className="px-2.5 py-1 text-[11px] font-medium text-ink-muted">
+                Workbench Artifacts ({artifactResults.length})
+              </div>
+              {artifactResults.map((art) => {
+                const itemId = `artifact:${art.id}`
+                const isSelected = (indexById.get(itemId) ?? -1) === activeIndex
+                return (
+                  <div
+                    key={art.id}
+                    id={`${listboxId}-${itemId}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    onMouseEnter={() => setActiveItemId(itemId)}
+                    onClick={(e) => executeItem({ kind: 'artifact', id: itemId, artifact: art }, e.altKey)}
+                    className={cn(
+                      'px-3 py-2 rounded-[8px] cursor-pointer transition-colors flex items-center justify-between gap-3',
+                      isSelected ? 'bg-surface-hover ring-1 ring-accent-cobalt/50' : 'hover:bg-surface-hover'
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[12.5px] font-medium text-ink-primary truncate">{art.name}</div>
+                      <div className="text-[11px] text-ink-muted truncate">{art.description || art.plainText}</div>
+                    </div>
+                    <Badge tone="neutral" className="font-mono text-[10px] shrink-0">
+                      {art.type}
+                    </Badge>
+                  </div>
+                )
+              })}
+            </div>
+          )}
 
           {/* FTS5 Full-Text Search Results */}
           {!isCommandMode && (

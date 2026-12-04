@@ -611,7 +611,7 @@ export const InAppBrowserView: React.FC<{ isSplitMode?: boolean }> = ({ isSplitM
               if (isSplitMode) {
                 toggleBrowserSplitPane()
               } else {
-                setActiveMainView('workbench')
+                setActiveMainView('workspace')
                 if (!isBrowserSplitOpen) toggleBrowserSplitPane()
               }
             }}

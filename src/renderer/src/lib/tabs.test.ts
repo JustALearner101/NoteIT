@@ -13,7 +13,11 @@ import {
   pushReopen,
   reorderTabs,
   serializeTabs,
-  TABS_STORAGE_VERSION
+  TABS_STORAGE_VERSION,
+  parseTabUri,
+  toPageTabUri,
+  toWorkbenchTabUri,
+  toQuickToolTabUri
 } from './tabs'
 
 const IDS = ['a', 'b', 'c', 'd']
@@ -197,7 +201,7 @@ describe('serializeTabs / parseTabs', () => {
   })
 
   it('versi beda = null', () => {
-    expect(parseTabs(JSON.stringify({ ...JSON.parse(serializeTabs(state)), v: 2 }), IDS)).toBeNull()
+    expect(parseTabs(JSON.stringify({ ...JSON.parse(serializeTabs(state)), v: 99 }), IDS)).toBeNull()
   })
 
   it('bentuk salah = null', () => {
@@ -261,5 +265,42 @@ describe('reopen stack', () => {
 
   it('pop stack kosong = null', () => {
     expect(popReopen([])).toBeNull()
+  })
+})
+
+describe('polymorphic tab URIs & v1->v2 migration', () => {
+  it('parses page, workbench, and quick-tool URIs cleanly', () => {
+    expect(parseTabUri('pg-1')).toEqual({ kind: 'page', uri: 'page:pg-1', pageId: 'pg-1' })
+    expect(parseTabUri('page:pg-1')).toEqual({ kind: 'page', uri: 'page:pg-1', pageId: 'pg-1' })
+    expect(parseTabUri(toWorkbenchTabUri('diagrams.modeling', 'sess-1'))).toEqual({
+      kind: 'workbench',
+      uri: 'wb:diagrams.modeling:sess-1',
+      workbenchId: 'diagrams.modeling',
+      sessionId: 'sess-1'
+    })
+    expect(parseTabUri(toQuickToolTabUri('qt.json-format', 'inst-1'))).toEqual({
+      kind: 'quick-tool',
+      uri: 'tool:qt.json-format:inst-1',
+      toolId: 'qt.json-format',
+      instanceId: 'inst-1'
+    })
+    expect(toPageTabUri('pg-1')).toBe('page:pg-1')
+  })
+
+  it('upgrades v1 bare page IDs to v2 canonical page URIs', () => {
+    const v1Raw = JSON.stringify({
+      v: 1,
+      openTabIds: ['p1', 'p2'],
+      activePageId: 'p2',
+      splitPageId: 'p1',
+      splitRatio: 0.45
+    })
+    const parsed = parseTabs(v1Raw, ['page:p1', 'page:p2'])
+    expect(parsed).toEqual({
+      openTabIds: ['page:p1', 'page:p2'],
+      activePageId: 'page:p2',
+      splitPageId: 'page:p1',
+      splitRatio: 0.45
+    })
   })
 })

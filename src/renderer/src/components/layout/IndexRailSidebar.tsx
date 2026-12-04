@@ -14,16 +14,19 @@ import {
 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
+import { useWorkbenchStore, type SidebarSegment } from '@renderer/stores/useWorkbenchStore'
 import { useAgentStore } from '@renderer/stores/useAgentStore'
 import {
   SIDEBAR_PAGE_MIME,
   computePageDropTarget,
   type PageDropPosition
 } from '@renderer/lib/sidebar-dnd'
-import { EntityIcon, Kbd, cn } from '@renderer/components/ui'
+import { EntityIcon, Kbd, SegmentedControl, cn } from '@renderer/components/ui'
 import type { MarkerColor } from '@shared/types/domain'
 import { SidebarNotebookHeader } from './SidebarNotebookHeader'
 import { SidebarSectionTree, type SidebarDropIndicator } from './SidebarSectionTree'
+import { SidebarWorkbenchesPane } from './SidebarWorkbenchesPane'
+import { SidebarQuickToolsPane } from './SidebarQuickToolsPane'
 
 interface IndexRailSidebarProps {
   collapsed?: boolean
@@ -76,6 +79,8 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
     )
 
     const sessions = useAgentStore((s) => s.sessions)
+    const sidebarSegment = useWorkbenchStore((s) => s.sidebarSegment)
+    const setSidebarSegment = useWorkbenchStore((s) => s.setSidebarSegment)
     const activeMissionCount = useMemo(
       () =>
         sessions.filter((s) =>
@@ -181,7 +186,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
 
     const handleOpenPage = useCallback(
       (pageId: string, inSplitPane: boolean): void => {
-        setActiveMainView('workbench')
+        setActiveMainView('workspace')
         openPageInTab(pageId, inSplitPane)
       },
       [openPageInTab, setActiveMainView]
@@ -228,13 +233,13 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
 
             <button
               type="button"
-              onClick={() => setActiveMainView('workbench')}
+              onClick={() => setActiveMainView('workspace')}
               title="Notes & Specs"
               aria-label="Notes and specs"
-              aria-current={activeMainView === 'workbench' ? 'page' : undefined}
+              aria-current={activeMainView === 'workspace' ? 'page' : undefined}
               className={cn(
                 'w-8 h-8 rounded-[7px] flex items-center justify-center border transition-colors',
-                activeMainView === 'workbench'
+                activeMainView === 'workspace'
                   ? 'bg-[var(--pill-cobalt-bg)] text-[var(--pill-cobalt-text)] border-[var(--pill-cobalt-border)]'
                   : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
               )}
@@ -245,7 +250,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             <button
               type="button"
               onClick={() =>
-                setActiveMainView(activeMainView === 'agent-board' ? 'workbench' : 'agent-board')
+                setActiveMainView(activeMainView === 'agent-board' ? 'workspace' : 'agent-board')
               }
               title="Agent Mission Control (Ctrl+Shift+A)"
               aria-label="Agent Mission Control"
@@ -274,7 +279,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             <button
               type="button"
               onClick={() =>
-                setActiveMainView(activeMainView === 'browser' ? 'workbench' : 'browser')
+                setActiveMainView(activeMainView === 'browser' ? 'workspace' : 'browser')
               }
               title="Reference Web (Ctrl+Shift+B)"
               aria-label="Reference Web"
@@ -294,7 +299,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             <button
               type="button"
               onClick={() =>
-                setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
+                setActiveMainView(activeMainView === 'ai-chat' ? 'workspace' : 'ai-chat')
               }
               title="AI Chat (Ctrl+Shift+C)"
               aria-label="AI Chat"
@@ -312,7 +317,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             <button
               type="button"
               onClick={() =>
-                setActiveMainView(activeMainView === 'learn' ? 'workbench' : 'learn')
+                setActiveMainView(activeMainView === 'learn' ? 'workspace' : 'learn')
               }
               title="Learn & Knowledge Graph"
               aria-label="Learn and Knowledge Graph"
@@ -330,7 +335,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             <button
               type="button"
               onClick={() =>
-                setActiveMainView(activeMainView === 'companion' ? 'workbench' : 'companion')
+                setActiveMainView(activeMainView === 'companion' ? 'workspace' : 'companion')
               }
               title="Companion"
               aria-label="Companion"
@@ -400,19 +405,39 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
           onCreateNotebookSubmit={(e) => void handleCreateNotebookSubmit(e)}
         />
 
+        <div className="px-2 py-1.5 border-b border-border-hairline">
+          <SegmentedControl<SidebarSegment>
+            value={sidebarSegment}
+            onChange={setSidebarSegment}
+            size="xs"
+            ariaLabel="Sidebar mode"
+            options={[
+              { value: 'notes', label: 'Notes' },
+              { value: 'workbenches', label: 'Workbenches' },
+              { value: 'tools', label: 'Tools' }
+            ]}
+          />
+        </div>
+
         <div className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
-          <nav aria-label="Primary views" className="space-y-3">
+          {sidebarSegment === 'workbenches' ? (
+            <SidebarWorkbenchesPane />
+          ) : sidebarSegment === 'tools' ? (
+            <SidebarQuickToolsPane />
+          ) : (
+            <>
+              <nav aria-label="Primary views" className="space-y-3">
             <div className="space-y-0.5">
               <div className="px-2 pb-0.5 text-[10.5px] font-medium text-ink-muted">
                 Workspace
               </div>
               <button
                 type="button"
-                onClick={() => setActiveMainView('workbench')}
-                aria-current={activeMainView === 'workbench' ? 'page' : undefined}
+                onClick={() => setActiveMainView('workspace')}
+                aria-current={activeMainView === 'workspace' ? 'page' : undefined}
                 className={cn(
                   'w-full px-2 py-[6px] rounded-[7px] text-[12.5px] flex items-center justify-between transition-colors',
-                  activeMainView === 'workbench'
+                  activeMainView === 'workspace'
                     ? 'bg-surface-hover text-ink-primary font-medium'
                     : 'text-ink-secondary hover:bg-surface-hover/60 hover:text-ink-primary'
                 )}
@@ -422,7 +447,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
                     size={14}
                     aria-hidden="true"
                     className={
-                      activeMainView === 'workbench' ? 'text-accent-cobalt' : 'text-ink-muted'
+                      activeMainView === 'workspace' ? 'text-accent-cobalt' : 'text-ink-muted'
                     }
                   />
                   <span>Notes &amp; Specs</span>
@@ -435,7 +460,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               <button
                 type="button"
                 onClick={() =>
-                  setActiveMainView(activeMainView === 'agent-board' ? 'workbench' : 'agent-board')
+                  setActiveMainView(activeMainView === 'agent-board' ? 'workspace' : 'agent-board')
                 }
                 aria-current={activeMainView === 'agent-board' ? 'page' : undefined}
                 className={cn(
@@ -480,7 +505,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               <button
                 type="button"
                 onClick={() =>
-                  setActiveMainView(activeMainView === 'browser' ? 'workbench' : 'browser')
+                  setActiveMainView(activeMainView === 'browser' ? 'workspace' : 'browser')
                 }
                 aria-current={activeMainView === 'browser' ? 'page' : undefined}
                 className={cn(
@@ -508,7 +533,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               <button
                 type="button"
                 onClick={() =>
-                  setActiveMainView(activeMainView === 'ai-chat' ? 'workbench' : 'ai-chat')
+                  setActiveMainView(activeMainView === 'ai-chat' ? 'workspace' : 'ai-chat')
                 }
                 aria-current={activeMainView === 'ai-chat' ? 'page' : undefined}
                 className={cn(
@@ -531,7 +556,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               <button
                 type="button"
                 onClick={() =>
-                  setActiveMainView(activeMainView === 'learn' ? 'workbench' : 'learn')
+                  setActiveMainView(activeMainView === 'learn' ? 'workspace' : 'learn')
                 }
                 aria-current={activeMainView === 'learn' ? 'page' : undefined}
                 className={cn(
@@ -554,7 +579,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               <button
                 type="button"
                 onClick={() =>
-                  setActiveMainView(activeMainView === 'companion' ? 'workbench' : 'companion')
+                  setActiveMainView(activeMainView === 'companion' ? 'workspace' : 'companion')
                 }
                 aria-current={activeMainView === 'companion' ? 'page' : undefined}
                 className={cn(
@@ -584,7 +609,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
               </div>
               <ul aria-label="Favorite pages" className="space-y-0.5">
                 {favoritePages.map((fav) => {
-                  const isActive = fav.id === activePageId && activeMainView === 'workbench'
+                  const isActive = fav.id === activePageId && activeMainView === 'workspace'
                   return (
                     <li key={`fav-${fav.id}`}>
                       <button
@@ -623,7 +648,7 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
             sections={currentSections}
             pages={pages}
             activePageId={activePageId}
-            isWorkbenchActive={activeMainView === 'workbench'}
+            isWorkbenchActive={activeMainView === 'workspace'}
             selectedTagFilter={selectedTagFilter}
             collapsedSections={collapsedSections}
             isCreatingSection={isCreatingSection}
@@ -691,6 +716,8 @@ export const IndexRailSidebar: React.FC<IndexRailSidebarProps> = React.memo(
                 })}
               </div>
             </div>
+          )}
+            </>
           )}
         </div>
 

@@ -28,7 +28,7 @@ import {
 } from '@renderer/lib/themes'
 
 export type MainViewMode =
-  | 'workbench'
+  | 'workspace'
   | 'settings'
   | 'ai-chat'
   | 'learn'
@@ -77,9 +77,11 @@ interface WorkspaceStore {
 
   // Navigation & Multi-Tab / Split-Pane State
   activeNotebookId: string
-  openTabIds: string[]
+  openTabIds: string[] // Canonical Tab URIs (page:*, wb:*, tool:*)
+  activeTabUri: string
+  splitTabUri: string | null
   activePageId: string
-  splitPageId: string | null // Right pane page ID when Split-Pane is active
+  splitPageId: string | null // Right pane page ID when Split-Pane shows a page
   splitRatio: number // Lebar pane kiri (0.2..0.8) saat Split-Pane aktif
   focusedPane: 'primary' | 'split'
   closedTabIds: string[] // Riwayat tab ditutup (Ctrl/Cmd+Shift+T), maks 10
@@ -89,6 +91,7 @@ interface WorkspaceStore {
   // UI Chrome State
   isSidebarCollapsed: boolean
   isCommandPaletteOpen: boolean
+  commandPaletteInitialMode: 'search' | 'command'
   isShortcutCheatsheetOpen: boolean
   missionBriefingPageId: string | null
   activeMainView: MainViewMode
@@ -110,7 +113,16 @@ interface WorkspaceStore {
   loadWorkspace: () => Promise<void>
   setActiveNotebook: (notebookId: string) => void
   openPageInTab: (pageId: string, inSplitPane?: boolean) => void
-  closeTab: (pageId: string) => void
+  activateTabUri: (tabUri: string, inSplitPane?: boolean) => void
+  openWorkbenchTab: (
+    workbenchId: string,
+    opts?: { sessionId?: string; projectId?: string; artifactId?: string; inSplitPane?: boolean }
+  ) => Promise<string>
+  openQuickToolTab: (
+    toolId: string,
+    opts?: { initialInput?: string; inSplitPane?: boolean }
+  ) => string
+  closeTab: (tabUriOrPageId: string) => void
   reorderTabs: (fromId: string, toId: string) => void
   closeOtherTabs: (keepPageId: string) => void
   closeTabsToRight: (pageId: string) => void
@@ -121,7 +133,7 @@ interface WorkspaceStore {
   setSelectedTagFilter: (tag: string | null) => void
 
   toggleSidebar: () => void
-  setCommandPaletteOpen: (open: boolean) => void
+  setCommandPaletteOpen: (open: boolean, mode?: 'search' | 'command') => void
   setShortcutCheatsheetOpen: (open: boolean) => void
   openMissionBriefing: (pageId?: string) => void
   closeMissionBriefing: () => void
@@ -291,16 +303,16 @@ const readPersistedTabs = (validIds: string[]): tabRules.TabPersistState | null 
 }
 
 const writePersistedTabs = (state: WorkspaceStore): void => {
-  // Sebelum hidrasi, state tab masih default/kosong: menulis sekarang akan
-  // menimpa sesi terakhir yang belum sempat dibaca.
   if (!tabsHydrated) return
+  const activeToken = state.activeTabUri || (state.activePageId ? tabRules.toPageTabUri(state.activePageId) : '')
+  const splitToken = state.splitTabUri ?? (state.splitPageId ? tabRules.toPageTabUri(state.splitPageId) : null)
   try {
     window.localStorage.setItem(
       tabRules.TABS_STORAGE_KEY,
       tabRules.serializeTabs({
         openTabIds: state.openTabIds,
-        activePageId: state.activePageId,
-        splitPageId: state.splitPageId,
+        activePageId: activeToken,
+        splitPageId: splitToken,
         splitRatio: state.splitRatio
       })
     )
@@ -310,8 +322,8 @@ const writePersistedTabs = (state: WorkspaceStore): void => {
   if (window.noteitAPI?.saveUiState) {
     void window.noteitAPI.saveUiState({
       openTabIds: state.openTabIds,
-      activePageId: state.activePageId,
-      splitPageId: state.splitPageId,
+      activePageId: activeToken,
+      splitPageId: splitToken,
       splitRatio: state.splitRatio,
       closedTabIds: state.closedTabIds,
       isSidebarCollapsed: state.isSidebarCollapsed,
@@ -348,6 +360,8 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   activeNotebookId: '',
   openTabIds: [],
+  activeTabUri: '',
+  splitTabUri: null,
   activePageId: '',
   splitPageId: null,
   splitRatio: tabRules.SPLIT_RATIO_DEFAULT,
@@ -358,9 +372,10 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   isSidebarCollapsed: false,
   isCommandPaletteOpen: false,
+  commandPaletteInitialMode: 'search',
   isShortcutCheatsheetOpen: false,
   missionBriefingPageId: null,
-  activeMainView: 'workbench',
+  activeMainView: 'workspace',
   activeSettingsSection: 'appearance',
   isBrowserSplitOpen: false,
   rightSplitMode: 'page',
@@ -395,20 +410,28 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         ? current.activePageId
         : snap.pages[0]?.id || ''
 
-    const openTabIds =
-      current.openTabIds.length > 0
-        ? current.openTabIds.filter((id) => snap.pages.some((p) => p.id === id))
-        : snap.pages.slice(0, 3).map((p) => p.id)
-
-    if (defaultPageId && !openTabIds.includes(defaultPageId)) {
-      openTabIds.unshift(defaultPageId)
+    const validPageUriSet = new Set<string>(snap.pages.map((p) => tabRules.toPageTabUri(p.id)))
+    const isTabValid = (token: string): boolean => {
+      const parsed = tabRules.parseTabUri(token)
+      if (parsed.kind === 'page') return validPageUriSet.has(parsed.uri)
+      return true
     }
 
-    // Hidrasi tab sekali saja, dan hanya setelah data workspace tersedia:
-    // parseTabs butuh daftar id halaman yang benar-benar ada di SQLite.
+    const defaultTabUri = defaultPageId ? tabRules.toPageTabUri(defaultPageId) : ''
+    const openTabIds =
+      current.openTabIds.length > 0
+        ? current.openTabIds.map((id) => {
+            const p = tabRules.parseTabUri(id)
+            return p.kind === 'page' ? p.uri : id
+          }).filter(isTabValid)
+        : snap.pages.slice(0, 3).map((p) => tabRules.toPageTabUri(p.id))
+
+    if (defaultTabUri && !openTabIds.includes(defaultTabUri)) {
+      openTabIds.unshift(defaultTabUri)
+    }
+
     if (!tabsHydrated) {
       tabsHydrated = true
-      // One-time automatic migration: if legacy plaintext aiApiKeyMasked exists in localStorage, encrypt via safeStorage and wipe
       const curPrefs = get().preferences
       if (curPrefs.aiApiKeyMasked && curPrefs.aiApiKeyMasked.trim().length > 0) {
         const legacyKey = curPrefs.aiApiKeyMasked.trim()
@@ -421,8 +444,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         get().updatePreferences({ aiApiKeyMasked: '' })
       }
 
-      const validPageIds = snap.pages.map((p) => p.id)
-      const validSet = new Set(validPageIds)
+      const validPageUris = snap.pages.map((p) => tabRules.toPageTabUri(p.id))
       let durableState: Awaited<ReturnType<typeof window.noteitAPI.getUiState>> = null
       if (window.noteitAPI?.getUiState) {
         try {
@@ -432,18 +454,34 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         }
       }
 
-      if (durableState && durableState.openTabIds.some((id) => validSet.has(id))) {
-        const validOpenTabs = durableState.openTabIds.filter((id) => validSet.has(id))
-        const restoredActiveId = validSet.has(durableState.activePageId)
-          ? durableState.activePageId
-          : validOpenTabs[0]
-        const restoredSplitId =
-          durableState.splitPageId && validSet.has(durableState.splitPageId)
-            ? durableState.splitPageId
-            : null
-        const restoredClosedIds = (durableState.closedTabIds || []).filter((id) =>
-          validSet.has(id)
+      const normalizeRestoredToken = (t: string): string => {
+        const parsed = tabRules.parseTabUri(t)
+        return parsed.kind === 'page' ? parsed.uri : t
+      }
+
+      if (durableState && durableState.openTabIds.map(normalizeRestoredToken).some(isTabValid)) {
+        const validOpenTabs = Array.from(
+          new Set(durableState.openTabIds.map(normalizeRestoredToken).filter(isTabValid))
         )
+        const normalizedActive = normalizeRestoredToken(durableState.activePageId)
+        const restoredActiveUri = validOpenTabs.includes(normalizedActive)
+          ? normalizedActive
+          : validOpenTabs[0]
+        const activeParsed = tabRules.parseTabUri(restoredActiveUri)
+        const restoredActivePageId =
+          activeParsed.kind === 'page' ? activeParsed.pageId : defaultPageId
+
+        const normalizedSplit = durableState.splitPageId
+          ? normalizeRestoredToken(durableState.splitPageId)
+          : null
+        const restoredSplitUri =
+          normalizedSplit && isTabValid(normalizedSplit) ? normalizedSplit : null
+        const splitParsed = restoredSplitUri ? tabRules.parseTabUri(restoredSplitUri) : null
+        const restoredSplitPageId = splitParsed?.kind === 'page' ? splitParsed.pageId : null
+
+        const restoredClosedIds = (durableState.closedTabIds || [])
+          .map(normalizeRestoredToken)
+          .filter(isTabValid)
         const restoredNotebookId =
           durableState.activeNotebookId &&
           snap.notebooks.some((n) => n.id === durableState.activeNotebookId)
@@ -457,9 +495,11 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
           tags: snap.tags,
           stats: snap.stats,
           activeNotebookId: restoredNotebookId,
-          activePageId: restoredActiveId,
+          activeTabUri: restoredActiveUri,
+          splitTabUri: restoredSplitUri,
+          activePageId: restoredActivePageId,
           openTabIds: validOpenTabs,
-          splitPageId: restoredSplitId,
+          splitPageId: restoredSplitPageId,
           splitRatio: tabRules.clampSplitRatio(durableState.splitRatio),
           closedTabIds: restoredClosedIds,
           isSidebarCollapsed: Boolean(durableState.isSidebarCollapsed),
@@ -468,8 +508,10 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         return
       }
 
-      const restored = readPersistedTabs(validPageIds)
+      const restored = readPersistedTabs(validPageUris)
       if (restored) {
+        const activeParsed = tabRules.parseTabUri(restored.activePageId)
+        const splitParsed = restored.splitPageId ? tabRules.parseTabUri(restored.splitPageId) : null
         set({
           notebooks: snap.notebooks,
           sections: snap.sections,
@@ -477,13 +519,14 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
           tags: snap.tags,
           stats: snap.stats,
           activeNotebookId: defaultNotebookId,
-          activePageId: restored.activePageId,
+          activeTabUri: restored.activePageId,
+          splitTabUri: restored.splitPageId,
+          activePageId: activeParsed.kind === 'page' ? activeParsed.pageId : defaultPageId,
           openTabIds: restored.openTabIds,
-          splitPageId: restored.splitPageId,
+          splitPageId: splitParsed?.kind === 'page' ? splitParsed.pageId : null,
           splitRatio: restored.splitRatio,
           isLoading: false
         })
-        // Migrate localStorage tabs to durable ui-state.json immediately
         if (window.noteitAPI?.saveUiState) {
           void window.noteitAPI.saveUiState({
             openTabIds: restored.openTabIds,
@@ -506,6 +549,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       tags: snap.tags,
       stats: snap.stats,
       activeNotebookId: defaultNotebookId,
+      activeTabUri: current.activeTabUri || defaultTabUri,
       activePageId: defaultPageId,
       openTabIds,
       isLoading: false
@@ -516,55 +560,132 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     const { sections, pages } = get()
     const nbSections = sections.filter((s) => s.notebookId === notebookId)
     const firstPage = pages.find((p) => nbSections.some((s) => s.id === p.sectionId))
+    const firstUri = firstPage ? tabRules.toPageTabUri(firstPage.id) : null
     set((state) => ({
       activeNotebookId: notebookId,
       activePageId: firstPage ? firstPage.id : state.activePageId,
+      activeTabUri: firstUri ?? state.activeTabUri,
       openTabIds:
-        firstPage && !state.openTabIds.includes(firstPage.id)
-          ? [...state.openTabIds, firstPage.id]
+        firstUri && !state.openTabIds.includes(firstUri)
+          ? [...state.openTabIds, firstUri]
           : state.openTabIds
     }))
   },
 
   openPageInTab: (pageId, inSplitPane = false) => {
+    const parsed = tabRules.parseTabUri(pageId)
+    if (parsed.kind !== 'page') {
+      get().activateTabUri(parsed.uri, inSplitPane)
+      return
+    }
+    const canonicalPageId = parsed.pageId
+    const canonicalUri = parsed.uri
     saveQueue.flushAll()
     const { pages, sections } = get()
-    const targetPage = pages.find((p) => p.id === pageId)
+    const targetPage = pages.find((p) => p.id === canonicalPageId)
     if (!targetPage) return
 
     const sec = sections.find((s) => s.id === targetPage.sectionId)
 
     if (inSplitPane) {
       set({
-        activeMainView: 'workbench',
-        splitPageId: pageId,
+        activeMainView: 'workspace',
+        splitTabUri: canonicalUri,
+        splitPageId: canonicalPageId,
         focusedPane: 'split'
       })
       return
     }
 
     set((state) => ({
-      activeMainView: 'workbench',
+      activeMainView: 'workspace',
       activeNotebookId: sec ? sec.notebookId : state.activeNotebookId,
-      activePageId: pageId,
+      activeTabUri: canonicalUri,
+      activePageId: canonicalPageId,
       focusedPane: 'primary',
-      openTabIds: state.openTabIds.includes(pageId)
+      openTabIds: state.openTabIds.includes(canonicalUri)
         ? state.openTabIds
-        : [...state.openTabIds, pageId]
+        : [...state.openTabIds, canonicalUri]
     }))
   },
 
-  closeTab: (pageId) => {
+  activateTabUri: (tabUri, inSplitPane = false) => {
+    const parsed = tabRules.parseTabUri(tabUri)
+    if (parsed.kind === 'page') {
+      get().openPageInTab(parsed.pageId, inSplitPane)
+      return
+    }
+    saveQueue.flushAll()
+    if (inSplitPane) {
+      set((state) => ({
+        activeMainView: 'workspace',
+        splitTabUri: parsed.uri,
+        splitPageId: null,
+        rightSplitMode: 'page',
+        isBrowserSplitOpen: false,
+        focusedPane: 'split',
+        openTabIds: state.openTabIds.includes(parsed.uri)
+          ? state.openTabIds
+          : [...state.openTabIds, parsed.uri]
+      }))
+      return
+    }
+    set((state) => ({
+      activeMainView: 'workspace',
+      activeTabUri: parsed.uri,
+      focusedPane: 'primary',
+      openTabIds: state.openTabIds.includes(parsed.uri)
+        ? state.openTabIds
+        : [...state.openTabIds, parsed.uri]
+    }))
+  },
+
+  openWorkbenchTab: async (workbenchId, opts) => {
+    const sessionId = opts?.sessionId ?? crypto.randomUUID()
+    const uri = tabRules.toWorkbenchTabUri(workbenchId, sessionId)
+    if (window.noteitAPI?.workbench) {
+      try {
+        await window.noteitAPI.workbench.upsertSession({
+          id: sessionId,
+          workbenchId,
+          projectId: opts?.projectId ?? null,
+          title: workbenchId,
+          state: opts?.artifactId ? { artifactId: opts.artifactId } : {}
+        })
+      } catch {
+        // Session persistence is best-effort
+      }
+    }
+    get().activateTabUri(uri, opts?.inSplitPane)
+    return uri
+  },
+
+  openQuickToolTab: (toolId, opts) => {
+    const instanceId = crypto.randomUUID().slice(0, 8)
+    const uri = tabRules.toQuickToolTabUri(toolId, instanceId)
+    get().activateTabUri(uri, opts?.inSplitPane)
+    return uri
+  },
+
+  closeTab: (tabUriOrPageId) => {
     saveQueue.flushAll()
     set((state) => {
-      // Aturan "pilih tetangga kanan lalu kiri" hidup di lib murni, bukan di sini.
-      const result = tabRules.closeTabIds(state.openTabIds, state.activePageId, pageId)
+      const targetUri = state.openTabIds.includes(tabUriOrPageId)
+        ? tabUriOrPageId
+        : tabRules.toPageTabUri(tabUriOrPageId)
+      const currentActive =
+        state.activeTabUri || (state.activePageId ? tabRules.toPageTabUri(state.activePageId) : '')
+      const result = tabRules.closeTabIds(state.openTabIds, currentActive, targetUri)
       if (result.ids === state.openTabIds) return {}
+      const nextParsed = tabRules.parseTabUri(result.activeId)
+      const closingSplit = state.splitTabUri === targetUri || state.splitPageId === tabUriOrPageId
       return {
         openTabIds: result.ids,
-        activePageId: result.activeId,
-        splitPageId: state.splitPageId === pageId ? null : state.splitPageId,
-        closedTabIds: tabRules.pushReopen(pageId, state.closedTabIds)
+        activeTabUri: result.activeId,
+        activePageId: nextParsed.kind === 'page' ? nextParsed.pageId : state.activePageId,
+        splitTabUri: closingSplit ? null : state.splitTabUri,
+        splitPageId: closingSplit ? null : state.splitPageId,
+        closedTabIds: tabRules.pushReopen(targetUri, state.closedTabIds)
       }
     })
   },
@@ -576,31 +697,45 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     })
   },
 
-  closeOtherTabs: (keepPageId) => {
+  closeOtherTabs: (keepTabOrPageId) => {
     saveQueue.flushAll()
     set((state) => {
-      const next = tabRules.closeOthers(state.openTabIds, keepPageId)
+      const keepUri = state.openTabIds.includes(keepTabOrPageId)
+        ? keepTabOrPageId
+        : tabRules.toPageTabUri(keepTabOrPageId)
+      const next = tabRules.closeOthers(state.openTabIds, keepUri)
       if (next === state.openTabIds) return {}
+      const nextActiveUri = next.includes(state.activeTabUri) ? state.activeTabUri : keepUri
+      const nextParsed = tabRules.parseTabUri(nextActiveUri)
+      const keepSplit = state.splitTabUri && next.includes(state.splitTabUri)
       return {
         openTabIds: next,
-        activePageId: next.includes(state.activePageId) ? state.activePageId : keepPageId,
-        splitPageId:
-          state.splitPageId && next.includes(state.splitPageId) ? state.splitPageId : null,
+        activeTabUri: nextActiveUri,
+        activePageId: nextParsed.kind === 'page' ? nextParsed.pageId : state.activePageId,
+        splitTabUri: keepSplit ? state.splitTabUri : null,
+        splitPageId: keepSplit && state.splitPageId ? state.splitPageId : null,
         closedTabIds: pushClosedTabs(state.openTabIds, next, state.closedTabIds)
       }
     })
   },
 
-  closeTabsToRight: (pageId) => {
+  closeTabsToRight: (tabOrPageId) => {
     saveQueue.flushAll()
     set((state) => {
-      const next = tabRules.closeToRight(state.openTabIds, pageId)
+      const targetUri = state.openTabIds.includes(tabOrPageId)
+        ? tabOrPageId
+        : tabRules.toPageTabUri(tabOrPageId)
+      const next = tabRules.closeToRight(state.openTabIds, targetUri)
       if (next === state.openTabIds) return {}
+      const nextActiveUri = next.includes(state.activeTabUri) ? state.activeTabUri : targetUri
+      const nextParsed = tabRules.parseTabUri(nextActiveUri)
+      const keepSplit = state.splitTabUri && next.includes(state.splitTabUri)
       return {
         openTabIds: next,
-        activePageId: next.includes(state.activePageId) ? state.activePageId : pageId,
-        splitPageId:
-          state.splitPageId && next.includes(state.splitPageId) ? state.splitPageId : null,
+        activeTabUri: nextActiveUri,
+        activePageId: nextParsed.kind === 'page' ? nextParsed.pageId : state.activePageId,
+        splitTabUri: keepSplit ? state.splitTabUri : null,
+        splitPageId: keepSplit && state.splitPageId ? state.splitPageId : null,
         closedTabIds: pushClosedTabs(state.openTabIds, next, state.closedTabIds)
       }
     })
@@ -610,25 +745,34 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     const popped = tabRules.popReopen(get().closedTabIds)
     if (!popped) return
     set({ closedTabIds: popped.rest })
-    // Halaman bisa sudah dihapus sejak tab ditutup: jangan buka tab hantu.
-    if (get().pages.some((p) => p.id === popped.id)) get().openPageInTab(popped.id)
+    const parsed = tabRules.parseTabUri(popped.id)
+    if (parsed.kind === 'page') {
+      if (get().pages.some((p) => p.id === parsed.pageId)) get().openPageInTab(parsed.pageId)
+    } else {
+      get().activateTabUri(parsed.uri)
+    }
   },
 
   setSplitRatio: (ratio) => set({ splitRatio: tabRules.clampSplitRatio(ratio) }),
 
-  toggleSplitPane: (targetPageId) => {
+  toggleSplitPane: (targetTabOrPageId) => {
     saveQueue.flushAll()
     set((state) => {
-      if (state.splitPageId && !targetPageId) {
-        return { splitPageId: null, focusedPane: 'primary' }
+      if ((state.splitTabUri || state.splitPageId) && !targetTabOrPageId) {
+        return { splitTabUri: null, splitPageId: null, focusedPane: 'primary' }
       }
-      const candidate =
-        targetPageId ||
-        state.openTabIds.find((id) => id !== state.activePageId) ||
-        state.pages.find((p) => p.id !== state.activePageId)?.id ||
-        state.activePageId
+      const candidateUri = targetTabOrPageId
+        ? state.openTabIds.includes(targetTabOrPageId)
+          ? targetTabOrPageId
+          : tabRules.toPageTabUri(targetTabOrPageId)
+        : state.openTabIds.find((id) => id !== state.activeTabUri) ||
+          (state.pages.find((p) => p.id !== state.activePageId)
+            ? tabRules.toPageTabUri(state.pages.find((p) => p.id !== state.activePageId)!.id)
+            : state.activeTabUri)
+      const parsed = tabRules.parseTabUri(candidateUri)
       return {
-        splitPageId: candidate,
+        splitTabUri: candidateUri,
+        splitPageId: parsed.kind === 'page' ? parsed.pageId : null,
         focusedPane: 'split'
       }
     })
@@ -643,7 +787,11 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   toggleSidebar: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
 
-  setCommandPaletteOpen: (open) => set({ isCommandPaletteOpen: open }),
+  setCommandPaletteOpen: (open, mode) =>
+    set({
+      isCommandPaletteOpen: open,
+      commandPaletteInitialMode: open ? (mode ?? 'search') : 'search'
+    }),
 
   setShortcutCheatsheetOpen: (open) => set({ isShortcutCheatsheetOpen: open }),
 
@@ -690,7 +838,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   toggleAiStudioSplitPane: (subMode) =>
     set((state) => {
       const isAlreadyOpen =
-        state.activeMainView === 'workbench' &&
+        state.activeMainView === 'workspace' &&
         state.rightSplitMode === 'ai-studio' &&
         (!subMode || state.aiStudioSubMode === subMode)
       if (isAlreadyOpen) {
@@ -700,7 +848,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         }
       }
       return {
-        activeMainView: 'workbench',
+        activeMainView: 'workspace',
         rightSplitMode: 'ai-studio',
         isBrowserSplitOpen: false,
         splitPageId: null,
@@ -719,7 +867,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   openCodeInDiffInspector: (target) =>
     set({
-      activeMainView: 'workbench',
+      activeMainView: 'workspace',
       rightSplitMode: 'diff',
       isBrowserSplitOpen: false,
       splitPageId: null,
@@ -767,7 +915,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   sendBlockToAI: (payload) =>
     set({
-      activeMainView: 'workbench',
+      activeMainView: 'workspace',
       rightSplitMode: 'ai-studio',
       isBrowserSplitOpen: false,
       splitPageId: null,
@@ -791,7 +939,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     set((state) => {
       const clean = url.trim()
       if (!clean) return state
-      if (state.activeMainView === 'workbench') {
+      if (state.activeMainView === 'workspace') {
         return {
           pendingBrowserUrl: { url: clean, nonce: Date.now() },
           isBrowserSplitOpen: true,
@@ -1102,6 +1250,8 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 // set(), jadi tulisan tetap sinkron dengan state terbaru.
 useWorkspaceStore.subscribe((state, prev) => {
   if (
+    state.activeTabUri === prev.activeTabUri &&
+    state.splitTabUri === prev.splitTabUri &&
     state.openTabIds === prev.openTabIds &&
     state.activePageId === prev.activePageId &&
     state.splitPageId === prev.splitPageId &&
