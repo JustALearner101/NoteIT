@@ -252,6 +252,12 @@ const noteitAPI: NoteItAPI = {
       ipcRenderer.on('workbench:executionChunk', listener)
       return () => ipcRenderer.removeListener('workbench:executionChunk', listener)
     }
+  },
+
+  codeWorkbench: {
+    detectRuntimes: () => ipcRenderer.invoke('codeWorkbench:detectRuntimes'),
+    previewCommand: (input) => ipcRenderer.invoke('codeWorkbench:previewCommand', input),
+    runScratchScript: (input) => ipcRenderer.invoke('codeWorkbench:runScratchScript', input)
   }
 }
 
