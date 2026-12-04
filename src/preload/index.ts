@@ -258,6 +258,18 @@ const noteitAPI: NoteItAPI = {
     detectRuntimes: () => ipcRenderer.invoke('codeWorkbench:detectRuntimes'),
     previewCommand: (input) => ipcRenderer.invoke('codeWorkbench:previewCommand', input),
     runScratchScript: (input) => ipcRenderer.invoke('codeWorkbench:runScratchScript', input)
+  },
+
+  database: {
+    listConnections: (projectId) => ipcRenderer.invoke('database:listConnections', projectId),
+    saveConnection: (input) => ipcRenderer.invoke('database:saveConnection', input),
+    deleteConnection: (connectionId) => ipcRenderer.invoke('database:deleteConnection', connectionId),
+    testConnection: (inputOrId) => ipcRenderer.invoke('database:testConnection', inputOrId),
+    introspectCatalog: (connectionId) => ipcRenderer.invoke('database:introspectCatalog', connectionId),
+    executeQuery: (connectionId, sql, options) =>
+      ipcRenderer.invoke('database:executeQuery', { connectionId, sql, options }),
+    cancelQuery: (queryRunId) => ipcRenderer.invoke('database:cancelQuery', queryRunId),
+    explainQuery: (connectionId, sql) => ipcRenderer.invoke('database:explainQuery', { connectionId, sql })
   }
 }
 

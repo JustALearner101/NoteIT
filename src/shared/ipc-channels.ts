@@ -1,4 +1,12 @@
 import type {
+  DatabaseCatalogSnapshot,
+  DatabaseExplainResult,
+  DatabaseQueryResult,
+  DatabaseTestConnectionResult,
+  SaveDbConnectionInput,
+  WorkbenchDatabaseConnection
+} from './db-workbench/types'
+import type {
   AgentSessionRecord,
   AIAttachment,
   AIMessageRecord,
@@ -699,5 +707,20 @@ export interface NoteItAPI {
       timeoutMs?: number
       executableOverride?: string
     }): Promise<WorkbenchExecution>
+  }
+
+  database: {
+    listConnections(projectId?: string | null): Promise<WorkbenchDatabaseConnection[]>
+    saveConnection(input: SaveDbConnectionInput): Promise<WorkbenchDatabaseConnection>
+    deleteConnection(connectionId: string): Promise<{ ok: boolean }>
+    testConnection(inputOrId: string | SaveDbConnectionInput): Promise<DatabaseTestConnectionResult>
+    introspectCatalog(connectionId: string): Promise<DatabaseCatalogSnapshot>
+    executeQuery(
+      connectionId: string,
+      sql: string,
+      options?: { maxRows?: number; queryRunId?: string }
+    ): Promise<DatabaseQueryResult>
+    cancelQuery(queryRunId: string): Promise<{ cancelled: boolean }>
+    explainQuery(connectionId: string, sql: string): Promise<DatabaseExplainResult>
   }
 }
