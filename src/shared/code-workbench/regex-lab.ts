@@ -176,63 +176,111 @@ try {
 }
 `
 
+const BROWSER_WORKER_SCRIPT = `
+self.onmessage = function(event) {
+  var req = event.data;
+  var started = Date.now();
+  try {
+    var re = new RegExp(req.pattern, req.flags);
+    var matches = [];
+    if (re.global || re.sticky) {
+      var m;
+      while ((m = re.exec(req.sample)) !== null && matches.length < 500) {
+        matches.push({
+          index: m.index,
+          match: m[0],
+          captures: m.slice(1),
+          groups: m.groups ? Object.assign({}, m.groups) : undefined,
+          indices: m.indices ? m.indices.map(function(p) { return [p[0], p[1]]; }) : undefined
+        });
+        if (m[0].length === 0) re.lastIndex++;
+      }
+    } else {
+      var single = re.exec(req.sample);
+      if (single) {
+        matches.push({
+          index: single.index,
+          match: single[0],
+          captures: single.slice(1),
+          groups: single.groups ? Object.assign({}, single.groups) : undefined,
+          indices: single.indices ? single.indices.map(function(p) { return [p[0], p[1]]; }) : undefined
+        });
+      }
+    }
+    var replacedText = req.replacement !== undefined
+      ? req.sample.replace(new RegExp(req.pattern, req.flags), req.replacement)
+      : undefined;
+    var caseFlags = req.flags.replace(/[gy]/g, '');
+    var testResults = (req.testCases || []).map(function(tc) {
+      var actualMatched = new RegExp(req.pattern, caseFlags).test(tc.input);
+      return { id: tc.id, input: tc.input, shouldMatch: tc.shouldMatch, actualMatched: actualMatched, passed: actualMatched === tc.shouldMatch };
+    });
+    self.postMessage({ ok: true, timedOut: false, matches: matches, replacedText: replacedText, testResults: testResults, durationMs: Date.now() - started });
+  } catch (err) {
+    self.postMessage({ ok: false, timedOut: false, matches: [], testResults: [], error: err && err.message ? err.message : 'Invalid regex', durationMs: Date.now() - started });
+  }
+};
+`
+
 export async function evaluateRegexWithTimeout(req: RegexLabRequest): Promise<RegexLabResult> {
   const timeoutMs = req.timeoutMs ?? 500
   if (!req.pattern) {
     return evaluateRegexSync(req)
   }
 
-  // Browser / Electron Renderer: Web Worker
-  const globalWorker = (globalThis as { Worker?: new (url: URL, opts: { type: string }) => {
+  // Browser / Electron Renderer: Blob Web Worker (works under file:// origin without CORS issues)
+  const globalWorker = (globalThis as { Worker?: new (url: string, opts?: { type?: string }) => {
     terminate: () => void
     postMessage: (msg: unknown) => void
     onmessage: ((event: { data: RegexLabResult }) => void) | null
     onerror: ((err: { message?: string }) => void) | null
   } }).Worker
 
-  if (typeof globalThis !== 'undefined' && 'window' in globalThis && globalWorker) {
-    return await new Promise<RegexLabResult>((resolve) => {
-      let settled = false
-      const worker = new globalWorker(new URL('./regex-lab.worker.ts', import.meta.url), {
-        type: 'module'
-      })
-      const timer = setTimeout(() => {
-        if (settled) return
-        settled = true
-        worker.terminate()
-        resolve({
-          ok: false,
-          timedOut: true,
-          matches: [],
-          testResults: [],
-          error: 'Regex evaluation timed out (backtracking limit)',
-          durationMs: timeoutMs
-        })
-      }, timeoutMs)
+  if (typeof globalThis !== 'undefined' && 'window' in globalThis && globalWorker && typeof Blob !== 'undefined') {
+    let blobUrl: string | null = null
+    try {
+      blobUrl = URL.createObjectURL(new Blob([BROWSER_WORKER_SCRIPT], { type: 'application/javascript' }))
+      const worker = new globalWorker(blobUrl)
+      return await new Promise<RegexLabResult>((resolve) => {
+        let settled = false
+        const cleanup = () => {
+          worker.terminate()
+          if (blobUrl) URL.revokeObjectURL(blobUrl)
+        }
+        const timer = setTimeout(() => {
+          if (settled) return
+          settled = true
+          cleanup()
+          resolve({
+            ok: false,
+            timedOut: true,
+            matches: [],
+            testResults: [],
+            error: 'Regex evaluation timed out (backtracking limit)',
+            durationMs: timeoutMs
+          })
+        }, timeoutMs)
 
-      worker.onmessage = (event) => {
-        if (settled) return
-        settled = true
-        clearTimeout(timer)
-        worker.terminate()
-        resolve(event.data)
-      }
-      worker.onerror = (err) => {
-        if (settled) return
-        settled = true
-        clearTimeout(timer)
-        worker.terminate()
-        resolve({
-          ok: false,
-          timedOut: false,
-          matches: [],
-          testResults: [],
-          error: err.message || 'Regex worker error',
-          durationMs: timeoutMs
-        })
-      }
-      worker.postMessage(req)
-    })
+        worker.onmessage = (event) => {
+          if (settled) return
+          settled = true
+          clearTimeout(timer)
+          cleanup()
+          resolve(event.data)
+        }
+        worker.onerror = () => {
+          if (settled) return
+          settled = true
+          clearTimeout(timer)
+          cleanup()
+          resolve(evaluateRegexSync(req))
+        }
+        worker.postMessage(req)
+      })
+    } catch {
+      if (blobUrl) URL.revokeObjectURL(blobUrl)
+      return evaluateRegexSync(req)
+    }
   }
 
   // Node / Vitest: worker_threads
