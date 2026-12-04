@@ -169,6 +169,7 @@ import {
 } from './services/embedding.service'
 import { deleteSecret, getEncryptionStatus, hasSecret, setSecret } from './services/secret.service'
 import { readUiState, writeUiState } from './services/ui-state.service'
+import { registerWorkbenchIpcHandlers } from './ipc/workbench.ipc'
 import type { AIApprovalProposal, AIChatStreamRequest } from '@shared/ipc-channels'
 
 if (process.env.NOTEIT_USER_DATA_DIR) {
@@ -1046,6 +1047,8 @@ function registerIpcHandlers(): void {
   ipcMain.handle('workspace:semanticSearch', (_e, input: { query: string; limit?: number }) =>
     hybridSemanticSearch(input.query, input.limit)
   )
+
+  registerWorkbenchIpcHandlers(ipcMain)
 }
 
 app.on('web-contents-created', (_event, contents) => {

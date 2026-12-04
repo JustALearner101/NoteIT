@@ -3,6 +3,7 @@ import path from 'path'
 import { DatabaseSync } from 'node:sqlite'
 import { getSeedData } from './seed'
 import { parseCodeWikiLink } from '@shared/code-wikilink'
+import { applyV3Migration, markInterruptedExecutions } from './migrations/v3.migration'
 import type { Page } from '@shared/types/domain'
 
 let dbInstance: DatabaseSync | null = null
@@ -427,6 +428,9 @@ export function initDatabase(workspaceDir: string): DatabaseSync {
   if (!aiMessageColumns.some((col) => col.name === 'sources_json')) {
     db.exec("ALTER TABLE ai_messages ADD COLUMN sources_json TEXT NOT NULL DEFAULT '[]'")
   }
+
+  applyV3Migration(db, currentDbPath)
+  markInterruptedExecutions(db)
 
   dbInstance = db
   return db

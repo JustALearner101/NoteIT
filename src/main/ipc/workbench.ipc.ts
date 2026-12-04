@@ -1,0 +1,270 @@
+import crypto from 'crypto'
+import type { IpcMain, IpcMainInvokeEvent } from 'electron'
+import { z } from 'zod'
+import {
+  deleteProject,
+  deleteSession,
+  listArtifactRows,
+  listExecutions,
+  listProjects,
+  listSessions,
+  searchWorkbenchArtifacts,
+  upsertProject,
+  upsertSession
+} from '../db/repository/workbench.repository'
+import { ArtifactTypeSchema } from '@shared/workbench-registry'
+import { deleteArtifact, exportArtifactToFile, readArtifactContent, saveArtifact } from '../services/artifact.service'
+import { cancelExecution, startProcessExecution } from '../services/execution.service'
+import {
+  exportProjectToDirectory,
+  importProjectFromDirectory,
+  linkProjectFolder,
+  setProjectTrust
+} from '../services/project-bundle.service'
+
+function assertLocalRendererFrame(event: IpcMainInvokeEvent): void {
+  const frameUrl = event.senderFrame?.url ?? ''
+  const isDevServer =
+    Boolean(process.env['ELECTRON_RENDERER_URL']) &&
+    frameUrl.startsWith(process.env['ELECTRON_RENDERER_URL']!)
+  const isLocalFile = frameUrl.startsWith('file://')
+  if (!isDevServer && !isLocalFile) {
+    throw new Error(`Rejected untrusted IPC sender origin: ${frameUrl || 'unknown'}`)
+  }
+}
+
+const IdSchema = z.string().min(1).max(200)
+
+const UpsertProjectSchema = z.object({
+  id: IdSchema.optional(),
+  name: z.string().min(1).max(200),
+  description: z.string().max(4000).optional(),
+  workbenchId: IdSchema,
+  notebookId: IdSchema.nullable().optional(),
+  linkedFolderPath: z.string().max(1000).nullable().optional(),
+  isTrusted: z.boolean().optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  createdAt: z.number().optional(),
+  updatedAt: z.number().optional()
+})
+
+const UpsertSessionSchema = z.object({
+  id: IdSchema.optional(),
+  projectId: IdSchema.nullable().optional(),
+  workbenchId: IdSchema,
+  title: z.string().min(1).max(200),
+  state: z.record(z.string(), z.unknown()).optional(),
+  openedAt: z.number().optional(),
+  lastActiveAt: z.number().optional()
+})
+
+const SaveArtifactSchema = z.object({
+  id: IdSchema.optional(),
+  projectId: IdSchema.nullable().optional(),
+  workbenchId: IdSchema,
+  type: ArtifactTypeSchema,
+  name: z.string().min(1).max(200),
+  description: z.string().max(4000).optional(),
+  contentType: z.string().min(1).max(200),
+  content: z.string(),
+  extension: z.string().max(16).optional(),
+  plainTextSummary: z.string().max(16_384).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional()
+})
+
+const RunExecutionSchema = z.object({
+  projectId: IdSchema.nullable().optional(),
+  workbenchId: IdSchema,
+  operationType: z.enum([
+    'executable',
+    'node-script',
+    'python-script',
+    'shell',
+    'sql-query',
+    'http-request',
+    'migration-run',
+    'api-test',
+    'task'
+  ]),
+  executable: z.string().min(1).max(1000),
+  args: z.array(z.string().max(8000)).max(128),
+  cwd: z.string().max(1000).optional(),
+  envOverrides: z.record(z.string(), z.string()).optional(),
+  stdinText: z.string().max(1_000_000).optional(),
+  timeoutMs: z.number().int().min(50).max(600_000).optional(),
+  requireTrustedProject: z.boolean().optional()
+})
+
+export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
+  ipcMain.handle('workbench:listProjects', (event, workbenchId?: string) => {
+    assertLocalRendererFrame(event)
+    const wbId = workbenchId === undefined ? undefined : IdSchema.parse(workbenchId)
+    return listProjects(wbId)
+  })
+
+  ipcMain.handle('workbench:upsertProject', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const input = UpsertProjectSchema.parse(raw)
+    const now = Date.now()
+    return upsertProject({
+      id: input.id ?? crypto.randomUUID(),
+      name: input.name,
+      description: input.description ?? '',
+      workbenchId: input.workbenchId,
+      notebookId: input.notebookId ?? null,
+      linkedFolderPath: input.linkedFolderPath ?? null,
+      isTrusted: input.isTrusted ?? false,
+      config: input.config ?? {},
+      createdAt: input.createdAt ?? now,
+      updatedAt: now
+    })
+  })
+
+  ipcMain.handle('workbench:deleteProject', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    deleteProject(IdSchema.parse(rawId))
+    return { ok: true }
+  })
+
+  ipcMain.handle('workbench:setProjectTrust', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const { id, isTrusted } = z.object({ id: IdSchema, isTrusted: z.boolean() }).parse(raw)
+    return setProjectTrust(id, isTrusted)
+  })
+
+  ipcMain.handle('workbench:linkProjectFolder', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const { id, folderPath } = z
+      .object({ id: IdSchema, folderPath: z.string().max(1000).nullable() })
+      .parse(raw)
+    return linkProjectFolder(id, folderPath)
+  })
+
+  ipcMain.handle('workbench:exportProject', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const { id, targetDir } = z
+      .object({ id: IdSchema, targetDir: z.string().min(1).max(1000) })
+      .parse(raw)
+    return exportProjectToDirectory(id, targetDir)
+  })
+
+  ipcMain.handle('workbench:importProject', (event, rawSourceDir) => {
+    assertLocalRendererFrame(event)
+    return importProjectFromDirectory(z.string().min(1).max(1000).parse(rawSourceDir))
+  })
+
+  ipcMain.handle('workbench:listSessions', (event, rawFilter) => {
+    assertLocalRendererFrame(event)
+    const filter = z
+      .object({ workbenchId: IdSchema.optional(), projectId: IdSchema.optional() })
+      .optional()
+      .parse(rawFilter)
+    return listSessions(filter)
+  })
+
+  ipcMain.handle('workbench:upsertSession', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const input = UpsertSessionSchema.parse(raw)
+    const now = Date.now()
+    return upsertSession({
+      id: input.id ?? crypto.randomUUID(),
+      projectId: input.projectId ?? null,
+      workbenchId: input.workbenchId,
+      title: input.title,
+      state: input.state ?? {},
+      openedAt: input.openedAt ?? now,
+      lastActiveAt: now
+    })
+  })
+
+  ipcMain.handle('workbench:deleteSession', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    deleteSession(IdSchema.parse(rawId))
+    return { ok: true }
+  })
+
+  ipcMain.handle('workbench:saveArtifact', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const input = SaveArtifactSchema.parse(raw)
+    return saveArtifact(input)
+  })
+
+  ipcMain.handle('workbench:readArtifact', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    const { artifact, buffer, text } = readArtifactContent(IdSchema.parse(rawId))
+    return { artifact, text, byteLength: buffer.length }
+  })
+
+  ipcMain.handle('workbench:listArtifacts', (event, rawFilter) => {
+    assertLocalRendererFrame(event)
+    const filter = z
+      .object({
+        projectId: IdSchema.optional(),
+        workbenchId: IdSchema.optional(),
+        type: ArtifactTypeSchema.optional(),
+        limit: z.number().int().min(1).max(1000).optional()
+      })
+      .optional()
+      .parse(rawFilter)
+    return listArtifactRows(filter)
+  })
+
+  ipcMain.handle('workbench:searchArtifacts', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const { query, limit } = z
+      .object({ query: z.string().max(500), limit: z.number().int().min(1).max(200).optional() })
+      .parse(raw)
+    return searchWorkbenchArtifacts(query, limit)
+  })
+
+  ipcMain.handle('workbench:exportArtifact', (event, raw) => {
+    assertLocalRendererFrame(event)
+    const { id, targetPath } = z
+      .object({ id: IdSchema, targetPath: z.string().min(1).max(1000) })
+      .parse(raw)
+    return exportArtifactToFile(id, targetPath)
+  })
+
+  ipcMain.handle('workbench:deleteArtifact', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    return deleteArtifact(IdSchema.parse(rawId))
+  })
+
+  ipcMain.handle('workbench:runExecution', async (event, raw) => {
+    assertLocalRendererFrame(event)
+    const input = RunExecutionSchema.parse(raw)
+    let executionIdRef = ''
+    const { executionId, completion } = startProcessExecution({
+      ...input,
+      onChunk: (stream, text) => {
+        if (!event.sender.isDestroyed()) {
+          event.sender.send('workbench:executionChunk', {
+            executionId: executionIdRef,
+            stream,
+            text
+          })
+        }
+      }
+    })
+    executionIdRef = executionId
+    return completion
+  })
+
+  ipcMain.handle('workbench:cancelExecution', (event, rawId) => {
+    assertLocalRendererFrame(event)
+    return cancelExecution(IdSchema.parse(rawId))
+  })
+
+  ipcMain.handle('workbench:listExecutions', (event, rawFilter) => {
+    assertLocalRendererFrame(event)
+    const filter = z
+      .object({
+        projectId: IdSchema.optional(),
+        workbenchId: IdSchema.optional(),
+        limit: z.number().int().min(1).max(500).optional()
+      })
+      .optional()
+      .parse(rawFilter)
+    return listExecutions(filter)
+  })
+}
