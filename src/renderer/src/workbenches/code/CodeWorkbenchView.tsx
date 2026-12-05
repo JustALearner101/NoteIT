@@ -127,19 +127,19 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
         Code Metrics
       </div>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="p-2 rounded border border-border-subtle bg-surface">
+        <div className="p-2 rounded border border-border-subtle bg-canvas-primary">
           <dt className="text-[10.5px] text-ink-muted">Lines</dt>
           <dd className="font-mono text-ink-primary">{analysis.lineCount}</dd>
         </div>
-        <div className="p-2 rounded border border-border-subtle bg-surface">
+        <div className="p-2 rounded border border-border-subtle bg-canvas-primary">
           <dt className="text-[10.5px] text-ink-muted">Imports</dt>
           <dd className="font-mono text-ink-primary">{analysis.importCount}</dd>
         </div>
-        <div className="p-2 rounded border border-border-subtle bg-surface">
+        <div className="p-2 rounded border border-border-subtle bg-canvas-primary">
           <dt className="text-[10.5px] text-ink-muted">Max Depth</dt>
           <dd className="font-mono text-ink-primary">{analysis.maxNestingDepth}</dd>
         </div>
-        <div className="p-2 rounded border border-border-subtle bg-surface">
+        <div className="p-2 rounded border border-border-subtle bg-canvas-primary">
           <dt className="text-[10.5px] text-ink-muted">Complexity</dt>
           <dd className="font-mono text-ink-primary">{analysis.estimatedCyclomaticComplexity}</dd>
         </div>
@@ -183,7 +183,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
           onTrustProject={handleGrantTrust}
         />
       }
-      statusText={statusMessage ?? `${language} | ${analysis.lineCount} lines`}
+      statusText={statusMessage ?? undefined}
       toolbarActions={
         <div className="flex items-center gap-1" role="tablist" aria-label="Code Workbench modes">
           {(
@@ -202,7 +202,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
               onClick={() => setMode(tab.id)}
               className={`px-2.5 py-1 rounded-[5px] text-[11.5px] border transition-colors focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)] ${
                 mode === tab.id
-                  ? 'border-[var(--cta-bg)] bg-surface text-ink-primary font-medium'
+                  ? 'border-[var(--cta-bg)] bg-canvas-primary text-ink-primary font-medium'
                   : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -222,7 +222,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
               id={`${baseId}-lang`}
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedCodeLanguage)}
-              className="px-2 py-1 rounded-[5px] text-[12px] bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="px-2 py-1 rounded-[5px] text-[12px] bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             >
               <option value="typescript">TypeScript</option>
               <option value="javascript">JavaScript</option>
@@ -241,7 +241,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
             <button
               type="button"
               onClick={() => void handleFormat()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-primary hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-primary hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             >
               <Sparkles size={12} aria-hidden="true" />
               <span>Format</span>
@@ -254,7 +254,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                 setCopied(true)
                 window.setTimeout(() => setCopied(false), 1500)
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             >
               {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -270,7 +270,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                   contentType: 'text/plain'
                 })
               }
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             >
               <Save size={12} aria-hidden="true" />
               <span>Save Artifact</span>
@@ -280,7 +280,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
               type="button"
               disabled={!activePageId}
               onClick={() => void handleEmbedInActiveNote()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             >
               <span>Embed in Active Note</span>
             </button>
@@ -291,7 +291,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
             value={code}
             onChange={(e) => setCode(e.target.value)}
             spellCheck={false}
-            className="flex-1 w-full p-3 resize-none bg-surface text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
+            className="flex-1 w-full p-3 resize-none bg-canvas-primary text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
           />
         </div>
       )}
@@ -317,7 +317,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                   a.click()
                   URL.revokeObjectURL(url)
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 <Download size={12} aria-hidden="true" />
                 <span>Export .patch</span>
@@ -332,7 +332,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                     contentType: 'text/x-diff'
                   })
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 <Save size={12} aria-hidden="true" />
                 <span>Save Patch Artifact</span>
@@ -350,7 +350,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                 value={compareOriginal}
                 onChange={(e) => setCompareOriginal(e.target.value)}
                 spellCheck={false}
-                className="flex-1 p-3 resize-none bg-surface font-mono text-[12px] text-ink-primary focus:outline-none"
+                className="flex-1 p-3 resize-none bg-canvas-primary font-mono text-[12px] text-ink-primary focus:outline-none"
               />
             </div>
             <div className="flex flex-col min-h-0">
@@ -362,7 +362,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                 value={compareModified}
                 onChange={(e) => setCompareModified(e.target.value)}
                 spellCheck={false}
-                className="flex-1 p-3 resize-none bg-surface font-mono text-[12px] text-ink-primary focus:outline-none"
+                className="flex-1 p-3 resize-none bg-canvas-primary font-mono text-[12px] text-ink-primary focus:outline-none"
               />
             </div>
             <div className="flex flex-col min-h-0">

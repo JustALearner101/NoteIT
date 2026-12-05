@@ -280,7 +280,7 @@ export const DatabaseWorkbenchView: React.FC<DatabaseWorkbenchViewProps> = ({
               aria-label="Active database connection"
               value={activeConnectionId}
               onChange={(e) => setActiveConnectionId(e.target.value)}
-              className="h-7 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+              className="h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
             >
               {connections.map((conn) => (
                 <option key={conn.id} value={conn.id}>
@@ -291,7 +291,7 @@ export const DatabaseWorkbenchView: React.FC<DatabaseWorkbenchViewProps> = ({
           </div>
 
           {activeConnection?.readOnly && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-border-default text-[11px] text-ink-secondary">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-border-hairline text-[11px] text-ink-secondary">
               <ShieldCheck className="w-3 h-3" />
               Read-Only
             </span>
@@ -303,7 +303,7 @@ export const DatabaseWorkbenchView: React.FC<DatabaseWorkbenchViewProps> = ({
               setEditingConn(null)
               setModalOpen(true)
             }}
-            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             <Plus className="w-3.5 h-3.5 text-ink-secondary" />
             New Connection
@@ -318,7 +318,7 @@ export const DatabaseWorkbenchView: React.FC<DatabaseWorkbenchViewProps> = ({
                   setEditingConn(activeConnection)
                   setModalOpen(true)
                 }}
-                className="h-7 w-7 flex items-center justify-center rounded-[5px] border border-border-default text-ink-secondary hover:text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="h-7 w-7 flex items-center justify-center rounded-[5px] border border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
@@ -326,7 +326,7 @@ export const DatabaseWorkbenchView: React.FC<DatabaseWorkbenchViewProps> = ({
                 type="button"
                 aria-label="Delete active connection"
                 onClick={() => void handleDeleteActive()}
-                className="h-7 w-7 flex items-center justify-center rounded-[5px] border border-border-default text-ink-secondary hover:text-red-500 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="h-7 w-7 flex items-center justify-center rounded-[5px] border border-border-hairline text-ink-secondary hover:text-red-500 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -404,7 +404,7 @@ export const DatabaseWorkbenchView: React.FC<DatabaseWorkbenchViewProps> = ({
                   onClick={() => setBottomTab(tab.id)}
                   className={`h-6 px-2.5 rounded-[4px] text-[11.5px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)] ${
                     bottomTab === tab.id
-                      ? 'bg-surface-base text-ink-primary font-medium border border-border-default'
+                      ? 'bg-surface-recessed text-ink-primary font-medium border border-border-hairline'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >

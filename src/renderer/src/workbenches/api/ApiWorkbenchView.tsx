@@ -286,7 +286,7 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
             aria-label="Active API environment"
             value={activeEnvId}
             onChange={(e) => setActiveEnvId(e.target.value)}
-            className="h-7 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+            className="h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
           >
             <option value="">No Environment</option>
             {environments.map((env) => (
@@ -299,7 +299,7 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
             type="button"
             aria-label="Manage environments"
             onClick={() => setEnvModalOpen(true)}
-            className="h-7 px-2 inline-flex items-center gap-1 rounded-[5px] border border-border-default text-[12px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover"
+            className="h-7 px-2 inline-flex items-center gap-1 rounded-[5px] border border-border-hairline text-[12px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover"
           >
             <Settings2 className="w-3.5 h-3.5" />
             Environments
@@ -311,7 +311,7 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
         <div
           role="tablist"
           aria-label="API Workbench modes"
-          className="flex items-center gap-1 px-3 py-1.5 border-b border-border-subtle bg-surface-subtle shrink-0 overflow-x-auto"
+          className="flex items-center gap-1 px-3 py-1.5 border-b border-border-subtle bg-surface-chrome shrink-0 overflow-x-auto"
         >
           {API_MODE_TABS.map((tab) => {
             const active = mode === tab.id
@@ -324,8 +324,8 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
                 onClick={() => setMode(tab.id)}
                 className={`h-7 px-2.5 rounded-[5px] text-[12px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)] ${
                   active
-                    ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)]'
-                    : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+                    ? 'border border-[var(--accent-cobalt)] bg-surface-elevated text-ink-primary'
+                    : 'border border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                 }`}
               >
                 {tab.label}
@@ -467,7 +467,7 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
             role="dialog"
             aria-modal="true"
             aria-label="Import cURL Command"
-            className="w-full max-w-lg rounded-[8px] border border-border-default bg-surface-elevated shadow-xl p-4 space-y-3"
+            className="w-full max-w-lg rounded-[8px] border border-border-hairline bg-surface-elevated shadow-xl p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-[14px] font-semibold text-ink-primary">Import cURL</h3>
@@ -486,14 +486,14 @@ export const ApiWorkbenchView: React.FC<ApiWorkbenchViewProps> = ({ sessionId: _
               value={curlText}
               onChange={(e) => setCurlText(e.target.value)}
               placeholder="curl -X POST https://api.example.com/v1/items -H 'Content-Type: application/json' -d '{...}'"
-              className="w-full p-2.5 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+              className="w-full p-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
             />
             {curlError && <p className="text-[12px] text-red-500">{curlError}</p>}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setCurlOpen(false)}
-                className="h-8 px-3 rounded-[5px] border border-border-default text-[12px] text-ink-secondary"
+                className="h-8 px-3 rounded-[5px] border border-border-hairline text-[12px] text-ink-secondary"
               >
                 Cancel
               </button>

@@ -207,7 +207,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${baseId}-title`}
-        className="w-full max-w-lg rounded-[8px] border border-border-default bg-surface-elevated shadow-xl overflow-hidden"
+        className="w-full max-w-lg rounded-[8px] border border-border-hairline bg-surface-elevated shadow-xl overflow-hidden"
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
           <h2 id={`${baseId}-title`} className="text-[14px] font-semibold text-ink-primary">
@@ -225,7 +225,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
 
         <form onSubmit={(e) => void handleSave(e)} className="p-4 space-y-3 max-h-[78vh] overflow-y-auto">
           {/* Quick URI Import */}
-          <div className="p-2.5 rounded-[6px] border border-border-subtle bg-surface-base space-y-1.5">
+          <div className="p-2.5 rounded-[6px] border border-border-subtle bg-surface-recessed space-y-1.5">
             <label htmlFor={`${baseId}-uri`} className="block text-[11px] font-medium text-ink-secondary">
               Paste Connection URI (password is extracted and stored in OS vault)
             </label>
@@ -236,13 +236,13 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                 value={uriInput}
                 onChange={(e) => setUriInput(e.target.value)}
                 placeholder="postgresql://user:password@host:5432/dbname?sslmode=require"
-                className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-elevated text-[12px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated text-[12px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               />
               <button
                 type="button"
                 onClick={handleParseUri}
                 disabled={!uriInput.trim()}
-                className="h-8 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="h-8 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               >
                 Parse URI
               </button>
@@ -262,7 +262,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Production Read Replica"
-                className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
 
@@ -279,7 +279,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                   const defPort = DEFAULT_PORTS[next]
                   if (defPort) setPort(String(defPort))
                 }}
-                className="w-full h-8 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="w-full h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               >
                 <option value="postgres">PostgreSQL</option>
                 <option value="pglite">PGlite (Embedded WASM)</option>
@@ -303,7 +303,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                 value={filePath}
                 onChange={(e) => setFilePath(e.target.value)}
                 placeholder={engine === 'pglite' ? 'memory://sandbox' : 'C:\\data\\app.db'}
-                className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
           ) : (
@@ -318,7 +318,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                     type="text"
                     value={host}
                     onChange={(e) => setHost(e.target.value)}
-                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
                 <div>
@@ -330,7 +330,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                     type="number"
                     value={port}
                     onChange={(e) => setPort(e.target.value)}
-                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
               </div>
@@ -347,7 +347,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                     onChange={(e) =>
                       engine === 'oracle' ? setServiceName(e.target.value) : setDatabase(e.target.value)
                     }
-                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
                 <div>
@@ -359,7 +359,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                    className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] font-mono text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
               </div>
@@ -373,7 +373,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                  className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
             </>
@@ -385,7 +385,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                 type="checkbox"
                 checked={readOnly}
                 onChange={(e) => setReadOnly(e.target.checked)}
-                className="rounded border-border-default"
+                className="rounded border-border-hairline"
               />
               <ShieldCheck className="w-3.5 h-3.5 text-ink-secondary" />
               Read-Only Mode
@@ -398,7 +398,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                     type="checkbox"
                     checked={ephemeralSecret}
                     onChange={(e) => setEphemeralSecret(e.target.checked)}
-                    className="rounded border-border-default"
+                    className="rounded border-border-hairline"
                   />
                   Temporary session (do not save password)
                 </label>
@@ -408,7 +408,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                     type="checkbox"
                     checked={ssl}
                     onChange={(e) => setSsl(e.target.checked)}
-                    className="rounded border-border-default"
+                    className="rounded border-border-hairline"
                   />
                   Use TLS / SSL
                 </label>
@@ -452,7 +452,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
               type="button"
               onClick={() => void handleTest()}
               disabled={testing}
-              className="h-8 px-3 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+              className="h-8 px-3 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
             >
               {testing ? 'Testing…' : 'Test Connection'}
             </button>
@@ -461,7 +461,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-8 px-3 rounded-[5px] border border-border-default text-[12px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="h-8 px-3 rounded-[5px] border border-border-hairline text-[12px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               >
                 Cancel
               </button>

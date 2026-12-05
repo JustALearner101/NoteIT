@@ -101,7 +101,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
                         className={`inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border text-[11px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)] ${
                           ack
                             ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'border-border-default text-ink-primary hover:bg-surface-hover'
+                            : 'border-border-hairline text-ink-primary hover:bg-surface-hover'
                         }`}
                       >
                         <Check className="w-3 h-3" />
@@ -129,7 +129,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
             value={ruleName}
             onChange={(e) => setRuleName(e.target.value)}
             placeholder="Rule name (e.g. DBMS_RANDOM)"
-            className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+            className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
           />
           <input
             type="text"
@@ -137,7 +137,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
             value={rulePattern}
             onChange={(e) => setRulePattern(e.target.value)}
             placeholder="Regex pattern"
-            className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+            className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
           />
           <input
             type="text"
@@ -145,7 +145,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
             value={ruleReplacement}
             onChange={(e) => setRuleReplacement(e.target.value)}
             placeholder="Replacement SQL"
-            className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+            className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
           />
         </div>
         {ruleError && <div className="text-[11.5px] text-red-500">{ruleError}</div>}
@@ -154,7 +154,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
             type="button"
             disabled={!rulePattern}
             onClick={() => setPreviewOpen(true)}
-            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[4px] border border-border-default text-[11.5px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
           >
             <Sparkles className="w-3 h-3 text-ink-secondary" />
             Preview Rule Impact
@@ -181,7 +181,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
             role="dialog"
             aria-modal="true"
             aria-label="Rule Impact Preview"
-            className="w-full max-w-lg rounded-[8px] border border-border-default bg-surface-elevated shadow-xl p-4 space-y-3"
+            className="w-full max-w-lg rounded-[8px] border border-border-hairline bg-surface-elevated shadow-xl p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-[14px] font-semibold text-ink-primary">Rule Impact Preview</h3>
@@ -201,7 +201,7 @@ export const CompatibilityAndRulesPane: React.FC<CompatibilityAndRulesPaneProps>
                 </div>
                 <div className="max-h-56 overflow-y-auto space-y-1.5">
                   {previewSummary.sampleDiffs.map((d, i) => (
-                    <div key={i} className="p-2 rounded border border-border-subtle bg-surface-base font-mono text-[11px]">
+                    <div key={i} className="p-2 rounded border border-border-subtle bg-surface-recessed font-mono text-[11px]">
                       <div className="text-ink-secondary">{d.objectName}</div>
                       <div className="text-red-500">- {d.beforeLine}</div>
                       <div className="text-emerald-600 dark:text-emerald-400">+ {d.afterLine}</div>

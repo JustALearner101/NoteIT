@@ -153,7 +153,7 @@ export const MigrationStudioView: React.FC<MigrationStudioViewProps> = ({
           {engines.slice(0, 2).map((eng) => (
             <span
               key={eng.id}
-              className="px-2 py-0.5 rounded-[4px] border border-border-subtle bg-surface-base text-[10.5px] text-ink-secondary"
+              className="px-2 py-0.5 rounded-[4px] border border-border-subtle bg-surface-recessed text-[10.5px] text-ink-secondary"
             >
               {eng.id === 'builtin-ts' ? 'Built-in TS Engine: Ready' : `${eng.id}: ${eng.available ? 'Detected' : 'Optional'}`}
             </span>
@@ -163,7 +163,7 @@ export const MigrationStudioView: React.FC<MigrationStudioViewProps> = ({
             aria-label="Migration conversion engine"
             value={selectedEngine}
             onChange={(e) => setSelectedEngine(e.target.value as MigrationEngineId)}
-            className="h-7 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+            className="h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
           >
             <option value="builtin-ts">Built-in TypeScript Transpiler</option>
             <option value="ora2pg">Ora2Pg (CLI)</option>
@@ -175,7 +175,11 @@ export const MigrationStudioView: React.FC<MigrationStudioViewProps> = ({
             type="button"
             disabled={converting || inventory.length === 0}
             onClick={() => void handleRunConversion()}
-            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] bg-[var(--cta-bg)] text-[var(--cta-fg)] text-[12px] font-medium hover:opacity-90 disabled:opacity-40"
+            className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] text-[12px] font-medium disabled:opacity-40 ${
+              activeSubTab === 'validation'
+                ? 'border border-border-hairline bg-surface-elevated text-ink-primary hover:bg-surface-hover'
+                : 'bg-[var(--cta-bg)] text-[var(--cta-fg)] hover:opacity-90'
+            }`}
           >
             <Play className="w-3.5 h-3.5" />
             {converting ? 'Converting…' : 'Convert All'}
@@ -193,13 +197,13 @@ export const MigrationStudioView: React.FC<MigrationStudioViewProps> = ({
             value={importPathsText}
             onChange={(e) => setImportPathsText(e.target.value)}
             placeholder="Enter Oracle .sql/.pks/.pkb file or folder path…"
-            className="flex-1 h-7 px-2.5 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+            className="flex-1 h-7 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
           />
           <button
             type="button"
             disabled={!importPathsText.trim()}
             onClick={() => void handleImportPaths()}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
           >
             <FolderInput className="w-3.5 h-3.5 text-ink-secondary" />
             Import Sources
@@ -229,7 +233,7 @@ export const MigrationStudioView: React.FC<MigrationStudioViewProps> = ({
                   onClick={() => setActiveSubTab(tab.id)}
                   className={`h-6 px-2.5 rounded-[4px] text-[11.5px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)] ${
                     activeSubTab === tab.id
-                      ? 'bg-surface-base text-ink-primary font-medium border border-border-default'
+                      ? 'bg-surface-recessed text-ink-primary font-medium border border-border-hairline'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >

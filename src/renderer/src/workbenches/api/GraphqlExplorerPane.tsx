@@ -39,14 +39,14 @@ export const GraphqlExplorerPane: React.FC<GraphqlExplorerPaneProps> = ({ onSend
           aria-label="GraphQL endpoint URL"
           value={endpointUrl}
           onChange={(e) => setEndpointUrl(e.target.value)}
-          className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+          className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
         />
         <button
           type="button"
           onClick={() => {
             if (syntax.ok) setQuery(syntax.formatted)
           }}
-          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover"
+          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover"
         >
           <Wand2 className="w-3.5 h-3.5 text-ink-secondary" />
           Format
@@ -74,14 +74,14 @@ export const GraphqlExplorerPane: React.FC<GraphqlExplorerPaneProps> = ({ onSend
             aria-label="GraphQL query editor"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 p-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none"
+            className="flex-1 p-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none"
           />
           <textarea
             aria-label="GraphQL variables JSON"
             rows={4}
             value={variablesJson}
             onChange={(e) => setVariablesJson(e.target.value)}
-            className="p-2 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none"
+            className="p-2 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none"
           />
         </div>
 
@@ -89,7 +89,7 @@ export const GraphqlExplorerPane: React.FC<GraphqlExplorerPaneProps> = ({ onSend
           tabIndex={0}
           role="region"
           aria-label="GraphQL response output"
-          className="min-h-0 overflow-auto p-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+          className="min-h-0 overflow-auto p-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
         >
           {error ? (
             <span className="text-red-500">{error}</span>

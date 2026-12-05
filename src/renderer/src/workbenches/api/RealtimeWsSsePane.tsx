@@ -51,7 +51,7 @@ export const RealtimeWsSsePane: React.FC = () => {
           aria-label="Realtime protocol"
           value={mode}
           onChange={(e) => setMode(e.target.value as 'ws' | 'sse')}
-          className="h-8 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+          className="h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
         >
           <option value="ws">WebSocket</option>
           <option value="sse">Server-Sent Events (SSE)</option>
@@ -62,7 +62,7 @@ export const RealtimeWsSsePane: React.FC = () => {
           aria-label="Realtime endpoint URL"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+          className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
         />
 
         {connected ? (
@@ -93,13 +93,13 @@ export const RealtimeWsSsePane: React.FC = () => {
             aria-label="WebSocket message frame"
             value={outbound}
             onChange={(e) => setOutbound(e.target.value)}
-            className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary"
+            className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary"
           />
           <button
             type="button"
             disabled={!connected}
             onClick={() => void handleSendFrame()}
-            className="inline-flex items-center gap-1 h-8 px-3 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1 h-8 px-3 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
           >
             <Send className="w-3.5 h-3.5 text-ink-secondary" />
             Send Frame
@@ -111,7 +111,7 @@ export const RealtimeWsSsePane: React.FC = () => {
         tabIndex={0}
         role="region"
         aria-label="Realtime frame transcript"
-        className="flex-1 min-h-0 overflow-y-auto p-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[11.5px] space-y-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+        className="flex-1 min-h-0 overflow-y-auto p-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[11.5px] space-y-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
       >
         {frames.length === 0 ? (
           <div className="text-ink-secondary">No frames captured yet.</div>

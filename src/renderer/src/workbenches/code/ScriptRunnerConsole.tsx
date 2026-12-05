@@ -84,7 +84,7 @@ export const ScriptRunnerConsole: React.FC<ScriptRunnerConsoleProps> = ({
   const latest = history[0]
 
   return (
-    <div className="h-full flex flex-col bg-surface overflow-hidden" data-testid="wb-code-script-console">
+    <div className="h-full flex flex-col bg-canvas-primary overflow-hidden" data-testid="wb-code-script-console">
       {/* Controls & Trust Bar */}
       <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 border-b border-border-subtle bg-surface-elevated">
         <label htmlFor={`${baseId}-rt`} className="text-[11.5px] text-ink-secondary">
@@ -94,7 +94,7 @@ export const ScriptRunnerConsole: React.FC<ScriptRunnerConsoleProps> = ({
           id={`${baseId}-rt`}
           value={runtime}
           onChange={(e) => setRuntime(e.target.value as ScriptRuntimeId)}
-          className="px-2 py-1 rounded-[5px] text-[12px] bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+          className="px-2 py-1 rounded-[5px] text-[12px] bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
         >
           {(runtimes.length > 0
             ? runtimes
@@ -121,7 +121,7 @@ export const ScriptRunnerConsole: React.FC<ScriptRunnerConsoleProps> = ({
           max={300}
           value={timeoutSeconds}
           onChange={(e) => setTimeoutSeconds(Number(e.target.value) || 30)}
-          className="w-16 px-2 py-1 rounded-[5px] text-[12px] font-mono bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+          className="w-16 px-2 py-1 rounded-[5px] text-[12px] font-mono bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
         />
 
         {isUntrusted ? (
@@ -132,7 +132,7 @@ export const ScriptRunnerConsole: React.FC<ScriptRunnerConsoleProps> = ({
               <button
                 type="button"
                 onClick={() => void onTrustProject(project.id)}
-                className="px-2 py-0.5 rounded border border-border-subtle bg-surface text-ink-primary hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="px-2 py-0.5 rounded border border-border-subtle bg-canvas-primary text-ink-primary hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 Grant Project Trust
               </button>
@@ -150,7 +150,7 @@ export const ScriptRunnerConsole: React.FC<ScriptRunnerConsoleProps> = ({
             <button
               type="button"
               onClick={() => void handleCancel()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             >
               <Square size={11} aria-hidden="true" />
               <span>Cancel</span>
@@ -171,7 +171,7 @@ export const ScriptRunnerConsole: React.FC<ScriptRunnerConsoleProps> = ({
 
       {/* Pre-Execution Command Preview */}
       {preview && (
-        <div className="px-3 py-1 border-b border-border-subtle bg-surface text-[11px] font-mono text-ink-secondary truncate">
+        <div className="px-3 py-1 border-b border-border-subtle bg-canvas-primary text-[11px] font-mono text-ink-secondary truncate">
           cmd: {preview.executable} {preview.argsPreview.join(' ')} | cwd: {preview.cwd}
         </div>
       )}

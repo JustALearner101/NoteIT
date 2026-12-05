@@ -77,7 +77,7 @@ export const ApiTestRunnerPane: React.FC<ApiTestRunnerPaneProps> = ({
           aria-label="Test execution mode"
           value={executionMode}
           onChange={(e) => setExecutionMode(e.target.value as 'sequential' | 'parallel')}
-          className="h-7 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+          className="h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
         >
           <option value="sequential">Sequential</option>
           <option value="parallel">Parallel</option>
@@ -104,7 +104,7 @@ export const ApiTestRunnerPane: React.FC<ApiTestRunnerPaneProps> = ({
               )
               setEmbedNotice('Embedded API Test Report into active Note.')
             }}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover"
           >
             <FileText className="w-3.5 h-3.5 text-ink-secondary" />
             Embed Test Report in Active Note
@@ -113,7 +113,10 @@ export const ApiTestRunnerPane: React.FC<ApiTestRunnerPaneProps> = ({
       </div>
 
       {embedNotice && (
-        <div className="text-[12px] text-emerald-600 dark:text-emerald-400">{embedNotice}</div>
+        <div className="inline-flex items-center gap-1.5 text-[12px] text-ink-primary">
+          <CheckCircle2 className="w-3.5 h-3.5 text-accent-emerald shrink-0" />
+          <span>{embedNotice}</span>
+        </div>
       )}
 
       <div

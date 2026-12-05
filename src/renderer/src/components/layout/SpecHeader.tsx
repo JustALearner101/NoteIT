@@ -350,19 +350,19 @@ export const SpecHeader: React.FC<SpecHeaderProps> = ({ page }) => {
       {/* Compact Single-Row Page Action Bar */}
       <div className="h-[38px] px-4 flex items-center justify-between gap-3 text-xs">
         {/* Left: Breadcrumb + Indexed Spec Stamp (+ Inline Canvas Title when in canvas mode) */}
-        <div className="flex items-center gap-1.5 min-w-0 text-ink-secondary">
+        <div className="flex items-center gap-1.5 min-w-0 overflow-hidden text-ink-secondary">
           <span aria-hidden="true" className={cn('w-2 h-2 rounded-[3px] shrink-0', marker.dotBg)} />
-          <span className="truncate hidden xl:inline">{notebook?.name}</span>
+          <span className="truncate hidden 2xl:inline">{notebook?.name}</span>
+          <span className="text-ink-muted hidden 2xl:inline" aria-hidden="true">
+            /
+          </span>
+          <span className="truncate font-medium text-ink-primary max-w-[120px] hidden xl:inline">
+            {section?.name}
+          </span>
           <span className="text-ink-muted hidden xl:inline" aria-hidden="true">
             /
           </span>
-          <span className="truncate font-medium text-ink-primary max-w-[140px]">
-            {section?.name}
-          </span>
-          <span className="text-ink-muted" aria-hidden="true">
-            /
-          </span>
-          <Badge tone={section?.color || 'cobalt'} className="font-mono text-[10px] tabular-nums">
+          <Badge tone={section?.color || 'cobalt'} className="font-mono text-[10px] tabular-nums shrink-0">
             {page.code}
           </Badge>
 

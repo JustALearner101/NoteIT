@@ -40,8 +40,9 @@ export const ConversionMergeReviewPane: React.FC<ConversionMergeReviewPaneProps>
           EditorState.readOnly.of(true),
           sqlLang({ dialect: PLSQL }),
           EditorView.contentAttributes.of({ 'aria-label': 'Immutable Oracle source SQL' }),
+          EditorView.lineWrapping,
           EditorView.theme({
-            '&': { fontSize: '12px', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' },
+            '&': { fontSize: '12px', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)', minHeight: '240px' },
             '.cm-scroller': { maxHeight: '100%' }
           })
         ]
@@ -56,8 +57,9 @@ export const ConversionMergeReviewPane: React.FC<ConversionMergeReviewPaneProps>
               setDraftTarget(update.state.doc.toString())
             }
           }),
+          EditorView.lineWrapping,
           EditorView.theme({
-            '&': { fontSize: '12px', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' },
+            '&': { fontSize: '12px', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)', minHeight: '240px' },
             '.cm-scroller': { maxHeight: '100%' }
           })
         ]
@@ -89,7 +91,7 @@ export const ConversionMergeReviewPane: React.FC<ConversionMergeReviewPaneProps>
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 bg-surface-recessed">
       <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-surface-elevated">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-[12px] font-mono font-medium text-ink-primary truncate">
@@ -110,9 +112,9 @@ export const ConversionMergeReviewPane: React.FC<ConversionMergeReviewPaneProps>
           type="button"
           disabled={saving || !targetUnit}
           onClick={() => void handleSave()}
-          className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-[4px] bg-[var(--cta-bg)] text-[var(--cta-fg)] text-[11.5px] font-medium hover:opacity-90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+          className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-[4px] border border-border-hairline bg-surface-recessed text-ink-primary text-[11.5px] font-medium hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
         >
-          <Save className="w-3 h-3" />
+          <Save className="w-3 h-3 text-ink-secondary" />
           {saving ? 'Saving…' : 'Save Revision'}
         </button>
       </div>

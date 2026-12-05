@@ -128,6 +128,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
           upperCaseKeywords: true
         }),
         EditorView.contentAttributes.of({ 'aria-label': 'SQL Query Editor' }),
+        EditorView.lineWrapping,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             latestCallbacks.current.onChangeSql(
@@ -213,7 +214,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 bg-surface-recessed">
       {/* Worksheet Tabs & Actions */}
       <div className="flex items-center justify-between gap-2 px-2 py-1 border-b border-border-subtle bg-surface-elevated">
         <div className="flex items-center gap-1 overflow-x-auto min-w-0">
@@ -224,7 +225,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
                 key={tab.id}
                 className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-[4px] text-[11.5px] border ${
                   active
-                    ? 'border-border-default bg-surface-base text-ink-primary font-medium'
+                    ? 'border-border-hairline bg-surface-recessed text-ink-primary font-medium'
                     : 'border-transparent text-ink-secondary hover:text-ink-primary'
                 }`}
               >
@@ -263,7 +264,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
             type="button"
             onClick={handleFormat}
             title="Format SQL"
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             <Wand2 className="w-3 h-3" />
             Format
@@ -272,7 +273,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
             type="button"
             onClick={() => activeTab && onSaveSnippet(activeTab.sql)}
             title="Save as SQL Snippet"
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             <BookmarkPlus className="w-3 h-3" />
             Save Snippet
@@ -281,7 +282,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
             type="button"
             onClick={triggerExplain}
             disabled={running || !activeSql.trim()}
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-primary hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-primary hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             <Sparkles className="w-3 h-3 text-ink-secondary" />
             Explain Plan
@@ -328,7 +329,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
                 value={paramValues[param] ?? ''}
                 onChange={(e) => setParamValues((prev) => ({ ...prev, [param]: e.target.value }))}
                 placeholder="value"
-                className="w-24 h-6 px-1.5 rounded-[4px] border border-border-default bg-surface-base font-mono text-[11.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+                className="w-24 h-6 px-1.5 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[11.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
           ))}

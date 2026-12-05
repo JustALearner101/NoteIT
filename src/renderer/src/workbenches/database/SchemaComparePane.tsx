@@ -69,7 +69,7 @@ export const SchemaComparePane: React.FC<SchemaComparePaneProps> = ({
             aria-label="Target connection for schema diff"
             value={targetConnectionId}
             onChange={(e) => setTargetConnectionId(e.target.value)}
-            className="h-7 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+            className="h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
           >
             <option value="">Compare against connection…</option>
             {connections.map((c) => (
@@ -82,7 +82,7 @@ export const SchemaComparePane: React.FC<SchemaComparePaneProps> = ({
             type="button"
             disabled={!targetConnectionId || comparing}
             onClick={() => void handleCompare()}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
           >
             <GitCompare className="w-3.5 h-3.5 text-ink-secondary" />
             {comparing ? 'Comparing…' : 'Compare Schemas'}

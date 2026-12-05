@@ -60,7 +60,7 @@ export const CatalogExplorerTree: React.FC<CatalogExplorerTreeProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 border-r border-border-subtle bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 border-r border-border-subtle bg-surface-recessed">
       <div className="flex items-center gap-1.5 px-2.5 py-2 border-b border-border-subtle">
         <div className="relative flex-1">
           <Search className="w-3.5 h-3.5 text-ink-secondary absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -70,7 +70,7 @@ export const CatalogExplorerTree: React.FC<CatalogExplorerTreeProps> = ({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter tables, views, routines…"
-            className="w-full h-7 pl-7 pr-2 rounded-[5px] border border-border-default bg-surface-elevated text-[12px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="w-full h-7 pl-7 pr-2 rounded-[5px] border border-border-hairline bg-surface-elevated text-[12px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           />
         </div>
         <button
@@ -78,7 +78,7 @@ export const CatalogExplorerTree: React.FC<CatalogExplorerTreeProps> = ({
           onClick={onRefresh}
           disabled={loading}
           aria-label="Refresh schema catalog"
-          className="h-7 w-7 flex items-center justify-center rounded-[5px] border border-border-default text-ink-secondary hover:text-ink-primary hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+          className="h-7 w-7 flex items-center justify-center rounded-[5px] border border-border-hairline text-ink-secondary hover:text-ink-primary hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
         </button>

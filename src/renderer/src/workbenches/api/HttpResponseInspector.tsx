@@ -55,7 +55,7 @@ export const HttpResponseInspector: React.FC<HttpResponseInspectorProps> = ({
   const sizeKb = (response.byteLength / 1024).toFixed(1)
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 bg-surface-recessed">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-surface-elevated">
         <div className="flex items-center gap-3 font-mono text-[11.5px] tabular-nums">
           <span
@@ -78,7 +78,7 @@ export const HttpResponseInspector: React.FC<HttpResponseInspectorProps> = ({
           <button
             type="button"
             onClick={() => setBaselineText(response.previewText)}
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary"
           >
             <Pin className="w-3 h-3" />
             Pin Snapshot
@@ -89,7 +89,7 @@ export const HttpResponseInspector: React.FC<HttpResponseInspectorProps> = ({
               await onSaveArtifact(response)
               setStatusNotice('Saved response artifact.')
             }}
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary"
           >
             <Save className="w-3 h-3" />
             Save Artifact
@@ -100,7 +100,7 @@ export const HttpResponseInspector: React.FC<HttpResponseInspectorProps> = ({
               await onEmbedInNote(response)
               setStatusNotice('Embedded response in active Note.')
             }}
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-primary hover:bg-surface-hover"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-primary hover:bg-surface-hover"
           >
             <FileText className="w-3 h-3 text-ink-secondary" />
             Embed in Note
@@ -129,7 +129,7 @@ export const HttpResponseInspector: React.FC<HttpResponseInspectorProps> = ({
             onClick={() => setTab(t.id)}
             className={`h-6 px-2.5 rounded-[4px] text-[11.5px] ${
               tab === t.id
-                ? 'bg-surface-base text-ink-primary font-medium border border-border-default'
+                ? 'bg-surface-recessed text-ink-primary font-medium border border-border-hairline'
                 : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
@@ -152,7 +152,7 @@ export const HttpResponseInspector: React.FC<HttpResponseInspectorProps> = ({
               value={jsonPath}
               onChange={(e) => setJsonPath(e.target.value)}
               placeholder="$.items[*].id"
-              className="w-full h-7 px-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary"
+              className="w-full h-7 px-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary"
             />
             {parsedJson === null ? (
               <pre className="font-mono text-[12px] text-ink-primary whitespace-pre-wrap">

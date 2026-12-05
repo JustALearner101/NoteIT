@@ -65,7 +65,7 @@ export const SnippetLibraryPane: React.FC<SnippetLibraryPaneProps> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search saved and built-in SQL snippets…"
-          className="w-full h-7 pl-8 pr-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+          className="w-full h-7 pl-8 pr-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
         />
       </div>
 
@@ -81,7 +81,7 @@ export const SnippetLibraryPane: React.FC<SnippetLibraryPaneProps> = ({
                 <button
                   type="button"
                   onClick={() => onInsertSql(s.sql)}
-                  className="h-6 px-2 rounded-[4px] border border-border-default text-[11px] text-ink-primary hover:bg-surface-hover"
+                  className="h-6 px-2 rounded-[4px] border border-border-hairline text-[11px] text-ink-primary hover:bg-surface-hover"
                 >
                   Insert
                 </button>
@@ -116,7 +116,7 @@ export const SnippetLibraryPane: React.FC<SnippetLibraryPaneProps> = ({
               <button
                 type="button"
                 onClick={() => onInsertSql(s.sql)}
-                className="h-6 px-2 rounded-[4px] border border-border-default text-[11px] text-ink-primary hover:bg-surface-hover"
+                className="h-6 px-2 rounded-[4px] border border-border-hairline text-[11px] text-ink-primary hover:bg-surface-hover"
               >
                 Insert
               </button>

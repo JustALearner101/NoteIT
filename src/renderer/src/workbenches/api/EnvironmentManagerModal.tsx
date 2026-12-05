@@ -67,7 +67,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
         role="dialog"
         aria-modal="true"
         aria-label="Manage API Environments"
-        className="w-full max-w-2xl rounded-[8px] border border-border-default bg-surface-elevated shadow-xl p-4 space-y-3"
+        className="w-full max-w-2xl rounded-[8px] border border-border-hairline bg-surface-elevated shadow-xl p-4 space-y-3"
       >
         <div className="flex items-center justify-between">
           <h3 className="text-[14px] font-semibold text-ink-primary">Environment &amp; Secret Variables</h3>
@@ -98,7 +98,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                   setVariables([{ key: '', value: '', isSecret: false, enabled: true }])
                 }
               }}
-              className="h-8 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+              className="h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
             >
               <option value="">+ New Environment</option>
               {environments.map((env) => (
@@ -115,7 +115,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Environment name"
-              className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12.5px] text-ink-primary"
+              className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12.5px] text-ink-primary"
             />
 
             {selectedId && (
@@ -127,7 +127,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                   onDeleted(selectedId)
                   onClose()
                 }}
-                className="h-8 px-2.5 rounded-[5px] border border-border-default text-red-500 hover:bg-surface-hover"
+                className="h-8 px-2.5 rounded-[5px] border border-border-hairline text-red-500 hover:bg-surface-hover"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -146,7 +146,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                     )
                   }
                   placeholder="KEY"
-                  className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+                  className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
                 />
                 <input
                   type={v.isSecret ? 'password' : 'text'}
@@ -157,7 +157,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                     )
                   }
                   placeholder={v.isSecret && v.secretRef ? '(stored in vault)' : 'value'}
-                  className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+                  className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
                 />
                 <label className="inline-flex items-center gap-1 text-[11.5px] text-ink-secondary cursor-pointer">
                   <input
@@ -195,7 +195,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                   { key: '', value: '', isSecret: false, enabled: true }
                 ])
               }
-              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover"
+              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Variable

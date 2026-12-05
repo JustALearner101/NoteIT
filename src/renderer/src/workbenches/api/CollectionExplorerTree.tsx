@@ -45,26 +45,26 @@ export const CollectionExplorerTree: React.FC<CollectionExplorerTreeProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 border-r border-border-subtle bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 border-r border-border-subtle bg-surface-recessed">
       <div className="p-2 border-b border-border-subtle space-y-1.5">
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onAddRequest}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-[5px] bg-[var(--cta-bg)] text-[var(--cta-fg)] text-[11.5px] font-medium hover:opacity-90"
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-elevated text-[11.5px] font-medium text-ink-primary hover:bg-surface-hover"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="w-3 h-3 text-ink-secondary" />
             New
           </button>
           <button
             type="button"
             onClick={onOpenCurlImport}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-[5px] border border-border-default text-[11.5px] text-ink-primary hover:bg-surface-hover"
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-[5px] border border-border-hairline text-[11.5px] text-ink-primary hover:bg-surface-hover"
           >
             <Terminal className="w-3 h-3 text-ink-secondary" />
             cURL
           </button>
-          <label className="inline-flex items-center gap-1 h-7 px-2 rounded-[5px] border border-border-default text-[11.5px] text-ink-primary hover:bg-surface-hover cursor-pointer">
+          <label className="inline-flex items-center gap-1 h-7 px-2 rounded-[5px] border border-border-hairline text-[11.5px] text-ink-primary hover:bg-surface-hover cursor-pointer">
             <FileUp className="w-3 h-3 text-ink-secondary" />
             Postman
             <input
@@ -84,7 +84,7 @@ export const CollectionExplorerTree: React.FC<CollectionExplorerTreeProps> = ({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter requests…"
-            className="w-full h-7 pl-7 pr-2 rounded-[5px] border border-border-default bg-surface-elevated text-[12px] text-ink-primary"
+            className="w-full h-7 pl-7 pr-2 rounded-[5px] border border-border-hairline bg-surface-elevated text-[12px] text-ink-primary"
           />
         </div>
       </div>
@@ -102,7 +102,7 @@ export const CollectionExplorerTree: React.FC<CollectionExplorerTreeProps> = ({
               key={req.id}
               className={`group flex items-center gap-1.5 px-2 py-1.5 rounded-[5px] border ${
                 active
-                  ? 'border-border-default bg-surface-hover text-ink-primary'
+                  ? 'border-border-hairline bg-surface-hover text-ink-primary'
                   : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover/50'
               }`}
             >

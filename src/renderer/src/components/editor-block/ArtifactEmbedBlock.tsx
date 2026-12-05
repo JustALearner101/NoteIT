@@ -73,7 +73,7 @@ export const ArtifactEmbedBlock: React.FC<ArtifactEmbedBlockProps> = ({
 
   return (
     <div className="my-2 rounded-[10px] border border-border-hairline bg-surface-elevated overflow-hidden">
-      <div className="px-3 py-2 border-b border-border-hairline bg-surface-chrome/60 flex items-center justify-between gap-2">
+      <div className="px-3 py-2 border-b border-border-hairline bg-surface-chrome/60 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Layers size={13.5} className="text-ink-secondary shrink-0" aria-hidden="true" />
           <span className="text-[12.5px] font-medium text-ink-primary truncate">

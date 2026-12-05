@@ -65,7 +65,7 @@ export const RegexLabPane: React.FC = () => {
               setSample(found.sample)
             }
           }}
-          className="px-2 py-1 rounded-[5px] text-[12px] bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+          className="px-2 py-1 rounded-[5px] text-[12px] bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
         >
           {BUILTIN_REGEX_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
@@ -82,7 +82,7 @@ export const RegexLabPane: React.FC = () => {
           type="text"
           value={pattern}
           onChange={(e) => setPattern(e.target.value)}
-          className="flex-1 min-w-[200px] px-2 py-1 rounded-[5px] text-[12px] font-mono bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+          className="flex-1 min-w-[200px] px-2 py-1 rounded-[5px] text-[12px] font-mono bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
         />
 
         <label htmlFor={`${baseId}-flags`} className="text-[11.5px] text-ink-secondary">
@@ -93,7 +93,7 @@ export const RegexLabPane: React.FC = () => {
           type="text"
           value={flags}
           onChange={(e) => setFlags(e.target.value)}
-          className="w-16 px-2 py-1 rounded-[5px] text-[12px] font-mono bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+          className="w-16 px-2 py-1 rounded-[5px] text-[12px] font-mono bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
         />
 
         <button
@@ -132,7 +132,7 @@ export const RegexLabPane: React.FC = () => {
               value={sample}
               onChange={(e) => setSample(e.target.value)}
               spellCheck={false}
-              className="w-full p-2 rounded-[5px] border border-border-subtle bg-surface font-mono text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="w-full p-2 rounded-[5px] border border-border-subtle bg-canvas-primary font-mono text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             />
           </div>
 
@@ -145,7 +145,7 @@ export const RegexLabPane: React.FC = () => {
               type="text"
               value={replacement}
               onChange={(e) => setReplacement(e.target.value)}
-              className="w-full px-2 py-1 rounded-[5px] border border-border-subtle bg-surface font-mono text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+              className="w-full px-2 py-1 rounded-[5px] border border-border-subtle bg-canvas-primary font-mono text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
             />
             {result?.replacedText !== undefined && (
               <pre className="mt-1.5 p-2 rounded-[5px] border border-border-subtle bg-surface-elevated font-mono text-[11.5px] text-ink-secondary whitespace-pre-wrap">
@@ -167,7 +167,7 @@ export const RegexLabPane: React.FC = () => {
                     { id: `tc-${Date.now()}`, input: '', shouldMatch: true }
                   ])
                 }
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 <Plus size={11} aria-hidden="true" />
                 <span>Add Case</span>
@@ -198,7 +198,7 @@ export const RegexLabPane: React.FC = () => {
                           prev.map((item) => (item.id === tc.id ? { ...item, input: e.target.value } : item))
                         )
                       }
-                      className="flex-1 px-2 py-1 rounded border border-border-subtle bg-surface font-mono text-[11.5px] text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                      className="flex-1 px-2 py-1 rounded border border-border-subtle bg-canvas-primary font-mono text-[11.5px] text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
                     />
                     <select
                       aria-label={`Test case ${idx + 1} expectation`}
@@ -210,7 +210,7 @@ export const RegexLabPane: React.FC = () => {
                           )
                         )
                       }
-                      className="px-1.5 py-1 rounded border border-border-subtle bg-surface text-[11px] text-ink-secondary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                      className="px-1.5 py-1 rounded border border-border-subtle bg-canvas-primary text-[11px] text-ink-secondary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
                     >
                       <option value="match">Should Match</option>
                       <option value="no-match">Should Not Match</option>
@@ -268,7 +268,7 @@ export const RegexLabPane: React.FC = () => {
               {explanation.map((item, idx) => (
                 <div
                   key={`${item.token}-${idx}`}
-                  className="flex items-center justify-between gap-2 px-2 py-1 rounded border border-border-subtle bg-surface text-[11.5px]"
+                  className="flex items-center justify-between gap-2 px-2 py-1 rounded border border-border-subtle bg-canvas-primary text-[11.5px]"
                 >
                   <code className="font-mono text-ink-primary">{item.token}</code>
                   <span className="text-ink-secondary text-right">{item.explanation}</span>

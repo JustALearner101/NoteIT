@@ -61,7 +61,7 @@ export const ValidationAndExportConsole: React.FC<ValidationAndExportConsoleProp
             await onEmbedAssessmentToNote()
             setStatusMessage('Embedded Migration Assessment Report into active Note.')
           }}
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
         >
           <FileText className="w-3.5 h-3.5 text-ink-secondary" />
           Embed Assessment in Active Note
@@ -74,13 +74,13 @@ export const ValidationAndExportConsole: React.FC<ValidationAndExportConsoleProp
             value={exportDir}
             onChange={(e) => setExportDir(e.target.value)}
             placeholder="Export folder path (e.g. C:\exports\hr-mig)"
-            className="h-7 w-64 px-2 rounded-[5px] border border-border-default bg-surface-base font-mono text-[11.5px] text-ink-primary"
+            className="h-7 w-64 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[11.5px] text-ink-primary"
           />
           <button
             type="button"
             disabled={!exportDir.trim()}
             onClick={() => void handleExport()}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
           >
             <FolderOutput className="w-3.5 h-3.5 text-ink-secondary" />
             Export Migration Bundle
@@ -89,7 +89,10 @@ export const ValidationAndExportConsole: React.FC<ValidationAndExportConsoleProp
       </div>
 
       {statusMessage && (
-        <div className="text-[12px] text-emerald-600 dark:text-emerald-400">{statusMessage}</div>
+        <div className="inline-flex items-center gap-1.5 text-[12px] text-ink-primary">
+          <CheckCircle2 className="w-3.5 h-3.5 text-accent-emerald shrink-0" />
+          <span>{statusMessage}</span>
+        </div>
       )}
       {errorMessage && <div className="text-[12px] text-red-500">{errorMessage}</div>}
 
@@ -97,7 +100,15 @@ export const ValidationAndExportConsole: React.FC<ValidationAndExportConsoleProp
         <div className="flex flex-wrap items-center gap-3 p-2.5 rounded-[6px] border border-border-subtle bg-surface-elevated text-[12px]">
           <span>
             Readiness Verdict:{' '}
-            <strong className="font-mono text-ink-primary">{assessment.readinessVerdict}</strong>
+            <strong className="font-medium text-ink-primary">
+              {assessment.readinessVerdict
+                .split('_')
+                .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                .join(' ')}
+            </strong>{' '}
+            <span className="font-mono text-[11px] text-ink-muted">
+              ({assessment.readinessVerdict})
+            </span>
           </span>
           <span className="text-ink-secondary tabular-nums">
             Objects: {assessment.totalSourceObjects}

@@ -16,6 +16,7 @@ module.exports = {
           active: 'var(--bg-surface-active)'
         },
         border: {
+          default: 'var(--border-hairline)',
           hairline: 'var(--border-hairline)',
           subtle: 'var(--border-subtle)',
           strong: 'var(--border-strong)'

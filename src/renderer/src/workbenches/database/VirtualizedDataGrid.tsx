@@ -225,7 +225,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
   const stagedCount = stagedEditsList.length
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 bg-surface-recessed">
       {/* Grid Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-surface-elevated">
         <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
               placeholder="Filter results…"
-              className="h-6 pl-6 pr-2 w-40 rounded-[4px] border border-border-default bg-surface-base text-[11.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+              className="h-6 pl-6 pr-2 w-40 rounded-[4px] border border-border-hairline bg-surface-recessed text-[11.5px] text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
             />
           </div>
 
@@ -270,7 +270,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
           <button
             type="button"
             onClick={() => triggerExport('csv')}
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             <Download className="w-3 h-3" />
             CSV
@@ -278,7 +278,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
           <button
             type="button"
             onClick={() => triggerExport('json')}
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             JSON
           </button>
@@ -291,7 +291,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
                 'application/json'
               )
             }
-            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
           >
             <FileText className="w-3 h-3" />
             Save Result Artifact
@@ -402,7 +402,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
                                 if (e.key === 'Enter') commitInlineDraft()
                                 if (e.key === 'Escape') setEditingCell(null)
                               }}
-                              className="h-5 px-1 w-32 rounded border border-border-default bg-surface-base text-[11.5px] text-ink-primary"
+                              className="h-5 px-1 w-32 rounded border border-border-hairline bg-surface-recessed text-[11.5px] text-ink-primary"
                             />
                             <button
                               type="button"
@@ -498,7 +498,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Review & Apply Grid Changes"
-            className="w-full max-w-xl rounded-[8px] border border-border-default bg-surface-elevated shadow-xl p-4 space-y-3"
+            className="w-full max-w-xl rounded-[8px] border border-border-hairline bg-surface-elevated shadow-xl p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-[14px] font-semibold text-ink-primary">
@@ -514,7 +514,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
               </button>
             </div>
 
-            <pre className="max-h-60 overflow-auto p-3 rounded-[5px] border border-border-subtle bg-surface-base font-mono text-[11.5px] text-ink-primary whitespace-pre-wrap">
+            <pre className="max-h-60 overflow-auto p-3 rounded-[5px] border border-border-subtle bg-surface-recessed font-mono text-[11.5px] text-ink-primary whitespace-pre-wrap">
               {previewBatch?.ok
                 ? previewBatch.statements.map((s) => s.previewSql).join('\n')
                 : previewBatch?.error}
@@ -526,7 +526,7 @@ export const VirtualizedDataGrid: React.FC<VirtualizedDataGridProps> = ({
               <button
                 type="button"
                 onClick={() => setReviewOpen(false)}
-                className="h-8 px-3 rounded-[5px] border border-border-default text-[12px] text-ink-secondary hover:text-ink-primary"
+                className="h-8 px-3 rounded-[5px] border border-border-hairline text-[12px] text-ink-secondary hover:text-ink-primary"
               >
                 Cancel
               </button>

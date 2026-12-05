@@ -76,7 +76,7 @@ export const OpenApiStudioPane: React.FC<OpenApiStudioPaneProps> = ({
             OpenAPI 3.0 / 3.1 Specification (YAML or JSON)
           </span>
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border-default text-[11px] font-medium text-ink-primary bg-surface-elevated`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border-hairline text-[11px] font-medium text-ink-primary bg-surface-elevated`}
           >
             {validation.valid ? (
               <>
@@ -96,7 +96,7 @@ export const OpenApiStudioPane: React.FC<OpenApiStudioPaneProps> = ({
           aria-label="OpenAPI specification editor"
           value={specText}
           onChange={(e) => setSpecText(e.target.value)}
-          className="flex-1 min-h-[220px] p-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
+          className="flex-1 min-h-[220px] p-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -114,7 +114,7 @@ export const OpenApiStudioPane: React.FC<OpenApiStudioPaneProps> = ({
             type="button"
             disabled={!validation.valid}
             onClick={() => void handleGenerateClient()}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover disabled:opacity-40"
           >
             <Code2 className="w-3.5 h-3.5 text-ink-secondary" />
             Generate TypeScript Client
@@ -122,7 +122,10 @@ export const OpenApiStudioPane: React.FC<OpenApiStudioPaneProps> = ({
         </div>
 
         {statusNotice && (
-          <div className="text-[12px] text-emerald-600 dark:text-emerald-400">{statusNotice}</div>
+          <div className="inline-flex items-center gap-1.5 text-[12px] text-ink-primary">
+            <CheckCircle2 className="w-3.5 h-3.5 text-accent-emerald shrink-0" />
+            <span>{statusNotice}</span>
+          </div>
         )}
       </div>
 

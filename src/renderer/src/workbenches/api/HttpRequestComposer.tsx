@@ -43,7 +43,7 @@ const KvTable: React.FC<{
             onChange(rows.map((r, i) => (i === idx ? { ...r, key: e.target.value } : r)))
           }
           placeholder={keyPlaceholder}
-          className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+          className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
         />
         <input
           type="text"
@@ -52,7 +52,7 @@ const KvTable: React.FC<{
             onChange(rows.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)))
           }
           placeholder="Value"
-          className="h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+          className="h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
         />
         <button
           type="button"
@@ -67,7 +67,7 @@ const KvTable: React.FC<{
     <button
       type="button"
       onClick={() => onChange([...rows, { key: '', value: '', enabled: true }])}
-      className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-default text-[11.5px] text-ink-secondary hover:text-ink-primary"
+      className="inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-border-hairline text-[11.5px] text-ink-secondary hover:text-ink-primary"
     >
       <Plus className="w-3 h-3" />
       Add Row
@@ -89,14 +89,14 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-surface-base">
+    <div className="flex flex-col h-full min-h-0 bg-surface-recessed">
       {/* URL Bar */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border-subtle bg-surface-elevated">
         <select
           aria-label="HTTP Method"
           value={request.method}
           onChange={(e) => onChange({ ...request, method: e.target.value as HttpMethod })}
-          className="h-8 px-2 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] font-semibold text-ink-primary"
+          className="h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] font-semibold text-ink-primary"
         >
           {METHODS.map((m) => (
             <option key={m} value={m}>
@@ -111,7 +111,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
           value={request.url}
           onChange={(e) => onChange({ ...request, url: e.target.value })}
           placeholder="https://api.example.com/v1/resource"
-          className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12.5px] text-ink-primary"
+          className="flex-1 h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12.5px] text-ink-primary"
         />
 
         {sending ? (
@@ -153,7 +153,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
             onClick={() => setTab(t.id)}
             className={`h-6 px-2.5 rounded-[4px] text-[11.5px] ${
               tab === t.id
-                ? 'bg-surface-base text-ink-primary font-medium border border-border-default'
+                ? 'bg-surface-recessed text-ink-primary font-medium border border-border-hairline'
                 : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
@@ -194,7 +194,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                 aria-label="Auth mode"
                 value={request.auth.mode}
                 onChange={(e) => updateAuth({ mode: e.target.value as AuthMode })}
-                className="w-full h-8 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+                className="w-full h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
               >
                 <option value="inherit">Inherit from Collection</option>
                 <option value="none">None</option>
@@ -212,7 +212,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                 value={request.auth.token ?? ''}
                 onChange={(e) => updateAuth({ token: e.target.value })}
                 placeholder="Bearer token or {{API_TOKEN}}"
-                className="w-full h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+                className="w-full h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
               />
             )}
 
@@ -224,7 +224,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                   value={request.auth.username ?? ''}
                   onChange={(e) => updateAuth({ username: e.target.value })}
                   placeholder="Username"
-                  className="h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+                  className="h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
                 />
                 <input
                   type="password"
@@ -232,7 +232,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                   value={request.auth.password ?? ''}
                   onChange={(e) => updateAuth({ password: e.target.value })}
                   placeholder="Password"
-                  className="h-8 px-2.5 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+                  className="h-8 px-2.5 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
                 />
               </div>
             )}
@@ -244,19 +244,19 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                   value={request.auth.apiKeyName ?? 'X-API-Key'}
                   onChange={(e) => updateAuth({ apiKeyName: e.target.value })}
                   placeholder="Key Name"
-                  className="h-8 px-2 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+                  className="h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
                 />
                 <input
                   type="password"
                   value={request.auth.apiKeyValue ?? ''}
                   onChange={(e) => updateAuth({ apiKeyValue: e.target.value })}
                   placeholder="Value"
-                  className="h-8 px-2 rounded-[5px] border border-border-default bg-surface-base font-mono text-[12px] text-ink-primary"
+                  className="h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed font-mono text-[12px] text-ink-primary"
                 />
                 <select
                   value={request.auth.apiKeyIn ?? 'header'}
                   onChange={(e) => updateAuth({ apiKeyIn: e.target.value as 'header' | 'query' })}
-                  className="h-8 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+                  className="h-8 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
                 >
                   <option value="header">Header</option>
                   <option value="query">Query</option>
@@ -280,7 +280,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                   }
                 })
               }
-              className="w-44 h-7 px-2 rounded-[5px] border border-border-default bg-surface-base text-[12px] text-ink-primary"
+              className="w-44 h-7 px-2 rounded-[5px] border border-border-hairline bg-surface-recessed text-[12px] text-ink-primary"
             >
               <option value="none">None</option>
               <option value="json">JSON</option>
@@ -301,7 +301,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                   onChange({ ...request, body: { ...request.body, raw: e.target.value } })
                 }
                 placeholder='{"key": "value"}'
-                className="w-full flex-1 p-2.5 rounded-[5px] border border-border-default bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none"
+                className="w-full flex-1 p-2.5 rounded-[5px] border border-border-hairline bg-surface-elevated font-mono text-[12px] text-ink-primary resize-none"
               />
             )}
 
@@ -330,7 +330,7 @@ export const HttpRequestComposer: React.FC<HttpRequestComposerProps> = ({
                     settings: { ...request.settings, timeoutMs: Number(e.target.value) || 30000 }
                   })
                 }
-                className="w-36 h-7 px-2 rounded-[4px] border border-border-default bg-surface-base font-mono text-ink-primary"
+                className="w-36 h-7 px-2 rounded-[4px] border border-border-hairline bg-surface-recessed font-mono text-ink-primary"
               />
             </div>
             <label className="inline-flex items-center gap-2 cursor-pointer text-ink-primary">

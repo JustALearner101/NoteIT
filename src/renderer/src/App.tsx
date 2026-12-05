@@ -1037,7 +1037,7 @@ export const App: React.FC = () => {
           role={toastTone === 'error' ? 'alert' : 'status'}
           aria-live={toastTone === 'error' ? 'assertive' : 'polite'}
           aria-atomic="true"
-          className="fixed top-12 right-4 z-50 pointer-events-none"
+          className="fixed bottom-10 right-4 z-50 pointer-events-none"
         >
           {toastMessage && (
             <div className="px-3.5 py-2.5 rounded-[10px] bg-surface-elevated border border-border-hairline shadow-popover text-xs font-medium text-ink-primary flex items-center gap-2.5 animate-toast-enter">

@@ -1,5 +1,32 @@
 import React, { useEffect } from 'react'
-import { Columns2, FolderKanban, Layers } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  Code2,
+  Columns2,
+  Database,
+  FolderKanban,
+  GitBranch,
+  Globe,
+  Layers
+} from 'lucide-react'
+
+function renderWorkbenchIcon(workbenchId: string): React.ReactNode {
+  const props = { size: 13.5, className: 'text-ink-secondary shrink-0', 'aria-hidden': true as const }
+  switch (workbenchId) {
+    case 'diagrams.modeling':
+      return <GitBranch {...props} />
+    case 'code.workbench':
+      return <Code2 {...props} />
+    case 'database.studio':
+      return <Database {...props} />
+    case 'database.migration':
+      return <ArrowLeftRight {...props} />
+    case 'api.studio':
+      return <Globe {...props} />
+    default:
+      return <Layers {...props} />
+  }
+}
 import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { useShallow } from 'zustand/react/shallow'
@@ -46,7 +73,7 @@ export const SidebarWorkbenchesPane: React.FC = () => {
                   title={`${wb.name} (Shift+Click to open in split pane)`}
                   className="flex-1 min-w-0 px-2 py-[6px] text-left flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-[7px]"
                 >
-                  <Layers size={13.5} className="text-ink-secondary shrink-0" aria-hidden="true" />
+                  {renderWorkbenchIcon(wb.id)}
                   <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-surface-elevated border border-border-hairline text-ink-muted shrink-0">
                     {wb.code}
                   </span>

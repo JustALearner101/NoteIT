@@ -47,7 +47,7 @@ export const QuickToolDrawer: React.FC = () => {
         aria-modal="true"
         aria-label={toolManifest?.name ?? 'Quick Tool'}
         data-testid="quick-tool-drawer"
-        className="w-full max-w-[680px] h-full bg-surface border-l border-border-subtle shadow-2xl flex flex-col"
+        className="w-full max-w-[680px] h-full bg-canvas-primary border-l border-border-subtle shadow-2xl flex flex-col"
       >
         <div className="flex items-center justify-between px-4 py-2 border-b border-border-subtle bg-surface-elevated">
           <span className="text-[11.5px] font-medium uppercase tracking-wider text-ink-secondary">
@@ -57,7 +57,7 @@ export const QuickToolDrawer: React.FC = () => {
             type="button"
             onClick={closeToolDrawer}
             aria-label="Close quick tool drawer"
-            className="p-1 rounded-[5px] text-ink-secondary hover:text-ink-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+            className="p-1 rounded-[5px] text-ink-secondary hover:text-ink-primary hover:bg-canvas-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
           >
             <X size={15} aria-hidden="true" />
           </button>

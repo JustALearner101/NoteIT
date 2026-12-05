@@ -61,7 +61,7 @@ export const DtoGeneratorPane: React.FC<DtoGeneratorPaneProps> = ({ onSaveArtifa
             id={`${baseId}-src`}
             value={sourceKind}
             onChange={(e) => setSourceKind(e.target.value as DtoSourceKind)}
-            className="px-2 py-1 rounded-[5px] text-[12px] bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+            className="px-2 py-1 rounded-[5px] text-[12px] bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
           >
             <option value="json">JSON Sample</option>
             <option value="yaml">YAML</option>
@@ -78,7 +78,7 @@ export const DtoGeneratorPane: React.FC<DtoGeneratorPaneProps> = ({ onSaveArtifa
             id={`${baseId}-tgt`}
             value={targetKind}
             onChange={(e) => setTargetKind(e.target.value as DtoTargetKind)}
-            className="px-2 py-1 rounded-[5px] text-[12px] bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+            className="px-2 py-1 rounded-[5px] text-[12px] bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
           >
             <option value="typescript-interface">TypeScript Interface</option>
             <option value="zod-schema">Zod Schema</option>
@@ -97,7 +97,7 @@ export const DtoGeneratorPane: React.FC<DtoGeneratorPaneProps> = ({ onSaveArtifa
             type="text"
             value={rootName}
             onChange={(e) => setRootName(e.target.value)}
-            className="w-36 px-2 py-1 rounded-[5px] text-[12px] font-mono bg-surface border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+            className="w-36 px-2 py-1 rounded-[5px] text-[12px] font-mono bg-canvas-primary border border-border-subtle text-ink-primary focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
           />
         </div>
 
@@ -106,7 +106,7 @@ export const DtoGeneratorPane: React.FC<DtoGeneratorPaneProps> = ({ onSaveArtifa
             type="button"
             disabled={!generated.ok}
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
           >
             {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -144,7 +144,7 @@ export const DtoGeneratorPane: React.FC<DtoGeneratorPaneProps> = ({ onSaveArtifa
             value={sourceContent}
             onChange={(e) => setSourceContent(e.target.value)}
             spellCheck={false}
-            className="flex-1 w-full p-3 resize-none bg-surface text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
+            className="flex-1 w-full p-3 resize-none bg-canvas-primary text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
           />
         </div>
 
@@ -162,7 +162,7 @@ export const DtoGeneratorPane: React.FC<DtoGeneratorPaneProps> = ({ onSaveArtifa
               readOnly
               value={generated.code}
               spellCheck={false}
-              className="flex-1 w-full p-3 resize-none bg-surface text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
+              className="flex-1 w-full p-3 resize-none bg-canvas-primary text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
             />
           )}
         </div>

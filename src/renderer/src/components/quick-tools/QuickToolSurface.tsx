@@ -194,13 +194,13 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
 
   return (
     <div
-      className="h-full flex flex-col bg-surface text-ink-primary overflow-hidden"
+      className="h-full flex flex-col bg-canvas-primary text-ink-primary overflow-hidden"
       data-testid={`quick-tool-surface-${tool.manifest.id}`}
     >
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border-subtle bg-surface-elevated">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono font-medium tracking-wider bg-surface border border-border-subtle text-ink-secondary shrink-0">
+          <span className="px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono font-medium tracking-wider bg-canvas-primary border border-border-subtle text-ink-secondary shrink-0">
             {tool.manifest.code}
           </span>
           <div className="min-w-0">
@@ -215,13 +215,13 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => togglePinTool(tool.manifest.id)}
             aria-pressed={isPinned}
             aria-label={isPinned ? 'Unpin quick tool' : 'Pin quick tool'}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
           >
             <Bookmark size={12} aria-hidden="true" className={isPinned ? 'fill-current' : ''} />
             <span>{isPinned ? 'Pinned' : 'Pin'}</span>
@@ -230,7 +230,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
           <button
             type="button"
             onClick={() => setInputText(tool.sampleInput)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
           >
             <RotateCcw size={12} aria-hidden="true" />
             <span>Sample</span>
@@ -242,7 +242,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
               setInputText('')
               setResult(null)
             }}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
           >
             <Trash2 size={12} aria-hidden="true" />
             <span>Clear</span>
@@ -266,7 +266,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
             <button
               type="button"
               onClick={onOpenInTab}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] text-[11.5px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta-bg)]"
             >
               <ExternalLink size={12} aria-hidden="true" />
               <span>Open in Tab</span>
@@ -277,7 +277,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
 
       {/* Options Strip */}
       {tool.options.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 px-4 py-2 border-b border-border-subtle bg-surface">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-2 border-b border-border-subtle bg-canvas-primary">
           {tool.options.map((field) => {
             const fieldId = `${baseId}-${field.key}`
             const value = options[field.key] ?? field.defaultValue
@@ -392,7 +392,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
             onChange={(e) => setInputText(e.target.value)}
             spellCheck={false}
             placeholder="Paste or type input here…"
-            className="flex-1 w-full p-3 resize-none bg-surface text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
+            className="flex-1 w-full p-3 resize-none bg-canvas-primary text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
           />
         </div>
 
@@ -409,13 +409,13 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
               {verificationStatus && (
                 <span
                   data-testid="jwt-verification-status"
-                  className="px-1.5 py-0.5 rounded text-[10.5px] font-mono border border-border-subtle bg-surface text-ink-primary"
+                  className="px-1.5 py-0.5 rounded text-[10.5px] font-mono border border-border-subtle bg-canvas-primary text-ink-primary"
                 >
                   {verificationStatus}
                 </span>
               )}
               {typeof contrastRatio === 'number' && (
-                <span className="px-1.5 py-0.5 rounded text-[10.5px] font-mono border border-border-subtle bg-surface text-ink-primary">
+                <span className="px-1.5 py-0.5 rounded text-[10.5px] font-mono border border-border-subtle bg-canvas-primary text-ink-primary">
                   {contrastRatio}:1
                 </span>
               )}
@@ -426,7 +426,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
                 type="button"
                 disabled={!result?.outputText}
                 onClick={() => void handleCopyOutput()}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -436,7 +436,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
                 type="button"
                 disabled={!result?.outputText}
                 onClick={handleDownloadOutput}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 <Download size={11} aria-hidden="true" />
                 <span>Download</span>
@@ -446,7 +446,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
                 type="button"
                 disabled={!result?.outputText}
                 onClick={() => void handleSaveArtifact()}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
               >
                 <Save size={11} aria-hidden="true" />
                 <span>{savedFeedback ?? 'Save as Artifact'}</span>
@@ -459,7 +459,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
                   aria-haspopup="menu"
                   aria-expanded={pipeOpen}
                   onClick={() => setPipeOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] border border-border-subtle bg-canvas-primary text-ink-secondary hover:text-ink-primary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--cta-bg)]"
                 >
                   <span>Pipe Output to Tool…</span>
                   <ArrowRight size={11} aria-hidden="true" />
@@ -479,7 +479,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
                           setPipeOpen(false)
                           openToolDrawer(target.id, result?.outputText ?? '')
                         }}
-                        className="w-full text-left px-3 py-1.5 text-[12px] text-ink-primary hover:bg-surface flex items-center justify-between gap-2 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--cta-bg)]"
+                        className="w-full text-left px-3 py-1.5 text-[12px] text-ink-primary hover:bg-canvas-primary flex items-center justify-between gap-2 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--cta-bg)]"
                       >
                         <span className="truncate">{target.name}</span>
                         <span className="text-[10px] font-mono text-ink-muted shrink-0">
@@ -535,7 +535,7 @@ export const QuickToolSurface: React.FC<QuickToolSurfaceProps> = ({
               value={result?.outputText ?? ''}
               spellCheck={false}
               placeholder="Output will appear here…"
-              className="flex-1 w-full p-3 resize-none bg-surface text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
+              className="flex-1 w-full p-3 resize-none bg-canvas-primary text-ink-primary font-mono text-[12.5px] leading-relaxed focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--cta-bg)]"
             />
           )}
         </div>

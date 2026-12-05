@@ -51,7 +51,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
             Loopback Mock Server (127.0.0.1)
           </span>
           {runningInfo ? (
-            <span className="px-2 py-0.5 rounded border border-border-default bg-surface-elevated font-mono text-[11.5px] text-ink-primary">
+            <span className="px-2 py-0.5 rounded border border-border-hairline bg-surface-elevated font-mono text-[11.5px] text-ink-primary">
               Running on http://{runningInfo.host}:{runningInfo.port}
             </span>
           ) : (
@@ -75,7 +75,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
                 }
               ])
             }
-            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-border-default text-[12px] text-ink-primary hover:bg-surface-hover"
+            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-border-hairline text-[12px] text-ink-primary hover:bg-surface-hover"
           >
             <Plus className="w-3.5 h-3.5 text-ink-secondary" />
             Add Route
@@ -85,7 +85,12 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
             <button
               type="button"
               onClick={() => void handleStop()}
-              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[5px] border border-red-500/40 bg-red-500/10 text-red-500 text-[12px] font-medium"
+              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[5px] border text-[12px] font-medium hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--pill-red-bg)',
+                color: 'var(--pill-red-text)',
+                borderColor: 'var(--pill-red-border)'
+              }}
             >
               <Square className="w-3 h-3" />
               Stop Mock Server
@@ -112,7 +117,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
           className="min-h-0 overflow-y-auto space-y-2 p-2 rounded-[5px] border border-border-subtle bg-surface-elevated focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring)]"
         >
           {routes.map((r, idx) => (
-            <div key={r.id} className="p-2 rounded border border-border-subtle bg-surface-base space-y-1.5">
+            <div key={r.id} className="p-2 rounded border border-border-subtle bg-surface-recessed space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <select
                   value={r.method}
@@ -123,7 +128,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
                       )
                     )
                   }
-                  className="h-7 px-1.5 rounded border border-border-default bg-surface-base font-mono text-[11.5px]"
+                  className="h-7 px-1.5 rounded border border-border-hairline bg-surface-recessed font-mono text-[11.5px]"
                 >
                   {(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as HttpMethod[]).map((m) => (
                     <option key={m} value={m}>
@@ -139,7 +144,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
                       routes.map((item, i) => (i === idx ? { ...item, path: e.target.value } : item))
                     )
                   }
-                  className="flex-1 h-7 px-2 rounded border border-border-default bg-surface-base font-mono text-[11.5px]"
+                  className="flex-1 h-7 px-2 rounded border border-border-hairline bg-surface-recessed font-mono text-[11.5px]"
                 />
                 <input
                   type="number"
@@ -151,7 +156,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
                       )
                     )
                   }
-                  className="w-16 h-7 px-1.5 rounded border border-border-default bg-surface-base font-mono text-[11.5px]"
+                  className="w-16 h-7 px-1.5 rounded border border-border-hairline bg-surface-recessed font-mono text-[11.5px]"
                 />
                 <button
                   type="button"
@@ -163,7 +168,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
                 </button>
               </div>
               <textarea
-                rows={2}
+                rows={6}
                 value={r.bodyTemplate}
                 onChange={(e) =>
                   onChangeRoutes(
@@ -172,7 +177,7 @@ export const MockServerPane: React.FC<MockServerPaneProps> = ({
                     )
                   )
                 }
-                className="w-full p-1.5 rounded border border-border-default bg-surface-elevated font-mono text-[11px]"
+                className="w-full min-h-[120px] p-2 rounded border border-border-hairline bg-surface-recessed font-mono text-[11.5px] text-ink-primary"
               />
             </div>
           ))}

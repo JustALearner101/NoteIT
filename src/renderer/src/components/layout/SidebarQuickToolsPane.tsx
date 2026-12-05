@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Columns2, Pin, Search, Wrench } from 'lucide-react'
+import { Columns2, Pin, Search } from 'lucide-react'
 import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
 import { useShallow } from 'zustand/react/shallow'
@@ -56,14 +56,13 @@ export const SidebarQuickToolsPane: React.FC = () => {
         <button
           type="button"
           onClick={() => openToolDrawer(tool.id)}
-          title={`${tool.name}: ${tool.description}`}
-          className="flex-1 min-w-0 px-2 py-[5px] text-left flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-[7px]"
+          title={`${tool.name} (${tool.code}): ${tool.description}`}
+          className="flex-1 min-w-0 px-2 py-[5px] text-left flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-[7px]"
         >
-          <Wrench size={12.5} className="text-ink-secondary shrink-0" aria-hidden="true" />
-          <span className="font-mono text-[9.5px] px-1 py-0.5 rounded bg-surface-elevated border border-border-hairline text-ink-muted shrink-0">
-            {tool.code}
-          </span>
           <span className="truncate text-[12px] text-ink-primary">{tool.name}</span>
+          <span className="font-mono text-[9.5px] px-1 py-0.5 rounded bg-surface-elevated border border-border-hairline text-ink-muted shrink-0 group-hover:hidden">
+            {tool.code.replace(/^QT-/, '')}
+          </span>
         </button>
         <button
           type="button"
