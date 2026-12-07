@@ -100,6 +100,14 @@ export function validateCustomConversionRule(
     return { ok: false, error: 'Pattern must not match empty strings (risk of infinite loop).' }
   }
 
+  // Guard against obvious catastrophic backtracking (nested quantifiers like "(a+)+")
+  if (/\([^()]*[+*][^()]*\)[+*{]/.test(pattern)) {
+    return {
+      ok: false,
+      error: 'Pattern contains nested quantifiers that can cause catastrophic backtracking.'
+    }
+  }
+
   return {
     ok: true,
     rule: {

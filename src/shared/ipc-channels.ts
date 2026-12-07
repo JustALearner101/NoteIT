@@ -766,6 +766,7 @@ export interface NoteItAPI {
   }
 
   migration: {
+    pickSources(mode: 'files' | 'folder'): Promise<{ canceled: boolean; paths: string[] }>
     detectEngines(
       customPaths?: Partial<Record<MigrationEngineId, string>>
     ): Promise<MigrationEngineStatus[]>

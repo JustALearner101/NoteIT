@@ -278,6 +278,7 @@ const noteitAPI: NoteItAPI = {
   },
 
   migration: {
+    pickSources: (mode) => ipcRenderer.invoke('migration:pickSources', mode),
     detectEngines: (customPaths) => ipcRenderer.invoke('migration:detectEngines', customPaths),
     importSources: (projectId, paths) =>
       ipcRenderer.invoke('migration:importSources', { projectId, paths }),

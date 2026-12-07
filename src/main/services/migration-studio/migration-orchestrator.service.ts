@@ -130,9 +130,12 @@ export async function extractMigrationSourcesFromConnection(
 }
 
 export function getProjectMigrationInventory(projectId: string): SourceInventoryObject[] {
-  const sourceArtifacts = listArtifactRows({ projectId, workbenchId: MIGRATION_WORKBENCH_ID }).filter(
-    (a) => a.metadata?.role === 'migration-source'
-  )
+  const sourceArtifacts = listArtifactRows({
+    projectId,
+    workbenchId: MIGRATION_WORKBENCH_ID,
+    type: 'code.source',
+    limit: 5000
+  }).filter((a) => a.metadata?.role === 'migration-source')
 
   const files: Array<{ fileName: string; content: string }> = []
   for (const art of sourceArtifacts) {
@@ -366,9 +369,12 @@ export function getLatestTargetUnits(projectId: string): Array<{
   hasManualEdits: boolean
   unit: ConvertedUnitResult
 }> {
-  const rows = listArtifactRows({ projectId, workbenchId: MIGRATION_WORKBENCH_ID }).filter(
-    (a) => a.metadata?.role === 'migration-target'
-  )
+  const rows = listArtifactRows({
+    projectId,
+    workbenchId: MIGRATION_WORKBENCH_ID,
+    type: 'database.migration',
+    limit: 5000
+  }).filter((a) => a.metadata?.role === 'migration-target')
 
   const latestByObject = new Map<
     string,

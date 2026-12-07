@@ -1,5 +1,5 @@
 import crypto from 'crypto'
-import type { IpcMain, IpcMainInvokeEvent } from 'electron'
+import { BrowserWindow, dialog, type IpcMain, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
 import {
   deleteProject,
@@ -526,6 +526,31 @@ export function registerWorkbenchIpcHandlers(ipcMain: IpcMain): void {
   })
 
   const MigEngineSchema = z.enum(['builtin-ts', 'ora2pg', 'transqlate', 'sqlglot'])
+
+  ipcMain.handle('migration:pickSources', async (event, rawMode) => {
+    assertLocalRendererFrame(event)
+    const mode = z.enum(['files', 'folder']).parse(rawMode)
+    const win = BrowserWindow.fromWebContents(event.sender) ?? BrowserWindow.getFocusedWindow()
+    const options: Electron.OpenDialogOptions =
+      mode === 'folder'
+        ? {
+            title: 'Select Folder Containing Oracle SQL Sources',
+            properties: ['openDirectory']
+          }
+        : {
+            title: 'Select Oracle SQL Source Files',
+            properties: ['openFile', 'multiSelections'],
+            filters: [
+              { name: 'Oracle SQL & PL/SQL', extensions: ['sql', 'pks', 'pkb', 'pls', 'ddl'] },
+              { name: 'All Files', extensions: ['*'] }
+            ]
+          }
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+    if (result.canceled || result.filePaths.length === 0) {
+      return { canceled: true, paths: [] }
+    }
+    return { canceled: false, paths: result.filePaths }
+  })
 
   ipcMain.handle('migration:detectEngines', (event, rawPaths) => {
     assertLocalRendererFrame(event)

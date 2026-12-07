@@ -307,7 +307,7 @@ export function listArtifactRows(
     params.push(filter.type)
   }
   const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : ''
-  const limit = Math.max(1, Math.min(filter?.limit ?? 200, 1000))
+  const limit = Math.max(1, Math.min(filter?.limit ?? 200, 5000))
   params.push(limit)
   const rows = db
     .prepare(`SELECT * FROM workbench_artifacts ${where} ORDER BY updated_at DESC LIMIT ?`)
