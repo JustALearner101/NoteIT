@@ -14,6 +14,7 @@ files:
 asar: true
 asarUnpack:
   - node_modules/@lydell/node-pty/**
+  - node_modules/@lydell/node-pty-*/**
   - node_modules/@electric-sql/pglite/**
   - node_modules/oracledb/**
 extraResources:
@@ -36,6 +37,8 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   allowElevation: true
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: NoteIT
