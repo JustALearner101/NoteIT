@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { EditorState } from '@codemirror/state'
+import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { sql as sqlLang, PostgreSQL, MySQL, SQLite, PLSQL, MSSQL } from '@codemirror/lang-sql'
@@ -69,6 +69,7 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
   const baseId = useId()
   const editorHostRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
+  const sqlCompartmentRef = useRef<Compartment>(new Compartment())
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0]
   const [cursorOffset, setCursorOffset] = useState(0)
   const [selectionRange, setSelectionRange] = useState<{ from: number; to: number }>({
@@ -121,12 +122,14 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
         history(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
         runShortcut,
-        sqlLang({
-          dialect: getSqlDialect(engine),
-          schema: schemaSpec.schema,
-          defaultSchema: schemaSpec.defaultSchema,
-          upperCaseKeywords: true
-        }),
+        sqlCompartmentRef.current.of(
+          sqlLang({
+            dialect: getSqlDialect(engine),
+            schema: schemaSpec.schema,
+            defaultSchema: schemaSpec.defaultSchema,
+            upperCaseKeywords: true
+          })
+        ),
         EditorView.contentAttributes.of({ 'aria-label': 'SQL Query Editor' }),
         EditorView.lineWrapping,
         EditorView.updateListener.of((update) => {
@@ -164,7 +167,24 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
       view.destroy()
       viewRef.current = null
     }
-  }, [activeTabId, engine, schemaSpec])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTabId])
+
+  // Reconfigure SQL dialect & schema autocomplete in-place without destroying editor focus/history
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) return
+    view.dispatch({
+      effects: sqlCompartmentRef.current.reconfigure(
+        sqlLang({
+          dialect: getSqlDialect(engine),
+          schema: schemaSpec.schema,
+          defaultSchema: schemaSpec.defaultSchema,
+          upperCaseKeywords: true
+        })
+      )
+    })
+  }, [engine, schemaSpec])
 
   // Sync external sql changes (e.g. clicking "Query Top 50" or inserting a snippet)
   useEffect(() => {
