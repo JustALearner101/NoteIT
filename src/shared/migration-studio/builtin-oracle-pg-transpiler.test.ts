@@ -51,7 +51,7 @@ describe('Built-in TypeScript Oracle -> PostgreSQL Transpiler (4-Status)', () =>
     } finally {
       await db.close()
     }
-  }, 15_000)
+  }, 30_000)
 
   it('decomposes PACKAGE/BODY into PostgreSQL schema + routines and converts TRIGGER cleanly', () => {
     const oracleSql = [

@@ -350,7 +350,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                 value={compareOriginal}
                 onChange={(e) => setCompareOriginal(e.target.value)}
                 spellCheck={false}
-                className="flex-1 p-3 resize-none bg-canvas-primary font-mono text-[12px] text-ink-primary focus:outline-none"
+                className="flex-1 p-3 resize-none bg-canvas-primary font-mono text-[12px] text-ink-primary focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
             <div className="flex flex-col min-h-0">
@@ -362,7 +362,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                 value={compareModified}
                 onChange={(e) => setCompareModified(e.target.value)}
                 spellCheck={false}
-                className="flex-1 p-3 resize-none bg-canvas-primary font-mono text-[12px] text-ink-primary focus:outline-none"
+                className="flex-1 p-3 resize-none bg-canvas-primary font-mono text-[12px] text-ink-primary focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
             <div className="flex flex-col min-h-0">
@@ -374,7 +374,7 @@ export const CodeWorkbenchView: React.FC<CodeWorkbenchViewProps> = ({ sessionId:
                 readOnly
                 value={patchResult.patch}
                 spellCheck={false}
-                className="flex-1 p-3 resize-none bg-surface-elevated font-mono text-[12px] text-ink-secondary focus:outline-none"
+                className="flex-1 p-3 resize-none bg-surface-elevated font-mono text-[12px] text-ink-secondary focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
           </div>
