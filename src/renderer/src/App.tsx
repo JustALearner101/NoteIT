@@ -20,7 +20,6 @@ import { Button } from '@renderer/components/ui'
 import type { Page } from '@shared/types/domain'
 
 import { MissionBriefingDrawer } from '@renderer/components/agents/MissionBriefingDrawer'
-import { QuickToolDrawer } from '@renderer/components/quick-tools/QuickToolDrawer'
 
 const LazyViewFallback: React.FC<{ label?: string }> = ({ label = 'Loading view…' }) => (
   <div
@@ -60,6 +59,13 @@ const BlockEditor = createLazyView(
       default: m.BlockEditor
     })),
   'Loading Editor…'
+)
+const QuickToolDrawer = createLazyView(
+  () =>
+    import('@renderer/components/quick-tools/QuickToolDrawer').then((m) => ({
+      default: m.QuickToolDrawer
+    })),
+  'Loading Quick Tool…'
 )
 const SpatialCanvas = createLazyView(
   () =>
@@ -207,6 +213,7 @@ export const App: React.FC = () => {
   } = useWorkspaceStore()
 
   const workbenchList = useWorkbenchStore((s) => s.workbenches)
+  const isQuickToolDrawerOpen = useWorkbenchStore((s) => s.drawerToolState.isOpen)
   const quickToolList = useWorkbenchStore((s) => s.quickTools)
 
   // --- Multi-tab UI state ---
@@ -1009,7 +1016,7 @@ export const App: React.FC = () => {
 
         {/* Keyboard Shortcuts Cheatsheet Modal (Ctrl+/) */}
         <ShortcutCheatsheetModal />
-        <QuickToolDrawer />
+        {isQuickToolDrawerOpen && <QuickToolDrawer />}
 
         {/* Slide-over Mission Briefing Command Deck (Ctrl+Shift+D) */}
         {missionBriefingPage && (

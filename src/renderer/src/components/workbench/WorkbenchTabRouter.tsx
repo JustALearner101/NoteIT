@@ -1,13 +1,82 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useWorkbenchStore } from '@renderer/stores/useWorkbenchStore'
 import { useWorkspaceStore } from '@renderer/stores/useWorkspaceStore'
-import { DiagramWorkbenchView } from '@renderer/workbenches/diagrams/DiagramWorkbenchView'
-import { CodeWorkbenchView } from '@renderer/workbenches/code/CodeWorkbenchView'
-import { DatabaseWorkbenchView } from '@renderer/workbenches/database/DatabaseWorkbenchView'
-import { MigrationStudioView } from '@renderer/workbenches/migration/MigrationStudioView'
-import { ApiWorkbenchView } from '@renderer/workbenches/api/ApiWorkbenchView'
-import { QuickToolSurface } from '@renderer/components/quick-tools/QuickToolSurface'
 import { WorkbenchErrorBoundary } from './WorkbenchErrorBoundary'
+
+function createLazyWorkbench<C extends React.ComponentType<any>>(
+  loader: () => Promise<{ default: C }>,
+  loadingLabel: string
+): React.FC<React.ComponentProps<C>> {
+  let cached: C | null = null
+  return function LazyWorkbenchWrapper(props: React.ComponentProps<C>) {
+    const [Comp, setComp] = useState<C | null>(() => cached)
+    useEffect(() => {
+      if (Comp) return
+      let active = true
+      void loader().then((mod) => {
+        cached = mod.default
+        if (active) setComp(() => mod.default)
+      })
+      return () => {
+        active = false
+      }
+    }, [Comp])
+    return Comp ? (
+      <Comp {...props} />
+    ) : (
+      <div
+        role="status"
+        aria-live="polite"
+        className="h-full flex items-center justify-center bg-canvas-primary text-ink-muted font-mono text-xs"
+      >
+        {loadingLabel}
+      </div>
+    )
+  }
+}
+
+const DiagramWorkbenchView = createLazyWorkbench(
+  () =>
+    import('@renderer/workbenches/diagrams/DiagramWorkbenchView').then((m) => ({
+      default: m.DiagramWorkbenchView
+    })),
+  'Loading Diagram Workbench…'
+)
+const CodeWorkbenchView = createLazyWorkbench(
+  () =>
+    import('@renderer/workbenches/code/CodeWorkbenchView').then((m) => ({
+      default: m.CodeWorkbenchView
+    })),
+  'Loading Code Workbench…'
+)
+const DatabaseWorkbenchView = createLazyWorkbench(
+  () =>
+    import('@renderer/workbenches/database/DatabaseWorkbenchView').then((m) => ({
+      default: m.DatabaseWorkbenchView
+    })),
+  'Loading Database Workbench…'
+)
+const MigrationStudioView = createLazyWorkbench(
+  () =>
+    import('@renderer/workbenches/migration/MigrationStudioView').then((m) => ({
+      default: m.MigrationStudioView
+    })),
+  'Loading Migration Studio…'
+)
+const ApiWorkbenchView = createLazyWorkbench(
+  () =>
+    import('@renderer/workbenches/api/ApiWorkbenchView').then((m) => ({
+      default: m.ApiWorkbenchView
+    })),
+  'Loading API Workbench…'
+)
+const QuickToolSurface = createLazyWorkbench(
+  () =>
+    import('@renderer/components/quick-tools/QuickToolSurface').then((m) => ({
+      default: m.QuickToolSurface
+    })),
+  'Loading Quick Tool…'
+)
 
 export interface WorkbenchTabRouterProps {
   kind: 'workbench' | 'quick-tool'
